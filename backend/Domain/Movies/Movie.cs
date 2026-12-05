@@ -14,23 +14,25 @@ namespace backend.Domain.Movies
         public string PosterPath { get; set; } = string.Empty;
         public string MediaType { get; set; } = string.Empty;
         public List<Genre> Genres { get; set; } = new();
-        public int Popularity { get; set; }
+        public double Popularity { get; set; }
         public DateTime ReleaseDate { get; set; }
         public bool Video { get; set; }
-        public int VoteAverage { get; set; }
+        public double VoteAverage { get; set; }
         public int VoteCount { get; set; }
         public List<MovieScreening> MovieScreenings { get; set; } = new();
     }
 
+    // Stored in the database and sent in JSON by name (e.g. "COMEDY"), not by number.
+    // Renaming a member requires a data migration; reordering is safe.
     public enum Genre
     {
-        COMEDY,     // 0
-        ACTION,     // 1
-        DRAMA,      // 2
-        HORROR,     // 3
-        SCI_FI,     // 4
-        ROMANCE,    // 5
-        THRILLER,   // 6
-        ANIMATION   // 7
+        COMEDY,
+        ACTION,
+        DRAMA,
+        HORROR,
+        SCI_FI,
+        ROMANCE,
+        THRILLER,
+        ANIMATION
     }
 }

@@ -15,6 +15,12 @@ namespace backend.Domain
         public DbSet<Ticket> Tickets { get; set; }
         public DbSet<User> Users { get; set; }
 
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            // Store every enum by its name (e.g. "COMEDY") instead of its number.
+            configurationBuilder.Properties<Enum>().HaveConversion<string>();
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>()
@@ -22,9 +28,29 @@ namespace backend.Domain
                 .IsUnique();
 
             modelBuilder.Entity<User>()
+                .HasIndex(u => u.GoogleSubject)
+                .IsUnique();
+
+            modelBuilder.Entity<User>()
                 .Property(u => u.Role)
-                .HasConversion<string>()
                 .HasDefaultValue(UserRole.User);
+
+            // Enum collections aren't covered by the convention above, so configure the elements explicitly.
+            modelBuilder.Entity<Movie>()
+                .PrimitiveCollection(m => m.Genres)
+                .ElementType()
+                .HasConversion<string>();
+
+            modelBuilder.Entity<MovieScreening>()
+                .ToTable(t => t.HasCheckConstraint("CK_MovieScreenings_TicketPrice", "\"TicketPrice\" >= 0"));
+
+            modelBuilder.Entity<Movie>()
+                .ToTable(t =>
+                {
+                    t.HasCheckConstraint("CK_Movies_Popularity", "\"Popularity\" >= 0");
+                    t.HasCheckConstraint("CK_Movies_VoteAverage", "\"VoteAverage\" BETWEEN 0 AND 10");
+                    t.HasCheckConstraint("CK_Movies_VoteCount", "\"VoteCount\" >= 0");
+                });
         }
     }
 }

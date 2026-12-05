@@ -48,11 +48,17 @@ namespace backend.Migrations
                     b.Property<DateTime>("ScreeningDateTime")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("TicketPrice")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("MovieId");
 
-                    b.ToTable("MovieScreenings");
+                    b.ToTable("MovieScreenings", t =>
+                        {
+                            t.HasCheckConstraint("CK_MovieScreenings_TicketPrice", "\"TicketPrice\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("backend.Domain.Movies.Movie", b =>
@@ -70,9 +76,9 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.PrimitiveCollection<int[]>("Genres")
+                    b.PrimitiveCollection<string[]>("Genres")
                         .IsRequired()
-                        .HasColumnType("integer[]");
+                        .HasColumnType("text[]");
 
                     b.Property<string>("MediaType")
                         .IsRequired()
@@ -90,8 +96,8 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("Popularity")
-                        .HasColumnType("integer");
+                    b.Property<double>("Popularity")
+                        .HasColumnType("double precision");
 
                     b.Property<string>("PosterPath")
                         .IsRequired()
@@ -107,15 +113,22 @@ namespace backend.Migrations
                     b.Property<bool>("Video")
                         .HasColumnType("boolean");
 
-                    b.Property<int>("VoteAverage")
-                        .HasColumnType("integer");
+                    b.Property<double>("VoteAverage")
+                        .HasColumnType("double precision");
 
                     b.Property<int>("VoteCount")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Movies");
+                    b.ToTable("Movies", t =>
+                        {
+                            t.HasCheckConstraint("CK_Movies_Popularity", "\"Popularity\" >= 0");
+
+                            t.HasCheckConstraint("CK_Movies_VoteAverage", "\"VoteAverage\" BETWEEN 0 AND 10");
+
+                            t.HasCheckConstraint("CK_Movies_VoteCount", "\"VoteCount\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("backend.Domain.Orders.Order", b =>
@@ -188,6 +201,9 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("GoogleSubject")
+                        .HasColumnType("text");
+
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -209,6 +225,9 @@ namespace backend.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("GoogleSubject")
                         .IsUnique();
 
                     b.ToTable("Users");
