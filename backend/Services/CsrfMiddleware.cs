@@ -6,13 +6,12 @@ namespace backend.Services
 
         public async Task InvokeAsync(HttpContext context)
         {
-            var method = context.Request.Method;
-            var isSafeMethod = HttpMethods.IsGet(method) || HttpMethods.IsHead(method)
-                || HttpMethods.IsOptions(method) || HttpMethods.IsTrace(method);
+            var isSafeMethod = IsSafeMethod(context.Request.Method);
+            var hasMatchingCsrfToken = csrfTokenService.Matches(
+                context.Request.Cookies[AuthCookies.CsrfToken],
+                context.Request.Headers[HeaderName].ToString());
 
-            if (!isSafeMethod && !csrfTokenService.Matches(
-                    context.Request.Cookies[AuthCookies.CsrfToken],
-                    context.Request.Headers[HeaderName].ToString()))
+            if (!isSafeMethod && !hasMatchingCsrfToken)
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
                 await context.Response.WriteAsJsonAsync(new { code = "invalid_csrf_token" });
@@ -21,5 +20,10 @@ namespace backend.Services
 
             await next(context);
         }
+
+        // Methods that must not change state, so they need no CSRF protection.
+        private static bool IsSafeMethod(string method) =>
+            HttpMethods.IsGet(method) || HttpMethods.IsHead(method)
+            || HttpMethods.IsOptions(method) || HttpMethods.IsTrace(method);
     }
 }
