@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "VbIrhLGJcG0=",
+  "dgSpecHash": "JJFG84kzitk=",
   "success": true,
   "projectFilePath": "C:\\Users\\tomas\\Desktop\\projects\\vistaflix-app\\backend\\backend.csproj",
   "expectedPackageFiles": [
@@ -55,6 +55,7 @@
     "C:\\Users\\tomas\\.nuget\\packages\\nswag.core.yaml\\14.7.1\\nswag.core.yaml.14.7.1.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\nswag.generation\\14.7.1\\nswag.generation.14.7.1.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\nswag.generation.aspnetcore\\14.7.1\\nswag.generation.aspnetcore.14.7.1.nupkg.sha512",
+    "C:\\Users\\tomas\\.nuget\\packages\\stripe.net\\53.2.0\\stripe.net.53.2.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\superpower\\3.0.0\\superpower.3.0.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\system.codedom\\7.0.0\\system.codedom.7.0.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\system.composition\\9.0.0\\system.composition.9.0.0.nupkg.sha512",
@@ -63,8 +64,10 @@
     "C:\\Users\\tomas\\.nuget\\packages\\system.composition.hosting\\9.0.0\\system.composition.hosting.9.0.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\system.composition.runtime\\9.0.0\\system.composition.runtime.9.0.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\system.composition.typedparts\\9.0.0\\system.composition.typedparts.9.0.0.nupkg.sha512",
+    "C:\\Users\\tomas\\.nuget\\packages\\system.configuration.configurationmanager\\10.0.0\\system.configuration.configurationmanager.10.0.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\system.identitymodel.tokens.jwt\\8.19.2\\system.identitymodel.tokens.jwt.8.19.2.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\system.management\\7.0.2\\system.management.7.0.2.nupkg.sha512",
+    "C:\\Users\\tomas\\.nuget\\packages\\system.security.cryptography.protecteddata\\10.0.0\\system.security.cryptography.protecteddata.10.0.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\yamldotnet\\16.3.0\\yamldotnet.16.3.0.nupkg.sha512"
   ],
   "logs": []
