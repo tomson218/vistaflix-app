@@ -1,14 +1,10 @@
-﻿using backend.Domain;
+using backend.Domain;
 using backend.Features.Orders;
 using backend.Services;
 using FastEndpoints;
 
 namespace backend.Features.Orders.GetOrder
 {
-    public record GetOrderRequest(int Id);
-
-    public record GetOrderResponse(int Id, int TotalAmount, int UserId, DateTime CreatedAt);
-    
     public class GetOrderEndpoint(VistaFlixContext db) : Endpoint<GetOrderRequest, GetOrderResponse>
     {
         public override void Configure()
@@ -21,13 +17,16 @@ namespace backend.Features.Orders.GetOrder
         {
            var order = await db.Orders.FindAsync(req.Id);
 
-            if (order == null) 
+            if (order.IsMissing())
             {
                 await Send.NotFoundAsync(ct);
                 return;
             }
 
-            if (!User.CanAccessDataOf(order.UserId))
+            var canAccessData = User.CanAccessDataOf(order.UserId);
+
+
+            if (!canAccessData)
             {
                 await Send.ForbiddenAsync(ct);
                 return;
