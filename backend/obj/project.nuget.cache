@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "b8y76y6bY+I=",
+  "dgSpecHash": "VbIrhLGJcG0=",
   "success": true,
   "projectFilePath": "C:\\Users\\tomas\\Desktop\\projects\\vistaflix-app\\backend\\backend.csproj",
   "expectedPackageFiles": [
@@ -14,6 +14,9 @@
     "C:\\Users\\tomas\\.nuget\\packages\\fastendpoints.security\\8.3.0\\fastendpoints.security.8.3.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\fastendpoints.swagger\\8.3.0\\fastendpoints.swagger.8.3.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\fluentvalidation\\12.1.1\\fluentvalidation.12.1.1.nupkg.sha512",
+    "C:\\Users\\tomas\\.nuget\\packages\\google.apis\\1.79.0\\google.apis.1.79.0.nupkg.sha512",
+    "C:\\Users\\tomas\\.nuget\\packages\\google.apis.auth\\1.79.0\\google.apis.auth.1.79.0.nupkg.sha512",
+    "C:\\Users\\tomas\\.nuget\\packages\\google.apis.core\\1.79.0\\google.apis.core.1.79.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\microsoft.aspnetcore.authentication.jwtbearer\\10.0.11\\microsoft.aspnetcore.authentication.jwtbearer.10.0.11.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\microsoft.bcl.cryptography\\10.0.2\\microsoft.bcl.cryptography.10.0.2.nupkg.sha512",
@@ -53,7 +56,7 @@
     "C:\\Users\\tomas\\.nuget\\packages\\nswag.generation\\14.7.1\\nswag.generation.14.7.1.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\nswag.generation.aspnetcore\\14.7.1\\nswag.generation.aspnetcore.14.7.1.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\superpower\\3.0.0\\superpower.3.0.0.nupkg.sha512",
-    "C:\\Users\\tomas\\.nuget\\packages\\system.codedom\\6.0.0\\system.codedom.6.0.0.nupkg.sha512",
+    "C:\\Users\\tomas\\.nuget\\packages\\system.codedom\\7.0.0\\system.codedom.7.0.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\system.composition\\9.0.0\\system.composition.9.0.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\system.composition.attributedmodel\\9.0.0\\system.composition.attributedmodel.9.0.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\system.composition.convention\\9.0.0\\system.composition.convention.9.0.0.nupkg.sha512",
@@ -61,6 +64,7 @@
     "C:\\Users\\tomas\\.nuget\\packages\\system.composition.runtime\\9.0.0\\system.composition.runtime.9.0.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\system.composition.typedparts\\9.0.0\\system.composition.typedparts.9.0.0.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\system.identitymodel.tokens.jwt\\8.19.2\\system.identitymodel.tokens.jwt.8.19.2.nupkg.sha512",
+    "C:\\Users\\tomas\\.nuget\\packages\\system.management\\7.0.2\\system.management.7.0.2.nupkg.sha512",
     "C:\\Users\\tomas\\.nuget\\packages\\yamldotnet\\16.3.0\\yamldotnet.16.3.0.nupkg.sha512"
   ],
   "logs": []
