@@ -5,6 +5,8 @@ x-backend-environment: &backend-environment
   TokenSigningKey: ${TOKEN_SIGNING_KEY:?Set TOKEN_SIGNING_KEY in .env}
   RefreshTokenSigningKey: ${REFRESH_TOKEN_SIGNING_KEY:?Set REFRESH_TOKEN_SIGNING_KEY in .env}
   CsrfSigningKey: ${CSRF_SIGNING_KEY:?Set CSRF_SIGNING_KEY in .env}
+  # Optional: leave empty to disable "Sign in with Google".
+  GoogleClientId: ${GOOGLE_CLIENT_ID:-}
 
 services:
   db:
@@ -54,6 +56,8 @@ services:
     build:
       context: ./frontend
       target: runtime
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     restart: unless-stopped
     ports:
       - "${FRONTEND_PORT:-8080}:8080"
