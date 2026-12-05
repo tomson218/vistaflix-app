@@ -159,7 +159,25 @@ export type GetOrderResponse = {
 	totalAmount: number;
 	userId: number;
 	createdAt: string;
+	status: OrderStatus;
 };
+
+export const OrderStatus = {
+	/**
+	 * Pending
+	 */
+	PENDING: 'Pending',
+	/**
+	 * Paid
+	 */
+	PAID: 'Paid',
+	/**
+	 * Expired
+	 */
+	EXPIRED: 'Expired',
+} as const;
+
+export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
 
 export type GetAllOrdersResponse = {
 	items: Array<GetAllOrdersResponseOrderDto>;
@@ -171,6 +189,25 @@ export type GetAllOrdersResponseOrderDto = {
 	totalAmount: number;
 	userId: number;
 	createdAt: string;
+	status: OrderStatus;
+};
+
+export type CreateCheckoutResponse = {
+	orderId: number;
+	checkoutUrl: string;
+	expiresAt: string;
+};
+
+export type CreateCheckoutRequest = {
+	movieScreeningId: number;
+	seats: Array<string>;
+};
+
+export type OrderPaymentResponse = {
+	orderId: number;
+	status: OrderStatus;
+	movieScreeningId?: number | null;
+	seats: Array<string>;
 };
 
 export type GetMovieResponse = {
@@ -627,6 +664,130 @@ export type BackendFeaturesOrdersGetAllOrdersGetAllOrdersEndpointResponses = {
 
 export type BackendFeaturesOrdersGetAllOrdersGetAllOrdersEndpointResponse =
 	BackendFeaturesOrdersGetAllOrdersGetAllOrdersEndpointResponses[keyof BackendFeaturesOrdersGetAllOrdersGetAllOrdersEndpointResponses];
+
+export type BackendFeaturesOrdersCreateCheckoutCreateCheckoutEndpointData = {
+	body: CreateCheckoutRequest;
+	path?: never;
+	query?: never;
+	url: '/api/v1/orders/checkout';
+};
+
+export type BackendFeaturesOrdersCreateCheckoutCreateCheckoutEndpointErrors = {
+	/**
+	 * Bad Request
+	 */
+	400: ErrorResponse;
+	/**
+	 * Unauthorized
+	 */
+	401: unknown;
+	/**
+	 * Not Found
+	 */
+	404: unknown;
+	409: unknown;
+	/**
+	 * Server Error
+	 */
+	500: ProblemDetails;
+	502: unknown;
+	503: unknown;
+};
+
+export type BackendFeaturesOrdersCreateCheckoutCreateCheckoutEndpointError =
+	BackendFeaturesOrdersCreateCheckoutCreateCheckoutEndpointErrors[keyof BackendFeaturesOrdersCreateCheckoutCreateCheckoutEndpointErrors];
+
+export type BackendFeaturesOrdersCreateCheckoutCreateCheckoutEndpointResponses = {
+	/**
+	 * Success
+	 */
+	200: CreateCheckoutResponse;
+};
+
+export type BackendFeaturesOrdersCreateCheckoutCreateCheckoutEndpointResponse =
+	BackendFeaturesOrdersCreateCheckoutCreateCheckoutEndpointResponses[keyof BackendFeaturesOrdersCreateCheckoutCreateCheckoutEndpointResponses];
+
+export type BackendFeaturesOrdersConfirmPaymentConfirmPaymentEndpointData = {
+	body?: never;
+	path: {
+		id: number;
+	};
+	query?: never;
+	url: '/api/v1/orders/{id}/payment/confirm';
+};
+
+export type BackendFeaturesOrdersConfirmPaymentConfirmPaymentEndpointErrors = {
+	/**
+	 * Bad Request
+	 */
+	400: ErrorResponse;
+	/**
+	 * Unauthorized
+	 */
+	401: unknown;
+	/**
+	 * Not Found
+	 */
+	404: unknown;
+	/**
+	 * Server Error
+	 */
+	500: ProblemDetails;
+};
+
+export type BackendFeaturesOrdersConfirmPaymentConfirmPaymentEndpointError =
+	BackendFeaturesOrdersConfirmPaymentConfirmPaymentEndpointErrors[keyof BackendFeaturesOrdersConfirmPaymentConfirmPaymentEndpointErrors];
+
+export type BackendFeaturesOrdersConfirmPaymentConfirmPaymentEndpointResponses = {
+	/**
+	 * Success
+	 */
+	200: OrderPaymentResponse;
+};
+
+export type BackendFeaturesOrdersConfirmPaymentConfirmPaymentEndpointResponse =
+	BackendFeaturesOrdersConfirmPaymentConfirmPaymentEndpointResponses[keyof BackendFeaturesOrdersConfirmPaymentConfirmPaymentEndpointResponses];
+
+export type BackendFeaturesOrdersCancelPaymentCancelPaymentEndpointData = {
+	body?: never;
+	path: {
+		id: number;
+	};
+	query?: never;
+	url: '/api/v1/orders/{id}/payment/cancel';
+};
+
+export type BackendFeaturesOrdersCancelPaymentCancelPaymentEndpointErrors = {
+	/**
+	 * Bad Request
+	 */
+	400: ErrorResponse;
+	/**
+	 * Unauthorized
+	 */
+	401: unknown;
+	/**
+	 * Not Found
+	 */
+	404: unknown;
+	/**
+	 * Server Error
+	 */
+	500: ProblemDetails;
+};
+
+export type BackendFeaturesOrdersCancelPaymentCancelPaymentEndpointError =
+	BackendFeaturesOrdersCancelPaymentCancelPaymentEndpointErrors[keyof BackendFeaturesOrdersCancelPaymentCancelPaymentEndpointErrors];
+
+export type BackendFeaturesOrdersCancelPaymentCancelPaymentEndpointResponses = {
+	/**
+	 * Success
+	 */
+	200: OrderPaymentResponse;
+};
+
+export type BackendFeaturesOrdersCancelPaymentCancelPaymentEndpointResponse =
+	BackendFeaturesOrdersCancelPaymentCancelPaymentEndpointResponses[keyof BackendFeaturesOrdersCancelPaymentCancelPaymentEndpointResponses];
 
 export type BackendFeaturesMoviesGetMovieGetMovieEndpointData = {
 	body?: never;
