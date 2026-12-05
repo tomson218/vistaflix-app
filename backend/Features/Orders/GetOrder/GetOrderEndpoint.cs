@@ -1,4 +1,4 @@
-using backend.Domain;
+﻿using backend.Domain;
 using backend.Features.Orders;
 using backend.Services;
 using FastEndpoints;
@@ -15,7 +15,7 @@ namespace backend.Features.Orders.GetOrder
 
         public override async Task HandleAsync(GetOrderRequest req, CancellationToken ct)
         {
-           var order = await db.Orders.FindAsync(req.Id);
+            var order = await db.Orders.FindAsync(req.Id);
 
             if (order.IsMissing())
             {
@@ -23,16 +23,13 @@ namespace backend.Features.Orders.GetOrder
                 return;
             }
 
-            var canAccessData = User.CanAccessDataOf(order.UserId);
-
-
-            if (!canAccessData)
+            if (!User.CanAccessDataOf(order.UserId))
             {
                 await Send.ForbiddenAsync(ct);
                 return;
             }
 
-            await Send.OkAsync(new GetOrderResponse(order.Id, order.TotalAmount, order.UserId, order.CreatedAt), ct);
+            await Send.OkAsync(new GetOrderResponse(order.Id, order.TotalAmount, order.UserId, order.CreatedAt, order.Status), ct);
         }
     }
 }

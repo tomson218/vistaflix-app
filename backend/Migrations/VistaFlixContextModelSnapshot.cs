@@ -142,6 +142,16 @@ namespace backend.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("StripeCheckoutSessionId")
+                        .HasColumnType("text");
+
                     b.Property<int>("TotalAmount")
                         .HasColumnType("integer");
 
@@ -150,7 +160,12 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("StripeCheckoutSessionId")
+                        .IsUnique();
+
                     b.HasIndex("UserId");
+
+                    b.HasIndex("Status", "ExpiresAt");
 
                     b.ToTable("Orders");
                 });
@@ -178,9 +193,10 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MovieScreeningId");
-
                     b.HasIndex("OrderId");
+
+                    b.HasIndex("MovieScreeningId", "Seating")
+                        .IsUnique();
 
                     b.ToTable("Tickets");
                 });
