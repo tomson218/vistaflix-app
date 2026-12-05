@@ -90,9 +90,7 @@ const MovieScreeningDetails = () => {
 				<Card className='p-6'>
 					<Clapperboard className='h-12 w-12 text-muted-foreground mx-auto mb-3' />
 					<h2 className='text-xl font-bold'>Wystąpił błąd</h2>
-					<p className='text-sm text-muted-foreground mt-1 mb-4'>
-						Nie znaleziono seansu.
-					</p>
+					<p className='text-sm text-muted-foreground mt-1 mb-4'>Nie znaleziono seansu.</p>
 					<Button onClick={() => navigate('/')} className='gap-2'>
 						<ArrowLeft className='h-4 w-4' /> Wróć do strony głównej
 					</Button>

@@ -22,7 +22,7 @@ let refreshRequest: Promise<void> | null = null;
 const getCsrfToken = (): Promise<string> => {
 	csrfTokenRequest ??= axiosInstance
 		.get<{ token: string }>(CSRF_URL)
-		.then((response) => response.data.token)
+		.then(response => response.data.token)
 		.catch((error: unknown) => {
 			csrfTokenRequest = null;
 			throw error;
@@ -51,7 +51,7 @@ axiosInstance.interceptors.request.use(async (config: InternalAxiosRequestConfig
 });
 
 axiosInstance.interceptors.response.use(
-	(response) => response,
+	response => response,
 	async (error: AxiosError<{ code?: string }>) => {
 		const request = error.config as RetriableRequestConfig | undefined;
 
@@ -59,7 +59,11 @@ axiosInstance.interceptors.response.use(
 			throw error;
 		}
 
-		if (error.response?.status === 403 && error.response.data?.code === 'invalid_csrf_token' && !request._csrfRetried) {
+		if (
+			error.response?.status === 403 &&
+			error.response.data?.code === 'invalid_csrf_token' &&
+			!request._csrfRetried
+		) {
 			request._csrfRetried = true;
 			csrfTokenRequest = null;
 			return axiosInstance(request);
