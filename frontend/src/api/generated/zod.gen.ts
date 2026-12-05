@@ -187,6 +187,8 @@ export const zGetUserOrdersResponse = z.object({
 	pageInfo: zPageInfo,
 });
 
+export const zOrderStatus = z.enum(['Pending', 'Paid', 'Expired']);
+
 export const zGetOrderResponse = z.object({
 	id: z
 		.int()
@@ -201,6 +203,7 @@ export const zGetOrderResponse = z.object({
 		.min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' })
 		.max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
 	createdAt: z.iso.datetime(),
+	status: zOrderStatus,
 });
 
 export const zGetAllOrdersResponseOrderDto = z.object({
@@ -217,11 +220,40 @@ export const zGetAllOrdersResponseOrderDto = z.object({
 		.min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' })
 		.max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
 	createdAt: z.iso.datetime(),
+	status: zOrderStatus,
 });
 
 export const zGetAllOrdersResponse = z.object({
 	items: z.array(zGetAllOrdersResponseOrderDto),
 	pageInfo: zPageInfo,
+});
+
+export const zCreateCheckoutResponse = z.object({
+	orderId: z
+		.int()
+		.min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' })
+		.max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+	checkoutUrl: z.string(),
+	expiresAt: z.iso.datetime(),
+});
+
+export const zCreateCheckoutRequest = z.object({
+	movieScreeningId: z.int().gt(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+	seats: z.array(z.string()),
+});
+
+export const zOrderPaymentResponse = z.object({
+	orderId: z
+		.int()
+		.min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' })
+		.max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+	status: zOrderStatus,
+	movieScreeningId: z
+		.int()
+		.min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' })
+		.max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+		.nullish(),
+	seats: z.array(z.string()),
 });
 
 export const zGenre = z.enum(['COMEDY', 'ACTION', 'DRAMA', 'HORROR', 'SCI_FI', 'ROMANCE', 'THRILLER', 'ANIMATION']);
@@ -510,6 +542,37 @@ export const zBackendFeaturesOrdersGetAllOrdersGetAllOrdersEndpointQuery = z.obj
  * Success
  */
 export const zBackendFeaturesOrdersGetAllOrdersGetAllOrdersEndpointResponse = zGetAllOrdersResponse;
+
+export const zBackendFeaturesOrdersCreateCheckoutCreateCheckoutEndpointBody = zCreateCheckoutRequest;
+
+/**
+ * Success
+ */
+export const zBackendFeaturesOrdersCreateCheckoutCreateCheckoutEndpointResponse = zCreateCheckoutResponse;
+
+export const zBackendFeaturesOrdersConfirmPaymentConfirmPaymentEndpointPath = z.object({
+	id: z
+		.int()
+		.min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' })
+		.max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+});
+
+/**
+ * Success
+ */
+export const zBackendFeaturesOrdersConfirmPaymentConfirmPaymentEndpointResponse = zOrderPaymentResponse;
+
+export const zBackendFeaturesOrdersCancelPaymentCancelPaymentEndpointPath = z.object({
+	id: z
+		.int()
+		.min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' })
+		.max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+});
+
+/**
+ * Success
+ */
+export const zBackendFeaturesOrdersCancelPaymentCancelPaymentEndpointResponse = zOrderPaymentResponse;
 
 export const zBackendFeaturesMoviesGetMovieGetMovieEndpointPath = z.object({
 	id: z
