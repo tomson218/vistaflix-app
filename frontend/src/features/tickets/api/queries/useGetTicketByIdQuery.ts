@@ -1,5 +1,5 @@
 import { axiosInstance } from '@/axiosInstance';
-import type { Ticket } from "@/features/tickets/types/Ticket"
+import type { Ticket } from '@/features/tickets/types/Ticket';
 import { useQuery } from '@tanstack/react-query';
 
 export const useGetTicketByIdQuery = (id: Ticket['id']) => {

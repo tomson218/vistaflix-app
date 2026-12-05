@@ -19,5 +19,12 @@ export default defineConfig([
 		languageOptions: {
 			globals: globals.browser,
 		},
+		rules: {
+			eqeqeq: 'error',
+			'prefer-const': 'error',
+			'no-console': 'warn',
+			'@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+			'@typescript-eslint/consistent-type-imports': 'error',
+		},
 	},
 ]);
