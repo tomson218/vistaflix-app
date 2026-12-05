@@ -1,3 +1,4 @@
+using backend.Shared.Time;
 using backend.Domain.Movies;
 using backend.Domain.MovieScreenings;
 using Microsoft.EntityFrameworkCore;
@@ -193,13 +194,14 @@ namespace backend.Domain
             if (hasNoMovies)
                 return;
 
-            var timeZone = CinemaTimeZone();
+            var timeZone = CinemaTime.TimeZone;
             var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utcNow, timeZone));
             var rangeStart = ToUtc(today, TimeOnly.MinValue, timeZone);
             var rangeEnd = ToUtc(today.AddDays(DaysToSchedule), TimeOnly.MinValue, timeZone);
 
             var scheduledDays = (await db.MovieScreenings
-                    .Where(screening => screening.ScreeningDateTime >= rangeStart && screening.ScreeningDateTime < rangeEnd)
+                    .Where(screening => screening.ScreeningDateTime >= rangeStart)
+                    .Where(screening => screening.ScreeningDateTime < rangeEnd)
                     .Select(screening => screening.ScreeningDateTime)
                     .ToListAsync(cancellationToken))
                 .Select(dateTime => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(dateTime, timeZone)))
@@ -231,9 +233,6 @@ namespace backend.Domain
                 }
             }
         }
-
-        private static TimeZoneInfo CinemaTimeZone() =>
-            TimeZoneInfo.TryFindSystemTimeZoneById("Europe/Warsaw", out var timeZone) ? timeZone : TimeZoneInfo.Utc;
 
         private static DateTime ToUtc(DateOnly day, TimeOnly time, TimeZoneInfo timeZone) =>
             TimeZoneInfo.ConvertTimeToUtc(day.ToDateTime(time, DateTimeKind.Unspecified), timeZone);

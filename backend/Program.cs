@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using backend.Domain;
 using backend.Domain.Users;
 using backend.Services;
+using backend.Services.Payments;
 using FastEndpoints.Security;
 using System.Text.Json.Serialization;
 
@@ -50,6 +51,11 @@ bld.Services
 bld.Services.AddScoped<TokenService>();
 bld.Services.AddSingleton<CsrfTokenService>();
 bld.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+
+// Online payment with Stripe Checkout; off until Stripe__SecretKey is configured.
+bld.Services.Configure<PaymentSettings>(bld.Configuration.GetSection(PaymentSettings.SectionName));
+bld.Services.AddScoped<OrderPaymentService>();
+bld.Services.AddHostedService<PendingOrderExpiryService>();
 
 bld.Services.AddDbContext<VistaFlixContext>(options =>
     options.UseNpgsql(bld.Configuration.GetConnectionString("DefaultConnection")));

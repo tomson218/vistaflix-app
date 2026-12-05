@@ -1,4 +1,4 @@
-﻿using backend.Domain.Movies;
+using backend.Domain.Movies;
 using backend.Domain.MovieScreenings;
 using backend.Domain.Tickets;
 using backend.Domain.Users;
@@ -43,6 +43,19 @@ namespace backend.Domain
 
             modelBuilder.Entity<MovieScreening>()
                 .ToTable(t => t.HasCheckConstraint("CK_MovieScreenings_TicketPrice", "\"TicketPrice\" >= 0"));
+
+            // One ticket per seat per screening: two people can't buy (or hold) the same seat.
+            modelBuilder.Entity<Ticket>()
+                .HasIndex(t => new { t.MovieScreeningId, t.Seating })
+                .IsUnique();
+
+            modelBuilder.Entity<Order>()
+                .HasIndex(o => o.StripeCheckoutSessionId)
+                .IsUnique();
+
+            // Finds pending orders whose seat hold has run out.
+            modelBuilder.Entity<Order>()
+                .HasIndex(o => new { o.Status, o.ExpiresAt });
 
             modelBuilder.Entity<Movie>()
                 .ToTable(t =>

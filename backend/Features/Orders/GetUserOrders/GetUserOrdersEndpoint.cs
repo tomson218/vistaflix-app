@@ -1,11 +1,12 @@
 using backend.Domain;
+using backend.Domain.Orders;
 using backend.Services;
 using backend.Shared.Pagination;
 using FastEndpoints;
 
 namespace backend.Features.Orders.GetUserOrders
 {
-    /// <summary>Returns one page of a user's orders, newest first.</summary>
+    /// <summary>Returns one page of a user's paid orders, newest first.</summary>
     public class GetUserOrdersEndpoint(VistaFlixContext db) : Endpoint<GetUserOrdersRequest, GetUserOrdersResponse>
     {
         public override void Configure()
@@ -16,9 +17,7 @@ namespace backend.Features.Orders.GetUserOrders
 
         public override async Task HandleAsync(GetUserOrdersRequest req, CancellationToken ct)
         {
-            var canAccessData = User.CanAccessDataOf(req.Id);
-
-            if (!canAccessData)
+            if (!User.CanAccessDataOf(req.Id))
             {
                 await Send.ForbiddenAsync(ct);
                 return;
@@ -26,6 +25,7 @@ namespace backend.Features.Orders.GetUserOrders
 
             var (orders, pageInfo) = await db.Orders
                 .Where(o => o.UserId == req.Id)
+                .Where(o => o.Status == OrderStatus.Paid)
                 .OrderByDescending(o => o.CreatedAt)
                 .ThenByDescending(o => o.Id)
                 .Select(o => new GetUserOrdersResponse.OrderDto(o.Id, o.TotalAmount, o.UserId, o.CreatedAt, o.Tickets.Count))

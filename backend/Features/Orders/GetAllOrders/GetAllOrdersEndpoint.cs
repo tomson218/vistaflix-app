@@ -20,7 +20,7 @@ namespace backend.Features.Orders.GetAllOrders
             var (orders, pageInfo) = await db.Orders
                 .OrderByDescending(o => o.CreatedAt)
                 .ThenByDescending(o => o.Id)
-                .Select(o => new GetAllOrdersResponse.OrderDto(o.Id, o.TotalAmount, o.UserId, o.CreatedAt))
+                .Select(o => new GetAllOrdersResponse.OrderDto(o.Id, o.TotalAmount, o.UserId, o.CreatedAt, o.Status))
                 .ToPageAsync(req, ct);
 
             await Send.OkAsync(new GetAllOrdersResponse(orders, pageInfo), ct);
