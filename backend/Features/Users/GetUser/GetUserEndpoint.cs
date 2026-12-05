@@ -1,14 +1,10 @@
-﻿using backend.Domain;
+using backend.Domain;
 using backend.Services;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Features.Users.GetUser
 {
-    public record GetUserRequest(int Id);
-
-    public record GetUserResponse(int Id, string FirstName, string LastName, string Email, string PhoneNumber);
-    
     public class GetUserEndpoint(VistaFlixContext db) : Endpoint<GetUserRequest, GetUserResponse>
     {
         public override void Configure()
@@ -19,7 +15,9 @@ namespace backend.Features.Users.GetUser
 
         public override async Task HandleAsync(GetUserRequest req, CancellationToken ct)
         {
-            if (!User.CanAccessDataOf(req.Id))
+            var canAccessData = User.CanAccessDataOf(req.Id);
+
+            if (!canAccessData)
             {
                 await Send.ForbiddenAsync(ct);
                 return;
@@ -27,7 +25,7 @@ namespace backend.Features.Users.GetUser
 
             var user = await db.Users.FindAsync(req.Id);
 
-            if (user is null)
+            if (user.IsMissing())
             {
                 await Send.NotFoundAsync(ct);
                 return;           

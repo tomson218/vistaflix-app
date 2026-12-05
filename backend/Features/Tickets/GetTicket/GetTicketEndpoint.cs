@@ -1,14 +1,10 @@
-﻿using backend.Domain;
+using backend.Domain;
 using backend.Services;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Features.Tickets.GetTicket
 {
-    public record GetTicketRequest(int Id);
-
-    public record GetTicketResponse(int Id, int OrderId, int MovieScreeningId, string Seating);
-
     public class GetTicketEndpoint(VistaFlixContext db) : Endpoint<GetTicketRequest, GetTicketResponse>
     {
         public override void Configure()
@@ -24,13 +20,16 @@ namespace backend.Features.Tickets.GetTicket
                 .Select(t => new { t.Id, t.OrderId, t.MovieScreeningId, t.Seating, OwnerId = t.Order.UserId })
                 .SingleOrDefaultAsync(ct);
 
-            if (ticket == null)
+            if (ticket.IsMissing())
             {
                 await Send.NotFoundAsync(ct);
                 return;
             }
 
-            if (!User.CanAccessDataOf(ticket.OwnerId))
+            var canAccessData = User.CanAccessDataOf(ticket.OwnerId);
+
+
+            if (!canAccessData)
             {
                 await Send.ForbiddenAsync(ct);
                 return;
