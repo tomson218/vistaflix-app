@@ -7,19 +7,33 @@ using backend.Domain;
 using backend.Domain.Users;
 using backend.Services;
 using FastEndpoints.Security;
+using System.Text.Json.Serialization;
 
 DotNetEnv.Env.Load(".env.local");
 
 var bld = WebApplication.CreateBuilder();
 
+const int MinSigningKeyLength = 32;
+
 foreach (var keyName in new[] { "TokenSigningKey", "RefreshTokenSigningKey", "CsrfSigningKey" })
 {
-    if (bld.Configuration[keyName] is not { Length: >= 32 })
+    var signingKey = bld.Configuration[keyName];
+    var isSigningKeyMissing = signingKey.IsBlank();
+    var isSigningKeyTooShort = signingKey?.Length < MinSigningKeyLength;
+
+    if (isSigningKeyMissing || isSigningKeyTooShort)
         throw new InvalidOperationException($"{keyName} must be configured and contain at least 32 characters.");
 }
 
 bld.Services.AddFastEndpoints();
-bld.Services.SwaggerDocument();
+bld.Services.SwaggerDocument(o =>
+{
+    o.ShortSchemaNames = true;
+    o.RemoveEmptyRequestSchema = true;
+    // Describe enums as strings in the OpenAPI spec, matching the API's JSON output.
+    o.SerializerSettings = s => s.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+    o.DocumentSettings = s => s.SchemaSettings.SchemaProcessors.Add(new RequireNonNullablePropertiesProcessor());
+});
 bld.Services
    .AddAuthenticationJwtBearer(
        s => s.SigningKey = bld.Configuration["TokenSigningKey"],
@@ -57,9 +71,26 @@ app.UseCors();
 app.UseMiddleware<CsrfMiddleware>();
 app.UseAuthentication()
    .UseAuthorization();
-app.UseFastEndpoints();
+// Serialize enums as their names (e.g. "COMEDY") and reject numeric enum values in requests.
+app.UseFastEndpoints(c => c.Serializer.Options.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 
-if (app.Environment.IsDevelopment())
+var isDevelopment = app.Environment.IsDevelopment();
+
+if (isDevelopment)
+{
     app.UseSwaggerGen();
+
+    // Demo movies and screenings for the next two weeks; never runs in production.
+    using var scope = app.Services.CreateScope();
+    try
+    {
+        await DevelopmentDataSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<VistaFlixContext>(), DateTime.UtcNow);
+    }
+    catch (Exception exception)
+    {
+        // Keep the API running (e.g. when migrations haven't been applied yet) but make the problem visible.
+        app.Logger.LogError(exception, "Seeding development data failed.");
+    }
+}
 
 app.Run();
