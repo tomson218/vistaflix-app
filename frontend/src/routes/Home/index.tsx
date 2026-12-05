@@ -1,171 +1,146 @@
+import { useMemo, useRef } from 'react';
+import { Link } from 'react-router';
+import { Clapperboard, ReceiptText, Ticket } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
 import { useGetAllMovieScreeningsQuery } from '@/features/movieScreenings/api/queries/useGetAllMovieScreeningsQuery';
 import { MovieScreeningCard } from '@/features/movieScreenings/components/MovieScreeningCard/MovieScreeningCard';
-import { rangeDates } from '@/utils/rangeDates';
-import { Film, Clapperboard } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { ScreeningDayPicker } from '@/features/movieScreenings/components/ScreeningDayPicker/ScreeningDayPicker';
+import { useScreeningDayParam } from '@/features/movieScreenings/hooks/useScreeningDayParam';
+import { BrandMark } from '@/shared/components/BrandMark';
+import { EmptyState } from '@/shared/components/EmptyState';
+import { Pagination } from '@/shared/components/Pagination';
+import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination';
+import { usePageParam } from '@/shared/hooks/usePageParam';
+import { formatFullDate, formatIsoDate } from '@/shared/utils/formatDate';
+import { range } from '@/shared/utils/range';
+import { rangeDates } from '@/shared/utils/rangeDates';
+
+const SKELETON_CARD_COUNT = 6;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+const startOfNextDay = (day: Date) => new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+
+const ScreeningSkeletons = () => (
+	<ul aria-busy='true' className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4'>
+		{range(SKELETON_CARD_COUNT).map(skeletonIndex => (
+			<li
+				key={skeletonIndex}
+				className='h-32 w-full rounded-xl bg-muted/60 animate-pulse border border-border/50'
+			/>
+		))}
+	</ul>
+);
 
 const Home = () => {
-	const {
-		data: movieScreenings,
-		isPending: isMovieScreeningsPending,
-		isError: isMovieScreeningsError,
-	} = useGetAllMovieScreeningsQuery();
+	// All selectable days, from today up to two weeks from now, each at local midnight.
+	const selectableDays = useMemo(() => {
+		const [firstDay, lastDay] = rangeDates();
+		// Rounded, because a daylight-saving change makes one day 23 or 25 hours long.
+		const dayCount = Math.round((lastDay.getTime() - firstDay.getTime()) / MS_PER_DAY) + 1;
 
-	// We generate all dates from today up to two weeks from now
-	const daysList = useMemo(() => {
-		const [start, end] = rangeDates();
-		const days: Date[] = [];
-		const currentDate = new Date(start);
-
-		while (currentDate <= end) {
-			days.push(new Date(currentDate));
-			currentDate.setDate(currentDate.getDate() + 1);
-		}
-
-		return days;
+		return range(dayCount).map(
+			dayOffset => new Date(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate() + dayOffset),
+		);
 	}, []);
 
-	// A variable storing a formatted string representing the selected day
-	const [selectedDate, setSelectedDate] = useState<string>(daysList[0].toISOString().split('T')[0]);
+	// The picked day and the page both live in the URL: /home?date=2026-12-08&page=2
+	const [selectedDayIndex, selectDay] = useScreeningDayParam(selectableDays);
+	const [page, setPage] = usePageParam();
+	const selectedDay = selectableDays[selectedDayIndex];
 
-	// A function for comparing dates
-	const isSameDay = (d1: Date, d2: Date) => {
-		return (
-			d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate()
-		);
+	// Screenings of the picked day only: from its local midnight to the next one.
+	const screeningsQuery = useGetAllMovieScreeningsQuery({
+		from: selectedDay.toISOString(),
+		to: startOfNextDay(selectedDay).toISOString(),
+		page,
+		pageSize: DEFAULT_PAGE_SIZE,
+	});
+
+	const screeningsRef = useRef<HTMLElement>(null);
+
+	const changePage = (nextPage: number) => {
+		setPage(nextPage);
+		// The page links are under the list, so bring the top of the new page into view.
+		screeningsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	};
 
-	// Filtering screenings for a selected day
-	const filteredScreenings = useMemo(() => {
-		const activeDateObj = new Date(selectedDate);
-
-		return movieScreenings?.filter(screening => {
-			const screeningDate = new Date(screening.screeningDateTime);
-			return isSameDay(screeningDate, activeDateObj);
-		});
-	}, [movieScreenings, selectedDate]);
-
-	if (isMovieScreeningsPending) {
-		return <p>Loading...</p>;
-	}
-
-	console.log(movieScreenings);
-
-	console.log(isMovieScreeningsError);
-
-	const [today, twoWeaks] = rangeDates();
-	console.log(today, twoWeaks);
+	const screeningCount = screeningsQuery.data?.pageInfo.totalCount ?? 0;
+	const hasScreenings = screeningCount > 0;
 
 	return (
-		<div className='container mx-auto space-y-8 px-4 py-8 max-w-7xl'>
-			{/* Section heading */}
-			<div className='flex flex-col gap-1 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between'>
-				<div>
-					<h1 className='text-3xl font-bold tracking-tight text-foreground flex items-center gap-2'>
-						<Film className='h-8 w-8 text-primary' />
-						Cinema programme
-					</h1>
-					<p className='text-muted-foreground text-sm mt-1'>Browse upcoming screenings and book your seat.</p>
-				</div>
-				{movieScreenings && movieScreenings.length > 0 && (
-					<span className='self-start sm:self-auto rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground'>
-						Available screenings: {movieScreenings.length}
-					</span>
-				)}
-			</div>
+		<main className='container mx-auto space-y-8 px-4 py-8 max-w-7xl'>
+			{/* Top bar: wordmark and account links */}
+			<header className='flex flex-wrap items-center justify-between gap-4'>
+				<BrandMark />
+				<nav aria-label='Your account' className='flex flex-wrap items-center gap-2'>
+					<Link to='/tickets' className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+						<Ticket aria-hidden='true' /> My tickets
+					</Link>
+					<Link to='/orders' className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+						<ReceiptText aria-hidden='true' /> My orders
+					</Link>
+				</nav>
+			</header>
 
-			{/* Scrollable date selection bar (Date Strip) */}
-			<div className='relative'>
-				<div className='flex items-center gap-2 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-thumb-muted'>
-					{daysList.map((date, index) => {
-						const dateString = date.toISOString().split('T')[0];
-						const isSelected = selectedDate === dateString;
+			{/* Page title */}
+			<hgroup className='space-y-2 pt-4'>
+				<p className='font-mono text-xs tracking-[0.25em] text-primary uppercase'>Now showing</p>
+				<h1 className='text-4xl font-extrabold tracking-tight sm:text-5xl'>What&apos;s on</h1>
+				<p className='text-muted-foreground'>Pick a day, then a showtime, and book your seat.</p>
+			</hgroup>
 
-						const dayOfWeek = new Intl.DateTimeFormat('pl-PL', { weekday: 'short' }).format(date);
-						const dayMonth = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short' }).format(
-							date,
-						);
-						const isToday = index === 0;
+			{/* Day picker: a carousel of the next two weeks */}
+			<ScreeningDayPicker days={selectableDays} selectedDayIndex={selectedDayIndex} onSelectDay={selectDay} />
 
-						return (
-							<button
-								key={dateString}
-								onClick={() => setSelectedDate(dateString)}
-								className={`flex flex-col items-center justify-center min-w-[85px] px-3 py-2.5 rounded-xl border text-center transition-all duration-200 shrink-0 ${
-									isSelected
-										? 'bg-primary text-primary-foreground border-primary shadow-md scale-105'
-										: 'bg-card text-card-foreground border-border hover:bg-muted/60'
-								}`}>
-								<span className='text-xs font-medium uppercase opacity-80'>
-									{isToday ? 'Dziś' : dayOfWeek}
-								</span>
-								<span className='text-sm font-bold mt-0.5'>{dayMonth}</span>
-							</button>
-						);
-					})}
-				</div>
-			</div>
+			{/* Screenings of the picked day, page by page (Grid) */}
+			<section ref={screeningsRef} aria-labelledby='day-screenings-heading' className='scroll-mt-4 space-y-4'>
+				<header className='flex flex-wrap items-center justify-between gap-2'>
+					<h2 id='day-screenings-heading' className='text-2xl font-bold tracking-tight'>
+						<time dateTime={formatIsoDate(selectedDay)}>{formatFullDate(selectedDay)}</time>
+					</h2>
+					{hasScreenings && (
+						<span className='rounded-full border border-border px-3 py-1 font-mono text-xs text-muted-foreground'>
+							Screenings: {screeningCount}
+						</span>
+					)}
+				</header>
 
-			{/* Charging status (Skeleton) */}
-			{isMovieScreeningsPending && (
-				<div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
-					{Array.from({ length: 8 }).map((_, index) => (
-						<div
-							key={index}
-							className='h-[380px] w-full rounded-xl bg-muted/60 animate-pulse border border-border/50'
-						/>
-					))}
-				</div>
-			)}
+				{screeningsQuery.isPending && <ScreeningSkeletons />}
 
-			{/* State with no screenings (Empty State) */}
-			{!isMovieScreeningsPending && (!movieScreenings || movieScreenings.length === 0) && (
-				<div className='flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 text-center bg-card/50'>
-					<div className='rounded-full bg-muted p-4 mb-4'>
-						<Clapperboard className='h-10 w-10 text-muted-foreground' />
-					</div>
-					<h3 className='text-xl font-semibold text-foreground'>No screenings scheduled</h3>
-					<p className='text-muted-foreground text-sm mt-1 max-w-sm'>
-						There are currently no screenings available in the programme. Please check back later.
+				{screeningsQuery.isError && (
+					<p role='alert' className='text-sm text-destructive'>
+						We couldn't load the programme. Please try again later.
 					</p>
-				</div>
-			)}
+				)}
 
-			{/* Grid of session cards (Grid) */}
-			{!isMovieScreeningsPending && movieScreenings && movieScreenings.length > 0 && (
-				<div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
-					{movieScreenings.map(screening => (
-						<MovieScreeningCard movieScreening={screening} key={screening.id} />
-					))}
-				</div>
-			)}
+				{screeningsQuery.isSuccess && !hasScreenings && (
+					<EmptyState
+						icon={Clapperboard}
+						title='No screenings on this day'
+						description='Pick another day from the bar above.'
+					/>
+				)}
 
-			{/* A carousel of screenings */}
-			{!isMovieScreeningsPending && (filteredScreenings?.length ?? 0) > 0 && (
-				<Carousel
-					opts={{
-						align: 'start',
-						loop: false,
-					}}
-					className='w-full relative px-10 md:px-12' // Side margins for buttons
-				>
-					<CarouselContent className='-ml-4 py-2'>
-						{filteredScreenings?.map(screening => (
-							<CarouselItem
-								key={screening.id}
-								className='pl-4 basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4'>
-								<MovieScreeningCard movieScreening={screening} />
-							</CarouselItem>
-						))}
-					</CarouselContent>
-
-					{/* Navigation buttons on the left and right (wings) */}
-					<CarouselPrevious className='absolute left-0 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/80 backdrop-blur-sm border shadow-md hover:bg-background' />
-					<CarouselNext className='absolute right-0 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/80 backdrop-blur-sm border shadow-md hover:bg-background' />
-				</Carousel>
-			)}
-		</div>
+				{screeningsQuery.isSuccess && hasScreenings && (
+					<>
+						<ul
+							aria-busy={screeningsQuery.isPlaceholderData}
+							className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 transition-opacity aria-busy:opacity-60'>
+							{screeningsQuery.data.items.map(screening => (
+								<li key={screening.id} className='flex'>
+									<MovieScreeningCard movieScreening={screening} />
+								</li>
+							))}
+						</ul>
+						<Pagination
+							pageInfo={screeningsQuery.data.pageInfo}
+							onPageChange={changePage}
+							label='Programme pages'
+						/>
+					</>
+				)}
+			</section>
+		</main>
 	);
 };
 
