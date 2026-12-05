@@ -13,7 +13,12 @@ namespace backend.Features.MovieScreenings.GetAllMovieScreenings
                 .WithMessage("'To' must be later than 'From'.");
         }
 
-        private static bool HasDateRange(GetAllMovieScreeningsRequest request) =>
-            request.From.HasValue && request.To.HasValue;
+        private static bool HasDateRange(GetAllMovieScreeningsRequest request)
+        {
+            var hasFrom = request.From.HasValue;
+            var hasTo = request.To.HasValue;
+
+            return hasFrom && hasTo;
+        }
     }
 }

@@ -16,9 +16,7 @@ namespace backend.Features.Auth.Csrf
         {
             var token = HttpContext.Request.Cookies[AuthCookies.CsrfToken];
 
-            var isTokenAuthentic = csrfTokenService.IsAuthentic(token);
-
-            if (!isTokenAuthentic)
+            if (!csrfTokenService.IsAuthentic(token))
             {
                 token = csrfTokenService.Create();
                 AuthCookies.AppendCsrfToken(HttpContext, token);
