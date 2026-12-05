@@ -26,10 +26,7 @@ namespace backend.Features.Tickets.GetTicket
                 return;
             }
 
-            var canAccessData = User.CanAccessDataOf(ticket.OwnerId);
-
-
-            if (!canAccessData)
+            if (!User.CanAccessDataOf(ticket.OwnerId))
             {
                 await Send.ForbiddenAsync(ct);
                 return;

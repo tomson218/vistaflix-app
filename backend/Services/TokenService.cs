@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using backend.Domain;
 using backend.Domain.Users;
 using FastEndpoints.Security;
@@ -70,8 +70,9 @@ namespace backend.Services
         {
             userId = 0;
             var hasUserIdClaim = claims.TryGetValue(UserIdClaim, out var userIdClaim);
+            var isUserIdNumber = int.TryParse(userIdClaim?.ToString(), out userId);
 
-            return hasUserIdClaim && int.TryParse(userIdClaim?.ToString(), out userId);
+            return hasUserIdClaim && isUserIdNumber;
         }
 
         private static string CreateToken(int userId, string signingKey, DateTime expiresAt, string? role = null) =>

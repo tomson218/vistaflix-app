@@ -26,9 +26,7 @@ namespace backend.Features.Auth.Login
             var email = req.Email.Trim().ToLowerInvariant();
             var user = await db.Users.SingleOrDefaultAsync(u => u.Email == email, ct);
 
-            var isPasswordValid = PasswordIsValid(user, req.Password);
-
-            if (!isPasswordValid)
+            if (!PasswordIsValid(user, req.Password))
             {
                 await Send.UnauthorizedAsync(ct);
                 return;
@@ -45,7 +43,9 @@ namespace backend.Features.Auth.Login
             try
             {
                 var result = passwordHasher.VerifyHashedPassword(user ?? new User(), user?.PasswordHash ?? DummyPasswordHash, password);
-                return user is not null && result != PasswordVerificationResult.Failed;
+                var isPasswordCorrect = result != PasswordVerificationResult.Failed;
+
+                return user.IsPresent() && isPasswordCorrect;
             }
             catch (FormatException)
             {

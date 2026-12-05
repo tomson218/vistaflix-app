@@ -15,9 +15,7 @@ namespace backend.Features.Users.GetUser
 
         public override async Task HandleAsync(GetUserRequest req, CancellationToken ct)
         {
-            var canAccessData = User.CanAccessDataOf(req.Id);
-
-            if (!canAccessData)
+            if (!User.CanAccessDataOf(req.Id))
             {
                 await Send.ForbiddenAsync(ct);
                 return;
