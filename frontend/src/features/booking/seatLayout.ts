@@ -47,7 +47,12 @@ export const sortSeats = (labels: Iterable<string>) =>
 		const isSeatBParsed = seatB !== null;
 
 		if (!isSeatAParsed || !isSeatBParsed) return a.localeCompare(b);
-		return seatA.row.localeCompare(seatB.row) || seatA.seatNumber - seatB.seatNumber;
+
+		const rowOrder = seatA.row.localeCompare(seatB.row);
+		const seatNumberOrder = seatA.seatNumber - seatB.seatNumber;
+		const isSameRow = rowOrder === 0;
+
+		return isSameRow ? seatNumberOrder : rowOrder;
 	});
 
 // The selected seats travel between pages in the URL (?seats=A5,A6), so a refresh keeps the selection.
@@ -60,7 +65,8 @@ const normalizeSeatLabel = (label: string) => label.trim().toUpperCase();
 
 // Turns ?seats=d7,A2,A2,X9 into ['A2', 'D7']: normalized, valid, without duplicates, sorted and capped.
 export const parseSeatsParam = (value: string | null) => {
-	const labels = (value ?? '').split(SEATS_SEPARATOR).map(normalizeSeatLabel);
+	const seatsText = value ?? '';
+	const labels = seatsText.split(SEATS_SEPARATOR).map(normalizeSeatLabel);
 	const validSeats = labels.filter(isValidSeat);
 	const uniqueSeats = new Set(validSeats);
 

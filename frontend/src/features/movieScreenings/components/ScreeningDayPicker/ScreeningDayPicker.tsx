@@ -7,8 +7,8 @@ import {
 	CarouselPrevious,
 	type CarouselApi,
 } from '@/components/ui/carousel';
-import { cn } from '@/lib/utils';
-import { formatIsoDate, formatShortDayMonth, formatShortWeekday } from '@/shared/utils/formatDate';
+import { DayButton } from '@/features/movieScreenings/components/ScreeningDayPicker/DayButton';
+import { formatIsoDate } from '@/shared/utils/formatDate';
 
 type ScreeningDayPickerProps = {
 	// Selectable days, the first one is today.
@@ -16,32 +16,6 @@ type ScreeningDayPickerProps = {
 	selectedDayIndex: number;
 	onSelectDay: (dayIndex: number) => void;
 };
-
-type DayButtonProps = {
-	day: Date;
-	isToday: boolean;
-	isSelected: boolean;
-	onClick: () => void;
-};
-
-// One day: weekday on top, date below; the picked day is lit in the accent colour.
-const DayButton = ({ day, isToday, isSelected, onClick }: DayButtonProps) => (
-	<button
-		type='button'
-		onClick={onClick}
-		aria-pressed={isSelected}
-		className={cn(
-			'flex min-w-18 flex-col items-center justify-center rounded-md px-3 py-2 text-center font-mono transition-colors duration-200',
-			isSelected
-				? 'bg-primary text-primary-foreground shadow-[0_0_24px] shadow-primary/30'
-				: 'text-secondary-foreground hover:bg-secondary',
-		)}>
-		<span className='text-xs tracking-widest uppercase'>{isToday ? 'Today' : formatShortWeekday(day)}</span>
-		<time dateTime={formatIsoDate(day)} className='mt-0.5 text-sm font-bold'>
-			{formatShortDayMonth(day)}
-		</time>
-	</button>
-);
 
 // A carousel of days: swipe or drag it on touch screens, or page through it with the arrows.
 export const ScreeningDayPicker = ({ days, selectedDayIndex, onSelectDay }: ScreeningDayPickerProps) => {

@@ -2,7 +2,7 @@ import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 import { useEffect, useRef, useState } from 'react';
 import { useGoogleLoginMutation } from '@/features/auth/api/mutations/useGoogleLoginMutation';
 import { useCompleteLogin } from '@/features/auth/hooks/useCompleteLogin';
-import { GoogleIcon } from '@/features/auth/components/GoogleIcon';
+import { GoogleIcon } from '@/features/auth/components/GoogleSignInButton/GoogleIcon';
 import { Button } from '@/components/ui/button';
 
 const GOOGLE_CLIENT_ID: string | undefined = import.meta.env.VITE_GOOGLE_CLIENT_ID;

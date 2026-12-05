@@ -44,6 +44,9 @@ export const SeatCard = ({ row, seatNumber, status, disabled = false, onToggle }
 			disabled={disabled || isTaken}
 			onClick={onToggle}
 			className={cn(
+				// Pointer on seats you can click; taken seats (and free ones once the order is full) show "not allowed".
+				// The Button turns off pointer events when disabled, so they are switched back on for the cursor.
+				'cursor-pointer disabled:pointer-events-auto disabled:cursor-not-allowed',
 				'size-[1.375rem] rounded-t-md rounded-b-sm font-mono text-[10px] font-semibold sm:size-8 sm:rounded-t-lg sm:text-xs md:size-10 md:text-sm lg:size-12 lg:rounded-t-xl',
 				className,
 			)}>
