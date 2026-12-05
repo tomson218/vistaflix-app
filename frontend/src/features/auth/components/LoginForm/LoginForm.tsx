@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { isAxiosError } from 'axios';
 import { useForm } from 'react-hook-form';
 import { FormField } from '@/shared/components/FormField';
 import { Button } from '@/components/ui/button';
@@ -8,6 +7,7 @@ import { useLoginUserMutation } from '@/features/auth/api/mutations/useLoginUser
 import { loginSchema } from '@/features/auth/schemas/authSchema';
 import { applyServerErrors } from '@/features/auth/utils/applyServerErrors';
 import { useCompleteLogin } from '@/features/auth/hooks/useCompleteLogin';
+import { HTTP_UNAUTHORIZED, getResponseStatus } from '@/shared/utils/httpErrors';
 
 export const LoginForm = () => {
 	const completeLogin = useCompleteLogin();
@@ -29,7 +29,10 @@ export const LoginForm = () => {
 			onSuccess: completeLogin,
 			onError: error => {
 				// The login endpoint answers wrong credentials with an empty 401.
-				if (isAxiosError(error) && error.response?.status === 401) {
+				const responseStatus = getResponseStatus(error);
+				const isWrongCredentials = responseStatus === HTTP_UNAUTHORIZED;
+
+				if (isWrongCredentials) {
 					setError('root.server', { message: 'Invalid e-mail or password.' });
 					return;
 				}

@@ -1,11 +1,10 @@
-import { ArrowLeft } from 'lucide-react';
 import { useMemo } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { orderSummaryPath } from '@/shared/constants/routes';
 import { PageError } from '@/shared/components/PageError';
 import { PageLoading } from '@/shared/components/PageLoading';
-import { ScreeningInfo } from '@/features/booking/components/ScreeningInfo';
-import { SeatMap } from '@/features/booking/components/SeatMap';
+import { SeatSelectionBar } from '@/features/booking/components/SeatSelectionBar/SeatSelectionBar';
+import { SeatSelectionPanel } from '@/features/booking/components/SeatSelectionPanel/SeatSelectionPanel';
 import {
 	MAX_SEATS_PER_ORDER,
 	SEATS_SEARCH_PARAM,
@@ -17,7 +16,6 @@ import { screeningIdParamSchema } from '@/features/booking/schemas/bookingSchema
 import { useGetMovieScreeningByIdQuery } from '@/features/movieScreenings/api/queries/useGetMovieScreeningByIdQuery';
 import { useGetMovieScreeningSeatsQuery } from '@/features/movieScreenings/api/queries/useGetMovieScreeningSeatsQuery';
 import NotFound from '@/routes/NotFound';
-import { formatPrice } from '@/shared/utils/formatPrice';
 
 const SeatPicker = () => {
 	const { id } = useParams();
@@ -46,11 +44,14 @@ const SeatPicker = () => {
 		return <NotFound />;
 	}
 
-	if (screeningQuery.isPending || seatsQuery.isPending) {
+	const isLoading = screeningQuery.isPending || seatsQuery.isPending;
+	const hasFailed = screeningQuery.isError || seatsQuery.isError;
+
+	if (isLoading) {
 		return <PageLoading />;
 	}
 
-	if (screeningQuery.isError || seatsQuery.isError) {
+	if (hasFailed) {
 		return <PageError message="We couldn't load this screening's seats. Please try again later." />;
 	}
 
@@ -84,68 +85,21 @@ const SeatPicker = () => {
 
 	const goToSummary = () => {
 		const params = new URLSearchParams({ [SEATS_SEARCH_PARAM]: toSeatsParam(availableSelection) });
-		navigate(`/order-summary/${screeningId}?${params.toString()}`);
+		navigate(`${orderSummaryPath(screeningId)}?${params.toString()}`);
 	};
 
 	return (
 		<main className='flex min-h-screen flex-col'>
-			<article className='container mx-auto max-w-5xl flex-1 space-y-8 px-4 py-6'>
-				<nav>
-					<Link
-						to={`/movie-screening-details/${screeningId}`}
-						className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
-						<ArrowLeft aria-hidden='true' /> Back to screening
-					</Link>
-				</nav>
-
-				<header className='space-y-3'>
-					<hgroup>
-						<p className='font-mono text-xs tracking-[0.2em] text-primary uppercase'>
-							Step 1 of 2 · Choose your seats
-						</p>
-						<h1 className='text-3xl font-bold tracking-tight'>{screening.name}</h1>
-					</hgroup>
-					<ScreeningInfo screening={screening} />
-				</header>
-
-				<SeatMap
-					takenSeats={takenSeats}
-					selectedSeats={selectedSet}
-					isSelectionFull={isSelectionFull}
-					onToggleSeat={toggleSeat}
-				/>
-
-				{isSelectionFull && (
-					<p role='status' className='text-center text-sm text-muted-foreground'>
-						You can book up to {MAX_SEATS_PER_ORDER} seats in one order.
-					</p>
-				)}
-			</article>
+			<SeatSelectionPanel
+				screening={screening}
+				takenSeats={takenSeats}
+				selectedSeats={selectedSet}
+				isSelectionFull={isSelectionFull}
+				onToggleSeat={toggleSeat}
+			/>
 
 			{/* Stays visible while scrolling the seat map. */}
-			<footer className='sticky bottom-0 border-t border-border bg-background/95 backdrop-blur'>
-				<section
-					aria-label='Your selection'
-					className='container mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4'>
-					<p aria-live='polite' className='text-sm'>
-						{availableSelection.length === 0 ? (
-							<span className='text-muted-foreground'>Select at least one seat.</span>
-						) : (
-							<>
-								<span className='font-semibold'>
-									{availableSelection.length} {availableSelection.length === 1 ? 'seat' : 'seats'}:
-								</span>{' '}
-								{availableSelection.join(', ')}
-								<span className='mx-2 text-muted-foreground'>·</span>
-								<span className='font-semibold'>{formatPrice(total)}</span>
-							</>
-						)}
-					</p>
-					<Button size='lg' disabled={availableSelection.length === 0} onClick={goToSummary}>
-						Continue to summary
-					</Button>
-				</section>
-			</footer>
+			<SeatSelectionBar seats={availableSelection} total={total} onContinue={goToSummary} />
 		</main>
 	);
 };

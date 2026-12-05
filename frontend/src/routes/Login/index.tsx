@@ -1,20 +1,14 @@
-import { Link } from 'react-router';
-import { AuthLayout } from '@/features/auth/components/AuthLayout';
-import { LoginForm } from '@/features/auth/components/LoginForm';
+import { AuthLayout } from '@/features/auth/components/AuthLayout/AuthLayout';
+import { AuthSwitchPrompt } from '@/features/auth/components/AuthSwitchPrompt/AuthSwitchPrompt';
+import { LoginForm } from '@/features/auth/components/LoginForm/LoginForm';
+import { REGISTER_PATH } from '@/shared/constants/routes';
 
 const Login = () => {
 	return (
 		<AuthLayout
 			title='Log in'
 			description='Log in to browse screenings and book your seat.'
-			footer={
-				<p>
-					Don&apos;t have an account?{' '}
-					<Link to='/register' className='font-medium text-primary underline-offset-4 hover:underline'>
-						Sign up
-					</Link>
-				</p>
-			}>
+			footer={<AuthSwitchPrompt question="Don't have an account?" linkLabel='Sign up' to={REGISTER_PATH} />}>
 			<LoginForm />
 		</AuthLayout>
 	);
