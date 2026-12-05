@@ -3,8 +3,6 @@ using FastEndpoints;
 
 namespace backend.Features.Auth.Csrf
 {
-    public record CsrfTokenResponse(string Token);
-
     public class GetCsrfTokenEndpoint(CsrfTokenService csrfTokenService) : EndpointWithoutRequest<CsrfTokenResponse>
     {
         public override void Configure()
@@ -18,7 +16,9 @@ namespace backend.Features.Auth.Csrf
         {
             var token = HttpContext.Request.Cookies[AuthCookies.CsrfToken];
 
-            if (!csrfTokenService.IsAuthentic(token))
+            var isTokenAuthentic = csrfTokenService.IsAuthentic(token);
+
+            if (!isTokenAuthentic)
             {
                 token = csrfTokenService.Create();
                 AuthCookies.AppendCsrfToken(HttpContext, token);

@@ -1,24 +1,12 @@
-﻿using backend.Domain;
+using backend.Domain;
 using backend.Domain.Users;
 using backend.Services;
 using FastEndpoints;
-using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Features.Auth.Login
 {
-    public record LoginRequest(string Email, string Password);
-
-    public class LoginValidator : Validator<LoginRequest>
-    {
-        public LoginValidator()
-        {
-            RuleFor(x => x.Email).NotEmpty().EmailAddress();
-            RuleFor(x => x.Password).NotEmpty();
-        }
-    }
-
     public class LoginEndpoint(VistaFlixContext db, TokenService tokenService, IPasswordHasher<User> passwordHasher)
         : Endpoint<LoginRequest, AuthUserResponse>
     {
@@ -38,7 +26,9 @@ namespace backend.Features.Auth.Login
             var email = req.Email.Trim().ToLowerInvariant();
             var user = await db.Users.SingleOrDefaultAsync(u => u.Email == email, ct);
 
-            if (!PasswordIsValid(user, req.Password))
+            var isPasswordValid = PasswordIsValid(user, req.Password);
+
+            if (!isPasswordValid)
             {
                 await Send.UnauthorizedAsync(ct);
                 return;

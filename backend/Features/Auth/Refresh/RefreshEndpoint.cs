@@ -16,7 +16,7 @@ namespace backend.Features.Auth.Refresh
         {
             var tokens = await tokenService.RefreshAsync(HttpContext.Request.Cookies[AuthCookies.RefreshToken], ct);
 
-            if (tokens is null)
+            if (tokens.IsMissing())
             {
                 AuthCookies.Clear(HttpContext);
                 await Send.UnauthorizedAsync(ct);

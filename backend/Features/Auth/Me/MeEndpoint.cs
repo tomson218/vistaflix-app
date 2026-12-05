@@ -18,7 +18,7 @@ namespace backend.Features.Auth.Me
             var userId = int.Parse(User.ClaimValue(TokenService.UserIdClaim)!);
             var user = await db.Users.FindAsync([userId], ct);
 
-            if (user is null)
+            if (user.IsMissing())
             {
                 await Send.UnauthorizedAsync(ct);
                 return;
