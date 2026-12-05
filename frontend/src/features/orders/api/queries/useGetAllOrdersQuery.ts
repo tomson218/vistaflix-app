@@ -1,16 +1,17 @@
 import { axiosInstance } from '@/axiosInstance';
-import { useQuery } from '@tanstack/react-query';
-import type { Order, OrdersResponse } from '@/features/orders/types/Order';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { OrdersQuery, OrdersResponse } from '@/features/orders/types/Order';
 
-export const useGetAllOrdersQuery = () => {
-	const getAllOrders = async (): Promise<Order[]> => {
-		const response = await axiosInstance.get<OrdersResponse>('/api/v1/orders');
-		const data = response.data;
-		return data.orders;
+// One page of all orders, newest first (admins only).
+export const useGetAllOrdersQuery = (query: OrdersQuery) => {
+	const getAllOrders = async (): Promise<OrdersResponse> => {
+		const response = await axiosInstance.get<OrdersResponse>('/api/v1/orders', { params: query });
+		return response.data;
 	};
 
 	return useQuery({
-		queryKey: ['orders'],
+		queryKey: ['orders', query],
 		queryFn: getAllOrders,
+		placeholderData: keepPreviousData,
 	});
 };

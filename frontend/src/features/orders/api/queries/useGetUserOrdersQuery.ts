@@ -1,17 +1,19 @@
 import { axiosInstance } from '@/axiosInstance';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { User } from '@/features/users/types/User';
-import { useQuery } from '@tanstack/react-query';
-import type { OrdersResponse, Order } from '@/features/orders/types/Order';
+import type { UserOrdersQuery, UserOrdersResponse } from '@/features/orders/types/Order';
 
-export const useGetUserOrdersQuery = (id: User['id']) => {
-	const getUserOrders = async (): Promise<Order[]> => {
-		const response = await axiosInstance.get<OrdersResponse>(`/api/v1/orders/users/${id}`);
-		const data = response.data;
-		return data.orders;
+// One page of a user's orders, newest first.
+export const useGetUserOrdersQuery = (id: User['id'], query: UserOrdersQuery) => {
+	const getUserOrders = async (): Promise<UserOrdersResponse> => {
+		const response = await axiosInstance.get<UserOrdersResponse>(`/api/v1/orders/users/${id}`, { params: query });
+		return response.data;
 	};
 
 	return useQuery({
-		queryKey: ['userOrders', id],
+		queryKey: ['userOrders', id, query],
 		queryFn: getUserOrders,
+		enabled: !!id,
+		placeholderData: keepPreviousData,
 	});
 };

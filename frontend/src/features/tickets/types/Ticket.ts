@@ -1,8 +1,16 @@
-import type z from 'zod';
-import type { ticketSchema } from '@/features/tickets/schemas/ticketSchema';
+export type {
+	GetTicketResponse as Ticket,
+	GetAllTicketsResponse as TicketsResponse,
+	GetUserTicketsResponse as UserTicketsResponse,
+	GetUserTicketsResponseTicketDto as UserTicket,
+} from '@/api/generated';
 
-export type Ticket = z.infer<typeof ticketSchema>;
+export { TicketPeriod } from '@/api/generated';
+import type {
+	BackendFeaturesTicketsGetAllTicketsGetAllTicketsEndpointData,
+	BackendFeaturesTicketsGetUserTicketsGetUserTicketsEndpointData,
+} from '@/api/generated';
 
-export type TicketsResponse = {
-	tickets: Ticket[];
-};
+export type TicketsQuery = BackendFeaturesTicketsGetAllTicketsGetAllTicketsEndpointData['query'];
+// Page parameters plus optional "period" (Upcoming / Past) and "orderId" filters.
+export type UserTicketsQuery = BackendFeaturesTicketsGetUserTicketsGetUserTicketsEndpointData['query'];

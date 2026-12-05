@@ -1,16 +1,17 @@
 import { axiosInstance } from '@/axiosInstance';
-import { useQuery } from '@tanstack/react-query';
-import type { Ticket, TicketsResponse } from '@/features/tickets/types/Ticket';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { TicketsQuery, TicketsResponse } from '@/features/tickets/types/Ticket';
 
-export const useGetAllTicketsQuery = () => {
-	const getAllTickets = async (): Promise<Ticket[]> => {
-		const response = await axiosInstance.get<TicketsResponse>('/api/v1/tickets');
-		const data = response.data;
-		return data.tickets;
+// One page of all tickets (admins only).
+export const useGetAllTicketsQuery = (query: TicketsQuery) => {
+	const getAllTickets = async (): Promise<TicketsResponse> => {
+		const response = await axiosInstance.get<TicketsResponse>('/api/v1/tickets', { params: query });
+		return response.data;
 	};
 
 	return useQuery({
-		queryKey: ['tickets'],
+		queryKey: ['tickets', query],
 		queryFn: getAllTickets,
+		placeholderData: keepPreviousData,
 	});
 };
