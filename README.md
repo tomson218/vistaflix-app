@@ -1,6 +1,7 @@
 # 🎬 VistaFlix
 
-[![CI/CD](https://github.com/tomson218/vistaflix-app/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/tomson218/vistaflix-app/actions/workflows/ci-cd.yml)
+[![CI](https://github.com/tomson218/vistaflix-app/actions/workflows/ci.yml/badge.svg)](https://github.com/tomson218/vistaflix-app/actions/workflows/ci.yml)
+[![CD](https://github.com/tomson218/vistaflix-app/actions/workflows/cd.yml/badge.svg)](https://github.com/tomson218/vistaflix-app/actions/workflows/cd.yml)
 
 VistaFlix is a full-stack cinema web application for browsing the film programme, viewing screening details and managing ticket orders.
 
@@ -239,14 +240,17 @@ Production deployments must use HTTPS because authentication cookies are marked 
 
 ## CI/CD
 
-The [GitHub Actions workflow](.github/workflows/ci-cd.yml) runs on pushes and pull requests targeting `main` and `dev`.
+Two GitHub Actions workflows:
 
-| Job | What it does | Runs on |
+- [CI](.github/workflows/ci.yml) runs on pushes and pull requests targeting `main` and `dev`.
+- [CD](.github/workflows/cd.yml) runs after CI passes for a push to `main`, and builds the commit that CI tested.
+
+| Workflow | Job | What it does |
 | --- | --- | --- |
-| **Backend build** | Builds the API and checks that migrations match the data model | Every run |
-| **Frontend lint and build** | Runs ESLint, the TypeScript compiler and the production build | Every run |
-| **Docker smoke test** | Starts the full stack and tests the main user flows | Every run |
-| **Publish images** | Pushes the `backend`, `migrator` and `frontend` images to GitHub Container Registry | Pushes to `main` |
+| CI | **Backend build** | Builds the API and checks that migrations match the data model |
+| CI | **Frontend lint and build** | Runs ESLint, the TypeScript compiler and the production build |
+| CI | **Docker smoke test** | Starts the full stack and tests the main user flows |
+| CD | **Publish images** | Pushes the `backend`, `migrator` and `frontend` images to GitHub Container Registry |
 
 Images are tagged with `latest` and the commit SHA:
 
@@ -262,7 +266,9 @@ The pipeline does not deploy to a server yet.
 
 ```text
 vistaflix-app/
-├── .github/workflows/    # CI/CD pipeline
+├── .claude/skills/       # Agent skills for Claude Code
+├── ai-docs/              # Backend and frontend guides for AI agents
+├── .github/workflows/    # CI and CD workflows
 ├── backend/
 │   ├── Domain/           # Entities and the EF Core database context
 │   ├── Features/         # API endpoints grouped by feature
@@ -278,6 +284,7 @@ vistaflix-app/
 │   └── Dockerfile
 ├── scripts/              # Smoke test
 ├── docker-compose.yml
+├── CLAUDE.md             # Guide for AI coding agents
 └── .env.example
 ```
 
