@@ -6,8 +6,8 @@ import tseslint from 'typescript-eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
-	// src/components/ui contains generated shadcn components.
-	globalIgnores(['dist', 'src/components/ui']),
+	// src/components/ui contains generated shadcn components, src/api/generated the OpenAPI output.
+	globalIgnores(['dist', 'src/components/ui', 'src/api/generated']),
 	{
 		files: ['**/*.{ts,tsx}'],
 		extends: [
@@ -25,6 +25,14 @@ export default defineConfig([
 			'no-console': 'warn',
 			'@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
 			'@typescript-eslint/consistent-type-imports': 'error',
+			'no-restricted-syntax': [
+				'warn',
+				{
+					selector: "JSXOpeningElement[name.name='div']",
+					message:
+						'Prefer semantic HTML5 elements (main, section, article, header, footer, nav, aside, ul/li) over <div>.',
+				},
+			],
 		},
 	},
 ]);

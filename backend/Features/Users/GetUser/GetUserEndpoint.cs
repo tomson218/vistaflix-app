@@ -1,14 +1,12 @@
-﻿using backend.Domain;
+using backend.Domain;
 using backend.Services;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics.CodeAnalysis;
+using backend.Domain.Users;
 
 namespace backend.Features.Users.GetUser
 {
-    public record GetUserRequest(int Id);
-
-    public record GetUserResponse(int Id, string FirstName, string LastName, string Email, string PhoneNumber);
-    
     public class GetUserEndpoint(VistaFlixContext db) : Endpoint<GetUserRequest, GetUserResponse>
     {
         public override void Configure()
@@ -19,7 +17,7 @@ namespace backend.Features.Users.GetUser
 
         public override async Task HandleAsync(GetUserRequest req, CancellationToken ct)
         {
-            if (!User.CanAccessDataOf(req.Id))
+            if (!CanAccessUser(req.Id))
             {
                 await Send.ForbiddenAsync(ct);
                 return;
@@ -27,12 +25,18 @@ namespace backend.Features.Users.GetUser
 
             var user = await db.Users.FindAsync(req.Id);
 
-            if (user is null)
+            if (!AccountExists(user))
             {
                 await Send.NotFoundAsync(ct);
-                return;           
+                return;
             }
+
             await Send.OkAsync(new GetUserResponse(user.Id,  user.FirstName, user.LastName, user.Email, user.PhoneNumber), ct);
         }
+
+        // Users see only their own details; admins see everyone's.
+        private bool CanAccessUser(int userId) => User.CanAccessDataOf(userId);
+
+        private static bool AccountExists([NotNullWhen(true)] User? user) => user.IsPresent();
     }
 }

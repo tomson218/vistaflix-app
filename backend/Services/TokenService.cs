@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using backend.Domain;
 using backend.Domain.Users;
 using FastEndpoints.Security;
@@ -35,7 +35,7 @@ namespace backend.Services
 
         public async Task<AuthTokens?> RefreshAsync(string? refreshToken, CancellationToken ct)
         {
-            if (string.IsNullOrEmpty(refreshToken))
+            if (refreshToken.IsBlank())
                 return null;
 
             var validation = await new JsonWebTokenHandler().ValidateTokenAsync(refreshToken, new TokenValidationParameters
@@ -49,9 +49,10 @@ namespace backend.Services
                 ClockSkew = TimeSpan.Zero
             });
 
-            if (!validation.IsValid
-                || !validation.Claims.TryGetValue(UserIdClaim, out var userIdClaim)
-                || !int.TryParse(userIdClaim?.ToString(), out var userId))
+            var isTokenValid = validation.IsValid;
+            var hasUserId = TryReadUserId(validation.Claims, out var userId);
+
+            if (!isTokenValid || !hasUserId)
             {
                 return null;
             }
@@ -65,6 +66,15 @@ namespace backend.Services
             return role is null ? null : Issue(userId, role.Value);
         }
 
+        private static bool TryReadUserId(IDictionary<string, object> claims, out int userId)
+        {
+            userId = 0;
+            var hasUserIdClaim = claims.TryGetValue(UserIdClaim, out var userIdClaim);
+            var isUserIdNumber = int.TryParse(userIdClaim?.ToString(), out userId);
+
+            return hasUserIdClaim && isUserIdNumber;
+        }
+
         private static string CreateToken(int userId, string signingKey, DateTime expiresAt, string? role = null) =>
             JwtBearer.CreateToken(options =>
             {
@@ -72,7 +82,7 @@ namespace backend.Services
                 options.ExpireAt = expiresAt;
                 options.User[UserIdClaim] = userId.ToString();
 
-                if (role is not null)
+                if (role.IsPresent())
                     options.User.Roles.Add(role);
             });
     }

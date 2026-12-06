@@ -1,16 +1,12 @@
-﻿using backend.Domain;
+using backend.Domain;
 using backend.Domain.Users;
+using backend.Shared.Pagination;
 using FastEndpoints;
-using Microsoft.EntityFrameworkCore;
 
 namespace backend.Features.Tickets.GetAllTickets
 {
-    public record GetAllTicketsResponse(List <GetAllTicketsResponse.TicketDto> Tickets)
-    {
-        public record TicketDto(int Id, int OrderId, int MovieScreeningId, string Seating);
-    }
-
-    public class GetAllTicketsEndpoint(VistaFlixContext db) : EndpointWithoutRequest<GetAllTicketsResponse>
+    /// <summary>Returns one page of all tickets (admins only).</summary>
+    public class GetAllTicketsEndpoint(VistaFlixContext db) : Endpoint<GetAllTicketsRequest, GetAllTicketsResponse>
     {
         public override void Configure()
         {
@@ -19,13 +15,14 @@ namespace backend.Features.Tickets.GetAllTickets
             Roles(nameof(UserRole.Admin));
         }
 
-        public override async Task HandleAsync(CancellationToken ct)
+        public override async Task HandleAsync(GetAllTicketsRequest req, CancellationToken ct)
         {
-            var ticketsList = await db.Tickets
-                 .Select(t => new GetAllTicketsResponse.TicketDto(t.Id, t.OrderId, t.MovieScreeningId, t.Seating))
-                 .ToListAsync(ct);
+            var (tickets, pageInfo) = await db.Tickets
+                .OrderBy(t => t.Id)
+                .Select(t => new GetAllTicketsResponse.TicketDto(t.Id, t.OrderId, t.MovieScreeningId, t.Seating))
+                .ToPageAsync(req, ct);
 
-            await Send.OkAsync(new GetAllTicketsResponse(ticketsList), ct);
+            await Send.OkAsync(new GetAllTicketsResponse(tickets, pageInfo), ct);
         }
     }
 }

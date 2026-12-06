@@ -7,11 +7,16 @@
 		"dev": "vite",
 		"build": "tsc -b && vite build",
 		"lint": "eslint .",
+		"api:generate": "openapi-ts",
 		"preview": "vite preview"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.8.0",
+		"@fontsource-variable/bricolage-grotesque": "^5.3.0",
 		"@fontsource-variable/geist": "^5.3.0",
+		"@fontsource-variable/jetbrains-mono": "^5.3.0",
+		"@hookform/resolvers": "^7.0.10",
+		"@react-oauth/google": "^0.13.5",
 		"@tailwindcss/vite": "^4.3.3",
 		"@tanstack/react-query": "^5.104.1",
 		"axios": "^1.20.0",
@@ -30,6 +35,7 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
+		"@hey-api/openapi-ts": "^0.99.0",
 		"@types/node": "^24.13.3",
 		"@types/react": "^19.2.18",
 		"@types/react-dom": "^19.2.7",

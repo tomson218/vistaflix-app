@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -13,14 +14,29 @@ namespace backend.Services
             return $"{value}.{Sign(value)}";
         }
 
-        public bool IsAuthentic(string? token)
+        public bool IsAuthentic([NotNullWhen(true)] string? token)
         {
+            // A token is "value.signature".
             var parts = token?.Split('.');
-            return parts is { Length: 2 } && FixedTimeEquals(parts[1], Sign(parts[0]));
+            var hasValueAndSignature = parts is { Length: 2 };
+
+            if (!hasValueAndSignature)
+                return false;
+
+            var isSignatureValid = FixedTimeEquals(parts![1], Sign(parts[0]));
+
+            return isSignatureValid;
         }
 
-        public bool Matches(string? cookieToken, string? headerToken) =>
-            IsAuthentic(cookieToken) && headerToken is not null && FixedTimeEquals(cookieToken!, headerToken);
+        public bool Matches(string? cookieToken, string? headerToken)
+        {
+            if (!IsAuthentic(cookieToken) || headerToken.IsMissing())
+                return false;
+
+            var areTokensEqual = FixedTimeEquals(cookieToken!, headerToken);
+
+            return areTokensEqual;
+        }
 
         private string Sign(string value) =>
             Convert.ToHexString(HMACSHA256.HashData(signingKey, Encoding.UTF8.GetBytes(value)));

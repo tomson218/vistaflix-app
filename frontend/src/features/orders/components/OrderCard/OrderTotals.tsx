@@ -1,0 +1,25 @@
+import { formatPrice } from '@/shared/utils/formatPrice';
+
+type OrderTotalsProps = {
+	ticketCount: number;
+	// In grosze.
+	totalAmount: number;
+};
+
+// How many tickets the order has and what it cost. Each term sits above its value:
+// the grid fills column by column.
+export const OrderTotals = ({ ticketCount, totalAmount }: OrderTotalsProps) => {
+	const isSingleTicket = ticketCount === 1;
+	const ticketLabel = isSingleTicket ? 'ticket' : 'tickets';
+
+	return (
+		<dl className='grid grid-flow-col grid-rows-2 gap-x-6 text-right text-sm'>
+			<dt className='text-muted-foreground'>Tickets</dt>
+			<dd className='font-medium'>
+				{ticketCount} <span className='sr-only'>{ticketLabel}</span>
+			</dd>
+			<dt className='text-muted-foreground'>Total</dt>
+			<dd className='font-bold tabular-nums'>{formatPrice(totalAmount)}</dd>
+		</dl>
+	);
+};

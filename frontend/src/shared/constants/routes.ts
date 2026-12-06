@@ -1,0 +1,25 @@
+// The app's URLs, so a path is spelled in one place (the route patterns live in App.tsx).
+
+export const LOGIN_PATH = '/';
+export const REGISTER_PATH = '/register';
+export const HOME_PATH = '/home';
+export const TICKETS_PATH = '/tickets';
+export const ORDERS_PATH = '/orders';
+export const ACCOUNT_PATH = '/account';
+
+export const screeningDetailsPath = (screeningId: number) => `/movie-screening-details/${screeningId}`;
+
+export const seatPickerPath = (screeningId: number) => `/seat-picker/${screeningId}`;
+
+export const orderSummaryPath = (screeningId: number) => `/order-summary/${screeningId}`;
+
+// "/tickets?order=12" shows only the tickets from that order.
+export const ORDER_TICKETS_SEARCH_PARAM = 'order';
+
+export const orderTicketsPath = (orderId: number) => `${TICKETS_PATH}?${ORDER_TICKETS_SEARCH_PARAM}=${orderId}`;
+
+// Stripe sends the user back to these pages with "?order=12" (see the backend's OrderPaymentService).
+export const PAYMENT_ORDER_SEARCH_PARAM = 'order';
+
+export const PAYMENT_SUCCESS_PATH = '/payment/success';
+export const PAYMENT_CANCELLED_PATH = '/payment/cancelled';

@@ -1,0 +1,24 @@
+import { Star } from 'lucide-react';
+
+type MovieRatingProps = {
+	voteAverage: number;
+	voteCount: number;
+};
+
+// The average rating out of 10 ("★ 8.0 / 10"), with the number of votes when there are any.
+export const MovieRating = ({ voteAverage, voteCount }: MovieRatingProps) => {
+	const hasVotes = voteCount > 0;
+
+	return (
+		<p className='flex items-center gap-3 pt-1'>
+			<span className='flex items-center gap-1.5 rounded-full bg-tertiary px-3 py-1 text-sm font-bold text-tertiary-foreground'>
+				<Star aria-hidden='true' className='size-4 fill-current' />
+				<span>{voteAverage.toFixed(1)}</span>
+				<span className='text-xs font-normal text-tertiary-foreground/70'>/ 10</span>
+			</span>
+			{hasVotes && (
+				<span className='text-xs text-muted-foreground'>({voteCount.toLocaleString('en')} votes)</span>
+			)}
+		</p>
+	);
+};

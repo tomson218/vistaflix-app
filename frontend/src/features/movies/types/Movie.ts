@@ -1,11 +1,10 @@
-import type z from 'zod';
-import type { movieSchema } from '@/features/movies/schemas/movieSchema';
-import type { genreEnum } from '@/features/movies/schemas/movieSchema';
+export { Genre } from '@/api/generated';
+export type {
+	GetMovieResponse as Movie,
+	GetAllMoviesResponse as MoviesResponse,
+	GetAllMoviesResponseMovieDto as MovieListItem,
+} from '@/api/generated';
 
-export type Genre = z.infer<typeof genreEnum>;
+import type { BackendFeaturesMoviesGetAllMoviesGetAllMoviesEndpointData } from '@/api/generated';
 
-export type Movie = z.infer<typeof movieSchema>;
-
-export type MoviesResponse = {
-	movies: Movie[];
-};
+export type MoviesQuery = BackendFeaturesMoviesGetAllMoviesGetAllMoviesEndpointData['query'];
