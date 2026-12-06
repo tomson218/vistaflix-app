@@ -2,15 +2,18 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { formatIsoDate, formatShortDayMonth, formatShortWeekday } from '@/shared/utils/formatDate';
 
-type DayButtonProps = {
+// One day of the day picker: weekday on top, date below; the picked day is lit in the accent colour.
+export const DayButton = ({
+	day,
+	isToday,
+	isSelected,
+	onClick,
+}: {
 	day: Date;
 	isToday: boolean;
 	isSelected: boolean;
 	onClick: () => void;
-};
-
-// One day of the day picker: weekday on top, date below; the picked day is lit in the accent colour.
-export const DayButton = ({ day, isToday, isSelected, onClick }: DayButtonProps) => (
+}) => (
 	<Button
 		type='button'
 		variant={isSelected ? 'default' : 'ghost'}

@@ -2,17 +2,21 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { CheckoutButton } from '@/features/booking/components/CheckoutButton/CheckoutButton';
 import { OrderTicketRow } from '@/features/booking/components/OrderTicketsCard/OrderTicketRow';
 import { formatPrice } from '@/shared/utils/formatPrice';
+import type { MovieScreening } from '@/features/movieScreenings/types/MovieScreening';
 
-type OrderTicketsCardProps = {
-	screeningId: number;
+// The tickets in the order with their prices and the total, and the payment button.
+export const OrderTicketsCard = ({
+	screeningId,
+	seats,
+	takenSeats,
+	ticketPrice,
+}: {
+	screeningId: MovieScreening['id'];
 	seats: string[];
 	takenSeats: ReadonlySet<string>;
 	// Price of one ticket, in grosze.
-	ticketPrice: number;
-};
-
-// The tickets in the order with their prices and the total, and the payment button.
-export const OrderTicketsCard = ({ screeningId, seats, takenSeats, ticketPrice }: OrderTicketsCardProps) => {
+	ticketPrice: MovieScreening['ticketPrice'];
+}) => {
 	const total = seats.length * ticketPrice;
 	const hasTakenSeats = seats.some(seat => takenSeats.has(seat));
 

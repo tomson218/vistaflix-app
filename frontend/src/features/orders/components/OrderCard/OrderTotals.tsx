@@ -1,14 +1,16 @@
 import { formatPrice } from '@/shared/utils/formatPrice';
-
-type OrderTotalsProps = {
-	ticketCount: number;
-	// In grosze.
-	totalAmount: number;
-};
+import type { UserOrder } from '@/features/orders/types/Order';
 
 // How many tickets the order has and what it cost. Each term sits above its value:
 // the grid fills column by column.
-export const OrderTotals = ({ ticketCount, totalAmount }: OrderTotalsProps) => {
+export const OrderTotals = ({
+	ticketCount,
+	totalAmount,
+}: {
+	ticketCount: UserOrder['ticketCount'];
+	// In grosze.
+	totalAmount: UserOrder['totalAmount'];
+}) => {
 	const isSingleTicket = ticketCount === 1;
 	const ticketLabel = isSingleTicket ? 'ticket' : 'tickets';
 

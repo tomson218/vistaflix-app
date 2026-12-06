@@ -6,7 +6,7 @@ namespace backend.Services
 {
     public class CsrfTokenService(IConfiguration config)
     {
-        private readonly byte[] signingKey = Encoding.UTF8.GetBytes(config["CsrfSigningKey"]!);
+        private readonly byte[] signingKey = Encoding.UTF8.GetBytes(config.GetSigningKey(SigningKey.CsrfSigningKey)!);
 
         public string Create()
         {

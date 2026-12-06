@@ -1,36 +1,12 @@
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useGoogleLoginMutation } from '@/features/auth/api/mutations/useGoogleLoginMutation';
 import { useCompleteLogin } from '@/features/auth/hooks/useCompleteLogin';
+import { useFormWidth } from '@/features/auth/hooks/useFormWidth';
 import { GoogleIcon } from '@/features/auth/components/GoogleSignInButton/GoogleIcon';
 import { Button } from '@/components/ui/button';
 
 const GOOGLE_CLIENT_ID: string | undefined = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-
-// Google draws its button at a fixed pixel width and only accepts 200-400 px.
-const GOOGLE_BUTTON_MIN_WIDTH = 200;
-const GOOGLE_BUTTON_MAX_WIDTH = 400;
-
-const clampGoogleButtonWidth = (width: number) =>
-	Math.min(Math.max(Math.round(width), GOOGLE_BUTTON_MIN_WIDTH), GOOGLE_BUTTON_MAX_WIDTH);
-
-// Follows the width of the form, so the Google button lines up with the submit button above it.
-const useFormWidth = () => {
-	const containerRef = useRef<HTMLElement>(null);
-	const [width, setWidth] = useState(GOOGLE_BUTTON_MAX_WIDTH);
-
-	useEffect(() => {
-		const container = containerRef.current;
-		if (!container) return;
-
-		const observer = new ResizeObserver(([entry]) => setWidth(clampGoogleButtonWidth(entry.contentRect.width)));
-		observer.observe(container);
-
-		return () => observer.disconnect();
-	}, []);
-
-	return [containerRef, width] as const;
-};
 
 const GOOGLE_ERROR = 'Google sign-in failed. Please try again or use your e-mail and password.';
 

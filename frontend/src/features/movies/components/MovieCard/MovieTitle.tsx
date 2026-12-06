@@ -1,10 +1,12 @@
-type MovieTitleProps = {
-	title: string;
-	originalTitle: string;
-};
-
+import type { Movie } from '@/features/movies/types/Movie';
 // The title, with the original one under it when it differs (e.g. a translated title).
-export const MovieTitle = ({ title, originalTitle }: MovieTitleProps) => {
+export const MovieTitle = ({
+	title,
+	originalTitle,
+}: {
+	title: Movie['title'];
+	originalTitle: Movie['originalTitle'];
+}) => {
 	const isOriginalTitleDifferent = originalTitle !== title;
 
 	return (

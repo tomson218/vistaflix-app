@@ -32,9 +32,9 @@ const PaymentSuccess = () => {
 		void queryClient.invalidateQueries({ queryKey: ['movieScreeningSeats'] });
 	}, [isPaid, queryClient]);
 
-	const hasNoOrderId = orderId === null;
+	const hasOrderId = orderId !== null;
 
-	if (hasNoOrderId) {
+	if (!hasOrderId) {
 		return <NotFound />;
 	}
 

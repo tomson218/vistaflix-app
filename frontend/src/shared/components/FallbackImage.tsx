@@ -1,13 +1,13 @@
 import type { ComponentProps } from 'react';
 import { PLACEHOLDER_IMAGE_URL, getImageUrl } from '@/shared/utils/getImageUrl';
 
-type FallbackImageProps = Omit<ComponentProps<'img'>, 'src' | 'onError'> & {
-	// A full URL or a TMDB path; empty means "no artwork".
-	path?: string | null;
-};
-
 // A movie image that shows the placeholder when the path is empty or the image fails to load.
-export const FallbackImage = ({ path, alt = '', ...props }: FallbackImageProps) => (
+// `path` is a full URL or a TMDB path; empty means "no artwork".
+export const FallbackImage = ({
+	path,
+	alt = '',
+	...props
+}: Omit<ComponentProps<'img'>, 'src' | 'onError'> & { path?: string | null }) => (
 	<img
 		src={getImageUrl(path)}
 		alt={alt}

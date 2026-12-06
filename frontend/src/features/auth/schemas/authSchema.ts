@@ -6,10 +6,12 @@ export const loginSchema = zLoginRequest;
 
 export const registerSchema = zRegisterRequest;
 
+export const PASSWORDS_DO_NOT_MATCH_MESSAGE = 'Passwords do not match.';
+
 // Form-only extension: the backend doesn't receive confirmPassword, it only guards against typos.
 export const registerFormSchema = zRegisterRequest
 	.extend({ confirmPassword: z.string() })
 	.refine(values => values.password === values.confirmPassword, {
-		message: 'Passwords do not match.',
+		message: PASSWORDS_DO_NOT_MATCH_MESSAGE,
 		path: ['confirmPassword'],
 	});

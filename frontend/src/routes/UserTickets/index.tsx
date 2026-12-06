@@ -14,8 +14,9 @@ import { PageLoading } from '@/shared/components/PageLoading';
 import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination';
 import { ACCOUNT_PATH, ORDERS_PATH, ORDER_TICKETS_SEARCH_PARAM } from '@/shared/constants/routes';
 import { usePageParam } from '@/shared/hooks/usePageParam';
+import type { AccountPageLink } from '@/shared/types/AccountLink';
 
-const ACCOUNT_PAGE_LINKS = [
+const ACCOUNT_PAGE_LINKS: AccountPageLink[] = [
 	{ to: ORDERS_PATH, label: 'My orders' },
 	{ to: ACCOUNT_PATH, label: 'My account' },
 ];
@@ -56,9 +57,9 @@ const UserTickets = () => {
 		return <PageError message="We couldn't load your tickets. Please try again later." />;
 	}
 
-	const hasNoUpcomingTickets = upcomingQuery.data.pageInfo.totalCount === 0;
-	const hasNoPastTickets = pastQuery.data.pageInfo.totalCount === 0;
-	const hasNoTickets = hasNoUpcomingTickets && hasNoPastTickets;
+	const hasUpcomingTickets = upcomingQuery.data.pageInfo.totalCount > 0;
+	const hasPastTickets = pastQuery.data.pageInfo.totalCount > 0;
+	const hasTickets = hasUpcomingTickets || hasPastTickets;
 	const isFilteredByOrder = orderId !== undefined;
 	const emptyDescription = isFilteredByOrder
 		? 'This order has no tickets.'
@@ -69,14 +70,7 @@ const UserTickets = () => {
 			<AccountPageNav links={ACCOUNT_PAGE_LINKS} />
 			<UserTicketsHeader orderId={orderId} />
 
-			{hasNoTickets ? (
-				<EmptyState
-					icon={Ticket}
-					title='No tickets yet'
-					description={emptyDescription}
-					action={<BrowseScreeningsLink />}
-				/>
-			) : (
+			{hasTickets ? (
 				<>
 					<TicketSection
 						title='Upcoming'
@@ -92,6 +86,13 @@ const UserTickets = () => {
 						isPast
 					/>
 				</>
+			) : (
+				<EmptyState
+					icon={Ticket}
+					title='No tickets yet'
+					description={emptyDescription}
+					action={<BrowseScreeningsLink />}
+				/>
 			)}
 		</main>
 	);

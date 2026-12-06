@@ -1,1 +1,10 @@
 .env
+
+# .NET build output and test results
+bin/
+obj/
+TestResults/
+
+# Per-user IDE files
+*.user
+*.Backup.tmp

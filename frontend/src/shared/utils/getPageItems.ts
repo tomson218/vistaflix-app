@@ -1,4 +1,4 @@
-import type { PageItem } from '@/shared/types/Pagination';
+import type { PageGap, PageItem, PageLink } from '@/shared/types/Pagination';
 import { range } from '@/shared/utils/range';
 
 // How many page numbers to show on each side of the current page.
@@ -20,9 +20,11 @@ export const getPageItems = (currentPage: number, totalPages: number): PageItem[
 
 	return shownPages.flatMap((page, index): PageItem[] => {
 		const previousPage = shownPages[index - 1];
-		const hasGapBefore = previousPage !== undefined && page - previousPage > 1;
-		const pageItem: PageItem = { type: 'page', page };
+		const hasPreviousPage = previousPage !== undefined;
+		const isAfterSkippedPages = hasPreviousPage && page - previousPage > 1;
+		const pageLink: PageLink = { type: 'page', page };
+		const pageGap: PageGap = { type: 'ellipsis', key: `ellipsis-before-${page}` };
 
-		return hasGapBefore ? [{ type: 'ellipsis', key: `ellipsis-before-${page}` }, pageItem] : [pageItem];
+		return isAfterSkippedPages ? [pageGap, pageLink] : [pageLink];
 	});
 };

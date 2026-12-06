@@ -6,8 +6,9 @@ import { PageError } from '@/shared/components/PageError';
 import { PageLoading } from '@/shared/components/PageLoading';
 import { PageTitle } from '@/shared/components/PageTitle';
 import { ORDERS_PATH, TICKETS_PATH } from '@/shared/constants/routes';
+import type { AccountPageLink } from '@/shared/types/AccountLink';
 
-const ACCOUNT_PAGE_LINKS = [
+const ACCOUNT_PAGE_LINKS: AccountPageLink[] = [
 	{ to: TICKETS_PATH, label: 'My tickets' },
 	{ to: ORDERS_PATH, label: 'My orders' },
 ];

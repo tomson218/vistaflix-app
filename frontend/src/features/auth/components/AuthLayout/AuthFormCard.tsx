@@ -3,16 +3,19 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { GoogleSignInButton } from '@/features/auth/components/GoogleSignInButton/GoogleSignInButton';
 import { BrandMark } from '@/shared/components/BrandMark';
 
-type AuthFormCardProps = {
+// The right half of the auth pages: the form card, with the Google button under the form.
+// The wordmark sits above the card on phones, where the brand panel is hidden.
+export const AuthFormCard = ({
+	title,
+	description,
+	footer,
+	children,
+}: {
 	title: string;
 	description: string;
 	footer: ReactNode;
 	children: ReactNode;
-};
-
-// The right half of the auth pages: the form card, with the Google button under the form.
-// The wordmark sits above the card on phones, where the brand panel is hidden.
-export const AuthFormCard = ({ title, description, footer, children }: AuthFormCardProps) => (
+}) => (
 	<section className='flex flex-col items-center justify-center gap-8 px-4 py-10'>
 		<BrandMark className='lg:hidden' />
 		<Card className='w-full max-w-md border border-border bg-card/80 shadow-2xl backdrop-blur'>

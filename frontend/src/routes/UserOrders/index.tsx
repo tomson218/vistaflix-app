@@ -11,8 +11,9 @@ import { PageTitle } from '@/shared/components/PageTitle';
 import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination';
 import { usePageParam } from '@/shared/hooks/usePageParam';
 import { ACCOUNT_PATH, TICKETS_PATH } from '@/shared/constants/routes';
+import type { AccountPageLink } from '@/shared/types/AccountLink';
 
-const ACCOUNT_PAGE_LINKS = [
+const ACCOUNT_PAGE_LINKS: AccountPageLink[] = [
 	{ to: TICKETS_PATH, label: 'My tickets' },
 	{ to: ACCOUNT_PATH, label: 'My account' },
 ];
@@ -30,25 +31,25 @@ const UserOrders = () => {
 		return <PageError message="We couldn't load your orders. Please try again later." />;
 	}
 
-	const hasNoOrders = ordersQuery.data.pageInfo.totalCount === 0;
+	const hasOrders = ordersQuery.data.pageInfo.totalCount > 0;
 
 	return (
 		<main className='container mx-auto max-w-3xl space-y-8 px-4 py-6'>
 			<AccountPageNav links={ACCOUNT_PAGE_LINKS} />
 			<PageTitle title='My orders' description='Your orders, newest first.' />
 
-			{hasNoOrders ? (
+			{hasOrders ? (
+				<OrderList
+					orders={ordersQuery.data}
+					isUpdating={ordersQuery.isPlaceholderData}
+					onPageChange={setPage}
+				/>
+			) : (
 				<EmptyState
 					icon={ShoppingBag}
 					title='No orders yet'
 					description='When you buy tickets, your orders will appear here.'
 					action={<BrowseScreeningsLink />}
-				/>
-			) : (
-				<OrderList
-					orders={ordersQuery.data}
-					isUpdating={ordersQuery.isPlaceholderData}
-					onPageChange={setPage}
 				/>
 			)}
 		</main>

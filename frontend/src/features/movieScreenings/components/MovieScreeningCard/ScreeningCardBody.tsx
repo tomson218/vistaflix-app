@@ -2,10 +2,13 @@ import { ArrowUpRight, MapPin } from 'lucide-react';
 import type { MovieScreening } from '@/features/movieScreenings/types/MovieScreening';
 import { formatPrice } from '@/shared/utils/formatPrice';
 
-type ScreeningCardBodyProps = Pick<MovieScreening, 'name' | 'description' | 'cinemaHall' | 'ticketPrice'>;
-
 // The main part of a screening card: name, a short description, then the hall and price.
-export const ScreeningCardBody = ({ name, description, cinemaHall, ticketPrice }: ScreeningCardBodyProps) => (
+export const ScreeningCardBody = ({
+	name,
+	description,
+	cinemaHall,
+	ticketPrice,
+}: Pick<MovieScreening, 'name' | 'description' | 'cinemaHall' | 'ticketPrice'>) => (
 	<article className='flex min-w-0 flex-1 flex-col gap-2 p-4'>
 		<header className='flex items-start justify-between gap-2'>
 			<h3 className='line-clamp-1 text-lg font-bold tracking-tight'>{name}</h3>

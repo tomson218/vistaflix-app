@@ -7,6 +7,7 @@ import { useRegisterUserMutation } from '@/features/auth/api/mutations/useRegist
 import { registerFormSchema } from '@/features/auth/schemas/authSchema';
 import { applyServerErrors } from '@/features/auth/utils/applyServerErrors';
 import { useCompleteLogin } from '@/features/auth/hooks/useCompleteLogin';
+import { REGISTER_ACCOUNT_FIELDS, REGISTER_NAME_FIELDS } from '@/features/auth/constants/authFields';
 
 const REGISTER_FIELDS = ['firstName', 'lastName', 'email', 'phoneNumber', 'password'] as const;
 
@@ -33,7 +34,7 @@ export const RegisterForm = () => {
 	});
 
 	// confirmPassword is only checked on the client, so it isn't sent to the backend.
-	const onSubmit = handleSubmit(({ confirmPassword: _confirmPassword, ...newUser }) =>
+	const handleRegisterSubmit = handleSubmit(({ confirmPassword: _confirmPassword, ...newUser }) =>
 		registerUser(newUser, {
 			onSuccess: completeLogin,
 			onError: error => applyServerErrors(error, setError, REGISTER_FIELDS),
@@ -41,56 +42,16 @@ export const RegisterForm = () => {
 	);
 
 	return (
-		<form onSubmit={onSubmit} noValidate className='grid gap-4'>
+		<form onSubmit={handleRegisterSubmit} noValidate className='grid gap-4'>
 			<fieldset className='grid gap-4 sm:grid-cols-2'>
 				<legend className='sr-only'>Full name</legend>
-				<FormField
-					id='register-first-name'
-					label='First name'
-					autoComplete='given-name'
-					error={errors.firstName?.message}
-					{...register('firstName')}
-				/>
-				<FormField
-					id='register-last-name'
-					label='Last name'
-					autoComplete='family-name'
-					error={errors.lastName?.message}
-					{...register('lastName')}
-				/>
+				{REGISTER_NAME_FIELDS.map(({ name, ...field }) => (
+					<FormField key={name} {...field} error={errors[name]?.message} {...register(name)} />
+				))}
 			</fieldset>
-			<FormField
-				id='register-email'
-				label='E-mail'
-				type='email'
-				autoComplete='email'
-				error={errors.email?.message}
-				{...register('email')}
-			/>
-			<FormField
-				id='register-phone'
-				label='Phone number'
-				type='tel'
-				autoComplete='tel'
-				error={errors.phoneNumber?.message}
-				{...register('phoneNumber')}
-			/>
-			<FormField
-				id='register-password'
-				label='Password'
-				type='password'
-				autoComplete='new-password'
-				error={errors.password?.message}
-				{...register('password')}
-			/>
-			<FormField
-				id='register-confirm-password'
-				label='Confirm password'
-				type='password'
-				autoComplete='new-password'
-				error={errors.confirmPassword?.message}
-				{...register('confirmPassword')}
-			/>
+			{REGISTER_ACCOUNT_FIELDS.map(({ name, ...field }) => (
+				<FormField key={name} {...field} error={errors[name]?.message} {...register(name)} />
+			))}
 
 			{errors.root?.server && (
 				<p role='alert' className='text-sm text-destructive'>

@@ -1,17 +1,19 @@
 import { formatPrice } from '@/shared/utils/formatPrice';
-
-type TicketStubProps = {
-	// Seat label, e.g. "D6".
-	seating: string;
-	// Price paid, in grosze.
-	amount: number;
-};
+import type { UserTicket } from '@/features/tickets/types/Ticket';
 
 // "D6" -> row "D", seat "6".
 const splitSeat = (seat: string) => ({ row: seat.charAt(0), number: seat.slice(1) });
 
 // The tear-off stub with the seat and price, separated by a dashed "perforation" line.
-export const TicketStub = ({ seating, amount }: TicketStubProps) => {
+export const TicketStub = ({
+	seating,
+	amount,
+}: {
+	// Seat label, e.g. "D6".
+	seating: UserTicket['seating'];
+	// Price paid, in grosze.
+	amount: UserTicket['amount'];
+}) => {
 	const seat = splitSeat(seating);
 
 	return (

@@ -37,8 +37,9 @@ const OrderSummary = () => {
 	};
 
 	// Nothing to summarise without seats: go back to choosing them.
-	const hasNoSeats = seats.length === 0;
-	if (hasNoSeats) {
+	const hasSeats = seats.length > 0;
+
+	if (!hasSeats) {
 		return <Navigate to={seatPickerPath(screeningId)} replace />;
 	}
 

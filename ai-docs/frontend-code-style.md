@@ -1,39 +1,52 @@
 # Frontend code style
 
-Formatting follows `frontend/.prettierrc.json`: tabs, single quotes, 120 columns, no parentheses around a single arrow parameter.
+Prettier (`frontend/.prettierrc.json`): tabs, single quotes, 120 columns. Run `pnpm format`; generated files are in `.prettierignore`.
 
 ## Name every condition
 
 ```tsx
-// No
-if (totalPages > 1 && page < totalPages)
-
-// Yes
 const hasSeveralPages = totalPages > 1;
 const isLastPage = page >= totalPages;
 
 if (hasSeveralPages && !isLastPage)
 ```
 
-The same applies to ternaries and JSX conditions that combine several checks. Bool names start with `is`, `has` or `can`, and are positive.
+The same goes for ternaries and JSX conditions. Bool names start with `is`, `has` or `can` and are positive.
+
+## Event handlers
+
+A function passed to an event is named `handle` + what + event: `handleStartCheckoutClick`, `handlePageChange`, `handleLoginSubmit`. Props keep the `on` prefix (`onPageChange`, `onContinue`).
 
 ## Components
 
-- Extract a component only if it is reused, has its own logic or state, or is a named UI piece (`SeatMap`, `TicketStub`). A `<li>` around one card stays inline.
-- No pass-through chains, where one component only forwards the same props to the next.
-- One folder per component, named after it. Its private sub-parts go inside: `booking/components/SeatMap/SeatRow.tsx`.
+- Extract a component only if it is reused, has its own logic, or is a named UI piece (`SeatMap`). No wrappers that only pass props on.
+- One folder per component, with its private parts inside: `SeatMap/SeatRow.tsx`.
+- Props types are written inline in the signature, not as a named `XxxProps` type: `({ to, label }: { to: string; label: string })`, `({ name }: Pick<MovieScreening, 'name'>)`.
 
-## Types and schemas
+## Types
 
-- Use the generated types from `src/api/generated/` first.
-- Hand-written types go in `features/<feature>/types/`, and zod schemas in `features/<feature>/schemas/`. Never put them inline in a component.
+- Use generated types first. A prop or parameter that carries a model field takes its type from the model, never a bare `string`, `number` or `boolean`:
+
+  ```tsx
+  // Good
+  ({ originalLanguage }: { originalLanguage?: Movie['originalLanguage'] })
+  ({ orderId }: { orderId: Order['id'] })
+
+  // Bad
+  ({ originalLanguage }: { originalLanguage?: string })
+  ```
+
+- Plain types stay only where no model field fits: computed values (`total`), UI text (`title`, `label`), UI state (`isPast`).
+- Literal unions beat `string` (`label: 'Name' | 'E-mail' | 'Phone'`).
+- Hand-written types go in `features/<feature>/types/`, zod schemas in `features/<feature>/schemas/`.
 
 ## Arrays
 
-- Copy instead of mutating: `toSorted`, `toReversed`, `filter`, `flatMap`, not `sort`, `reverse` or `push` loops.
-- No `_` placeholder parameters. Write `range(n).map(index => ...)` (`shared/utils/range.ts`), not `Array.from({ length: n }, (_, i) => ...)`.
+- Repeated elements of the same kind come from an array of objects and one `.map` (`LOGIN_FIELDS`, `REGISTER_ACCOUNT_FIELDS` with `<FormField>`), kept in `features/<feature>/constants/`.
+- Copy, don't mutate: `toSorted`, `toReversed`, `filter`, `flatMap`.
+- No `_` parameters: `range(n).map(index => ...)`.
 
 ## Other
 
-- Comments are in English and explain why.
-- Accessible names: label icon-only buttons, and use `aria-current` for the current page.
+- Name repeated strings as constants (`SERVER_ERROR_FIELD`, `pageLabel(n)`).
+- Icon-only buttons need an accessible name. Comments are in English and explain why.

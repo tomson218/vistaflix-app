@@ -1,15 +1,16 @@
 import { Link } from 'react-router';
 import { TriangleAlert } from 'lucide-react';
 
-type UnavailableSeatsAlertProps = {
+// Warns that some of the picked seats are gone and links back to the seat picker.
+export const UnavailableSeatsAlert = ({
+	unavailableSeats,
+	chooseOtherSeatsUrl,
+}: {
 	// Seats from the order that someone else booked in the meantime.
 	unavailableSeats: string[];
 	// The seat picker with only the still-free seats selected.
 	chooseOtherSeatsUrl: string;
-};
-
-// Warns that some of the picked seats are gone and links back to the seat picker.
-export const UnavailableSeatsAlert = ({ unavailableSeats, chooseOtherSeatsUrl }: UnavailableSeatsAlertProps) => {
+}) => {
 	const hasUnavailableSeats = unavailableSeats.length > 0;
 	const isSingleSeat = unavailableSeats.length === 1;
 

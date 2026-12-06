@@ -13,8 +13,9 @@ import { BackToProgrammeLink } from '@/shared/components/BackToProgrammeLink';
 import { PageError } from '@/shared/components/PageError';
 import { PageLoading } from '@/shared/components/PageLoading';
 import { PAYMENT_ORDER_SEARCH_PARAM, PAYMENT_SUCCESS_PATH, orderSummaryPath } from '@/shared/constants/routes';
+import type { MovieScreening } from '@/features/movieScreenings/types/MovieScreening';
 
-const orderSummaryUrl = (screeningId: number, seats: string[]) => {
+const orderSummaryUrl = (screeningId: MovieScreening['id'], seats: string[]) => {
 	const params = new URLSearchParams({ [SEATS_SEARCH_PARAM]: toSeatsParam(seats) });
 	return `${orderSummaryPath(screeningId)}?${params.toString()}`;
 };
@@ -34,9 +35,9 @@ const PaymentCancelled = () => {
 		void queryClient.invalidateQueries({ queryKey: ['movieScreeningSeats'] });
 	}, [hasReleasedSeats, queryClient]);
 
-	const hasNoOrderId = orderId === null;
+	const hasOrderId = orderId !== null;
 
-	if (hasNoOrderId) {
+	if (!hasOrderId) {
 		return <NotFound />;
 	}
 

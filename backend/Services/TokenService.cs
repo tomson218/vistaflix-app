@@ -18,7 +18,7 @@ namespace backend.Services
         private static readonly TimeSpan RefreshTokenValidity = TimeSpan.FromHours(4);
 
         // A separate key prevents a refresh token from being accepted as an access token.
-        private string RefreshSigningKey => config["RefreshTokenSigningKey"]!;
+        private string RefreshSigningKey => config.GetSigningKey(SigningKey.RefreshTokenSigningKey)!;
 
         public AuthTokens Issue(int userId, UserRole role)
         {
@@ -27,7 +27,7 @@ namespace backend.Services
             var refreshExpiresAt = now.Add(RefreshTokenValidity);
 
             return new AuthTokens(
-                CreateToken(userId, config["TokenSigningKey"]!, accessExpiresAt, role.ToString()),
+                CreateToken(userId, config.GetSigningKey(SigningKey.TokenSigningKey)!, accessExpiresAt, role.ToString()),
                 accessExpiresAt,
                 CreateToken(userId, RefreshSigningKey, refreshExpiresAt),
                 refreshExpiresAt);
@@ -50,9 +50,9 @@ namespace backend.Services
             });
 
             var isTokenValid = validation.IsValid;
-            var hasUserId = TryReadUserId(validation.Claims, out var userId);
 
-            if (!isTokenValid || !hasUserId)
+            // A rejected token has no claims, so the user id is only read from a valid one.
+            if (!isTokenValid || !TryReadUserId(validation.Claims, out var userId))
             {
                 return null;
             }

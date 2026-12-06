@@ -2,15 +2,6 @@ import type { UserTicketsResponse } from '@/features/tickets/types/Ticket';
 import { TicketCard } from '@/features/tickets/components/TicketCard/TicketCard';
 import { Pagination } from '@/shared/components/Pagination/Pagination';
 
-type TicketSectionProps = {
-	title: string;
-	tickets: UserTicketsResponse;
-	onPageChange: (page: number) => void;
-	isPast?: boolean;
-	// True while the next page loads.
-	isUpdating?: boolean;
-};
-
 // One paged section (Upcoming or Past) titled with its ticket count. Hidden when it has no tickets at all.
 export const TicketSection = ({
 	title,
@@ -18,11 +9,18 @@ export const TicketSection = ({
 	onPageChange,
 	isPast = false,
 	isUpdating = false,
-}: TicketSectionProps) => {
+}: {
+	title: string;
+	tickets: UserTicketsResponse;
+	onPageChange: (page: number) => void;
+	isPast?: boolean;
+	// True while the next page loads.
+	isUpdating?: boolean;
+}) => {
 	const ticketCount = tickets.pageInfo.totalCount;
-	const hasNoTickets = ticketCount === 0;
+	const hasTickets = ticketCount > 0;
 
-	if (hasNoTickets) {
+	if (!hasTickets) {
 		return null;
 	}
 

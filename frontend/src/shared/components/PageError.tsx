@@ -2,21 +2,19 @@ import type { LucideIcon } from 'lucide-react';
 import { BackToProgrammeLink } from '@/shared/components/BackToProgrammeLink';
 import { cn } from '@/lib/utils';
 
-type PageErrorProps = {
-	message: string;
-	title?: string;
-	icon?: LucideIcon;
-	// "destructive" colours the icon red, for problems the user caused (e.g. a broken link).
-	tone?: 'default' | 'destructive';
-};
-
 // Full-page error state with a way back to the programme.
 export const PageError = ({
 	message,
 	title = 'Something went wrong',
 	icon: Icon,
 	tone = 'default',
-}: PageErrorProps) => {
+}: {
+	message: string;
+	title?: string;
+	icon?: LucideIcon;
+	// "destructive" colours the icon red, for problems the user caused (e.g. a broken link).
+	tone?: 'default' | 'destructive';
+}) => {
 	const isDestructive = tone === 'destructive';
 
 	return (

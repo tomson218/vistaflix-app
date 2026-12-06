@@ -1,4 +1,10 @@
 export type { PageInfo } from '@/api/generated';
 
-// One entry of the page links: a page number, or a gap ("…") between page numbers.
-export type PageItem = { type: 'page'; page: number } | { type: 'ellipsis'; key: string };
+// A link to one page.
+export type PageLink = { type: 'page'; page: number };
+
+// A gap ("…") between page numbers; the key keeps two gaps apart in a list.
+export type PageGap = { type: 'ellipsis'; key: string };
+
+// One entry of the page links.
+export type PageItem = PageLink | PageGap;

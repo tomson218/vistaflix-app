@@ -2,10 +2,9 @@ import { ReceiptText, Ticket, UserRound, type LucideIcon } from 'lucide-react';
 import { LogoutButton } from '@/features/auth/components/LogoutButton/LogoutButton';
 import { NavButtonLink } from '@/shared/components/NavButtonLink';
 import { ACCOUNT_PATH, ORDERS_PATH, TICKETS_PATH } from '@/shared/constants/routes';
+import type { AccountPageLink } from '@/shared/types/AccountLink';
 
-type AccountLink = {
-	to: string;
-	label: string;
+type AccountLink = AccountPageLink & {
 	icon: LucideIcon;
 };
 
