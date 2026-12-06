@@ -3,6 +3,8 @@ using backend.Services;
 using backend.Services.Payments;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics.CodeAnalysis;
+using Order = backend.Domain.Orders.Order;
 
 namespace backend.Features.Orders.ConfirmPayment
 {
@@ -24,20 +26,19 @@ namespace backend.Features.Orders.ConfirmPayment
         {
             var order = await db.Orders.SingleOrDefaultAsync(o => o.Id == req.Id, ct);
 
-            if (order.IsMissing())
+            if (!OrderExists(order))
             {
                 await Send.NotFoundAsync(ct);
                 return;
             }
 
-            if (!User.CanAccessDataOf(order.UserId))
+            if (!CanAccessOrder(order))
             {
                 await Send.ForbiddenAsync(ct);
                 return;
             }
 
-            var hasHoldRunOut = order.ExpiresAt <= DateTime.UtcNow;
-            await payments.ReconcileAsync(order, releaseIfUnpaid: hasHoldRunOut, ct);
+            await payments.ReconcileAsync(order, releaseIfUnpaid: HasHoldRunOut(order), ct);
 
             var seats = await db.Tickets
                 .Where(t => t.OrderId == order.Id)
@@ -49,5 +50,13 @@ namespace backend.Features.Orders.ConfirmPayment
 
             await Send.OkAsync(new OrderPaymentResponse(order.Id, order.Status, movieScreeningId, seats.Select(s => s.Seating).ToList()), ct);
         }
+
+        private static bool OrderExists([NotNullWhen(true)] Order? order) => order.IsPresent();
+
+        // Only the order's owner (or an admin) may check its payment.
+        private bool CanAccessOrder(Order order) => User.CanAccessDataOf(order.UserId);
+
+        // The 15-minute seat hold is over: an unpaid order can be released.
+        private static bool HasHoldRunOut(Order order) => order.ExpiresAt <= DateTime.UtcNow;
     }
 }

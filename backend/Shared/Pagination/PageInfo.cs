@@ -5,7 +5,10 @@ namespace backend.Shared.Pagination
     {
         public static PageInfo Create(PagedRequest request, int totalCount)
         {
-            var totalPages = (int)Math.Ceiling(totalCount / (double)request.PageSize);
+            // Full pages, plus one more for the items left over.
+            var fullPages = totalCount / request.PageSize;
+            var hasPartialPage = totalCount % request.PageSize > 0;
+            var totalPages = hasPartialPage ? fullPages + 1 : fullPages;
             return new PageInfo(request.Page, request.PageSize, totalCount, totalPages);
         }
     }

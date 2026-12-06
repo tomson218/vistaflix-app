@@ -3,7 +3,7 @@ using backend.Domain;
 using backend.Domain.MovieScreenings;
 using backend.Features.MovieScreenings;
 using FastEndpoints;
-using System.Xml.Linq;
+using System.Diagnostics.CodeAnalysis;
 
 namespace backend.Features.MovieScreenings.GetMovieScreening
 {
@@ -19,7 +19,7 @@ namespace backend.Features.MovieScreenings.GetMovieScreening
         {
             var movieScreening = await db.MovieScreenings.FindAsync(req.Id);
 
-            if (movieScreening.IsMissing())
+            if (!ScreeningExists(movieScreening))
             {
                 await Send.NotFoundAsync(ct);
                 return;
@@ -28,5 +28,7 @@ namespace backend.Features.MovieScreenings.GetMovieScreening
             await Send.OkAsync(new GetMovieScreeningResponse(movieScreening.Id, movieScreening.MovieId, movieScreening.Name, movieScreening.Description, 
                 movieScreening.CinemaHall, movieScreening.ScreeningDateTime, movieScreening.TicketPrice), ct);
         }
+
+        private static bool ScreeningExists([NotNullWhen(true)] MovieScreening? movieScreening) => movieScreening.IsPresent();
     }
 }

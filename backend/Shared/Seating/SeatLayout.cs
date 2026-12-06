@@ -20,7 +20,7 @@ namespace backend.Shared.Seating
         {
             var match = SeatLabelPattern().Match(label);
 
-            if (!match.Success)
+            if (!IsSeatLabel(match))
                 return false;
 
             var row = match.Groups[1].Value[0];
@@ -32,5 +32,8 @@ namespace backend.Shared.Seating
 
             return isKnownRow && isSeatNumberInRow;
         }
+
+        // A letter followed by a one- or two-digit number, like "D6".
+        private static bool IsSeatLabel(Match match) => match.Success;
     }
 }

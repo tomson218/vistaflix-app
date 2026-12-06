@@ -1,7 +1,8 @@
 using backend.Services;
 using backend.Domain;
+using backend.Domain.Movies;
 using FastEndpoints;
-using Microsoft.AspNetCore.Mvc.Formatters;
+using System.Diagnostics.CodeAnalysis;
 
 namespace backend.Features.Movies.GetMovie
 {
@@ -17,7 +18,7 @@ namespace backend.Features.Movies.GetMovie
         {
             var movie = await db.Movies.FindAsync(request.Id);
 
-            if (movie.IsMissing())
+            if (!MovieExists(movie))
             {
                 await Send.NotFoundAsync(ct);
                 return;
@@ -26,6 +27,8 @@ namespace backend.Features.Movies.GetMovie
             await Send.OkAsync(new GetMovieResponse(movie.Id, movie.Adult, movie.BackdropPath, movie.Title,  movie.OriginalLanguage,  movie.OriginalTitle,  movie.Overview, 
                 movie.PosterPath, movie.MediaType, movie.Genres, movie.Popularity, movie.ReleaseDate, movie.Video, movie.VoteAverage, movie.VoteCount), ct);
         }
+
+        private static bool MovieExists([NotNullWhen(true)] Movie? movie) => movie.IsPresent();
     }
 }
 

@@ -17,9 +17,7 @@ namespace backend.Features.MovieScreenings.GetMovieScreeningSeats
 
         public override async Task HandleAsync(GetMovieScreeningSeatsRequest req, CancellationToken ct)
         {
-            var screeningExists = await db.MovieScreenings.AnyAsync(ms => ms.Id == req.Id, ct);
-
-            if (!screeningExists)
+            if (!await ScreeningExistsAsync(req.Id, ct))
             {
                 await Send.NotFoundAsync(ct);
                 return;
@@ -47,5 +45,8 @@ namespace backend.Features.MovieScreenings.GetMovieScreeningSeats
 
             await Send.OkAsync(new GetMovieScreeningSeatsResponse(takenSeats), ct);
         }
+
+        private Task<bool> ScreeningExistsAsync(int screeningId, CancellationToken ct) =>
+            db.MovieScreenings.AnyAsync(ms => ms.Id == screeningId, ct);
     }
 }

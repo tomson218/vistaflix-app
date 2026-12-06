@@ -8,6 +8,9 @@ using FastEndpoints;
 using FastEndpoints.Security;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using System.Diagnostics.CodeAnalysis;
+using backend.Domain.MovieScreenings;
+using backend.Domain.Users;
 
 namespace backend.Features.Orders.CreateCheckout
 {
@@ -31,7 +34,7 @@ namespace backend.Features.Orders.CreateCheckout
 
         public override async Task HandleAsync(CreateCheckoutRequest req, CancellationToken ct)
         {
-            if (!payments.IsConfigured)
+            if (!IsPaymentAvailable())
             {
                 await Send.ErrorsAsync(StatusCodes.Status503ServiceUnavailable, ct);
                 return;
@@ -41,7 +44,7 @@ namespace backend.Features.Orders.CreateCheckout
                 .Include(ms => ms.Movie)
                 .SingleOrDefaultAsync(ms => ms.Id == req.MovieScreeningId, ct);
 
-            if (screening.IsMissing())
+            if (!ScreeningExists(screening))
             {
                 await Send.NotFoundAsync(ct);
                 return;
@@ -60,7 +63,7 @@ namespace backend.Features.Orders.CreateCheckout
             var userId = int.Parse(User.ClaimValue(TokenService.UserIdClaim)!);
             var user = await db.Users.FindAsync([userId], ct);
 
-            if (user.IsMissing())
+            if (!AccountExists(user))
             {
                 await Send.UnauthorizedAsync(ct);
                 return;
@@ -123,5 +126,13 @@ namespace backend.Features.Orders.CreateCheckout
                 return false;
             }
         }
+
+        // Online payment needs a Stripe secret key in the configuration.
+        private bool IsPaymentAvailable() => payments.IsConfigured;
+
+        private static bool ScreeningExists([NotNullWhen(true)] MovieScreening? screening) => screening.IsPresent();
+
+        // The session can outlive the account: the user may have been deleted since logging in.
+        private static bool AccountExists([NotNullWhen(true)] User? user) => user.IsPresent();
     }
 }

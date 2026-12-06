@@ -21,7 +21,7 @@ namespace backend.Features.Tickets.GetUserTickets
 
         public override async Task HandleAsync(GetUserTicketsRequest req, CancellationToken ct)
         {
-            if (!User.CanAccessDataOf(req.Id))
+            if (!CanAccessTicketsOf(req.Id))
             {
                 await Send.ForbiddenAsync(ct);
                 return;
@@ -91,5 +91,8 @@ namespace backend.Features.Tickets.GetUserTickets
         // Tickets for the same screening in seat order; the id keeps the order stable across pages.
         private static IOrderedQueryable<Ticket> ThenBySeat(IOrderedQueryable<Ticket> tickets) =>
             tickets.ThenBy(t => t.Seating).ThenBy(t => t.Id);
+
+        // Users see only their own tickets; admins see everyone's.
+        private bool CanAccessTicketsOf(int userId) => User.CanAccessDataOf(userId);
     }
 }

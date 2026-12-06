@@ -7,6 +7,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Stripe;
 using Stripe.Checkout;
+using System.Diagnostics.CodeAnalysis;
+using Order = backend.Domain.Orders.Order;
 
 namespace backend.Features.Orders.StripeWebhook
 {
@@ -41,7 +43,7 @@ namespace backend.Features.Orders.StripeWebhook
         {
             var webhookSecret = options.Value.WebhookSecret;
 
-            if (webhookSecret.IsBlank())
+            if (!IsWebhookConfigured(webhookSecret))
             {
                 await Send.ErrorsAsync(StatusCodes.Status503ServiceUnavailable, ct);
                 return;
@@ -67,10 +69,9 @@ namespace backend.Features.Orders.StripeWebhook
                 return;
             }
 
-            var isHandled = HandledEvents.Contains(stripeEvent.Type);
             var session = stripeEvent.Data.Object as Session;
 
-            if (isHandled && session.IsPresent())
+            if (IsHandledEvent(stripeEvent) && IsCheckoutSession(session))
                 await UpdateOrderAsync(stripeEvent.Type, session, ct);
 
             // Stripe only needs to know the event arrived; unknown events are ignored.
@@ -81,20 +82,32 @@ namespace backend.Features.Orders.StripeWebhook
         {
             var order = await db.Orders.SingleOrDefaultAsync(o => o.StripeCheckoutSessionId == session.Id, ct);
 
-            if (order.IsMissing())
+            if (!OrderExists(order))
             {
                 logger.LogWarning("No order for Checkout session {SessionId}.", session.Id);
                 return;
             }
 
-            var hasPaymentFailed = eventType == EventTypes.CheckoutSessionAsyncPaymentFailed;
-            var isPending = order.Status == OrderStatus.Pending;
-
-            if (hasPaymentFailed && isPending)
+            if (HasPaymentFailed(eventType) && IsPending(order))
                 await payments.ReleaseAsync(order, ct);
             else
                 // Re-reads the session from Stripe, so a replayed or out-of-order event can't set a wrong status.
                 await payments.ReconcileAsync(order, releaseIfUnpaid: false, ct);
         }
+
+        // Without the signing secret, Stripe's signature can't be checked.
+        private static bool IsWebhookConfigured([NotNullWhen(true)] string? webhookSecret) => !webhookSecret.IsBlank();
+
+        private static bool IsHandledEvent(Event stripeEvent) => HandledEvents.Contains(stripeEvent.Type);
+
+        // The handled events all carry a Checkout session.
+        private static bool IsCheckoutSession([NotNullWhen(true)] Session? session) => session.IsPresent();
+
+        private static bool OrderExists([NotNullWhen(true)] Order? order) => order.IsPresent();
+
+        // A delayed payment method (e.g. a bank transfer) was declined after checkout.
+        private static bool HasPaymentFailed(string eventType) => eventType == EventTypes.CheckoutSessionAsyncPaymentFailed;
+
+        private static bool IsPending(Order order) => order.Status == OrderStatus.Pending;
     }
 }

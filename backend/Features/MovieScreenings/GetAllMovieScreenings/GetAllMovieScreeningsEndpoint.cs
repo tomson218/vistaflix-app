@@ -27,16 +27,13 @@ namespace backend.Features.MovieScreenings.GetAllMovieScreenings
 
         private static IQueryable<MovieScreening> FilterByDate(IQueryable<MovieScreening> screenings, GetAllMovieScreeningsRequest req)
         {
-            var hasFrom = req.From.HasValue;
-            var hasTo = req.To.HasValue;
-
-            if (hasFrom)
+            if (HasStartDate(req))
             {
                 var from = ToUtc(req.From.GetValueOrDefault());
                 screenings = screenings.Where(ms => ms.ScreeningDateTime >= from);
             }
 
-            if (hasTo)
+            if (HasEndDate(req))
             {
                 var to = ToUtc(req.To.GetValueOrDefault());
                 screenings = screenings.Where(ms => ms.ScreeningDateTime < to);
@@ -44,6 +41,10 @@ namespace backend.Features.MovieScreenings.GetAllMovieScreenings
 
             return screenings;
         }
+
+        private static bool HasStartDate(GetAllMovieScreeningsRequest req) => req.From.HasValue;
+
+        private static bool HasEndDate(GetAllMovieScreeningsRequest req) => req.To.HasValue;
 
         // Postgres "timestamp with time zone" columns only accept UTC values.
         private static DateTime ToUtc(DateTime value) => value.ToUniversalTime();
