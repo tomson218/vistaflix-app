@@ -19,6 +19,12 @@ React 19, Vite, TypeScript, TanStack Query, react-hook-form with zod, Tailwind 4
 - Use the generated types first. A hand-written type is only for what the spec doesn't cover, such as form-only schemas. After a backend change, run the `sync-api-types` skill.
 - Prices arrive in grosze. Divide by 100 to display them.
 
+## Tests
+
+- Vitest, with Testing Library for components. Tests sit next to the code they test: `getPageItems.ts` → `getPageItems.test.ts`.
+- Tests run in Node. A component test starts with `// @vitest-environment jsdom`.
+- Run with `pnpm test`, or `pnpm test:watch` while working.
+
 ## Routing
 
 - Paths come from `src/shared/constants/routes.ts`. Never hard-code them.

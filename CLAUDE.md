@@ -12,6 +12,7 @@ vistaflix-app/
 │   ├── Services/             # auth tokens, cookies, CSRF; Payments/ for Stripe
 │   ├── Shared/               # pagination, seat layout, time helpers
 │   └── Migrations/           # EF Core migrations
+├── backend.Tests/            # xUnit unit tests for the backend
 ├── frontend/                 # React 19 + Vite + TypeScript (TanStack Query, Tailwind 4, shadcn/ui)
 │   └── src/
 │       ├── features/<feature>/   # api/, components/, hooks/, types/, schemas/
@@ -36,7 +37,8 @@ vistaflix-app/
 ## Commands
 
 - API: `cd backend && dotnet run --launch-profile http` (port 5105)
-- Frontend: `cd frontend && pnpm dev` (port 5173); check with `pnpm lint` and `pnpm build`
+- Backend tests: `dotnet test backend.Tests` (add `-c Release` while the API is running)
+- Frontend: `cd frontend && pnpm dev` (port 5173); check with `pnpm lint`, `pnpm test` and `pnpm build`
 - Full stack: `docker compose up --build` (port 8080)
 
 The skills in `.claude/skills/` have the details: `run-app`, `sync-api-types` and `add-endpoint`.
