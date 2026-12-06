@@ -47,22 +47,24 @@ namespace backend.Tests.Services.Payments
         [Fact]
         public void ImageUrl_PrefixesATmdbPosterPath()
         {
-            var movie = new Movie { PosterPath = "/poster.jpg" };
+            const string posterPath = "/poster.jpg";
+            var movie = new Movie { PosterPath = posterPath };
 
             var result = CheckoutLineItem.ImageUrl(movie, FrontendUrl);
 
-            var expected = "https://image.tmdb.org/t/p/w500/poster.jpg";
+            var expected = $"{CheckoutLineItem.TmdbPosterBaseUrl}{posterPath}";
             Assert.Equal(expected, result);
         }
 
         [Fact]
         public void ImageUrl_KeepsAFullUrl()
         {
-            var movie = new Movie { PosterPath = "https://example.com/poster.jpg" };
+            const string fullUrl = "https://example.com/poster.jpg";
+            var movie = new Movie { PosterPath = fullUrl };
 
             var result = CheckoutLineItem.ImageUrl(movie, FrontendUrl);
 
-            var expected = "https://example.com/poster.jpg";
+            var expected = fullUrl;
             Assert.Equal(expected, result);
         }
 
@@ -73,7 +75,7 @@ namespace backend.Tests.Services.Payments
 
             var result = CheckoutLineItem.ImageUrl(movie, FrontendUrl);
 
-            var expected = $"{FrontendUrl}/cinema-hall.jpg";
+            var expected = $"{FrontendUrl}{CheckoutLineItem.FallbackImagePath}";
             Assert.Equal(expected, result);
         }
     }

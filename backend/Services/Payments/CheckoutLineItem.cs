@@ -8,9 +8,9 @@ namespace backend.Services.Payments
     /// <summary>What Stripe's payment page shows for the tickets: name, description and a picture.</summary>
     public static class CheckoutLineItem
     {
-        private const string TmdbPosterBaseUrl = "https://image.tmdb.org/t/p/w500";
+        public const string TmdbPosterBaseUrl = "https://image.tmdb.org/t/p/w500";
         // frontend/public/cinema-hall.jpg, for movies without a poster.
-        private const string FallbackImagePath = "/cinema-hall.jpg";
+        public const string FallbackImagePath = "/cinema-hall.jpg";
 
         // The same wording as the app, e.g. "Monday, December 7, 2026" and "12:30 PM".
         private static readonly CultureInfo AppCulture = CultureInfo.GetCultureInfo("en-US");

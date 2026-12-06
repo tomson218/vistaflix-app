@@ -48,7 +48,7 @@ namespace backend.Tests.Features.Orders
 
             var result = validator.Validate(request);
 
-            var expected = $"An order can have at most {SeatLayout.MaxSeatsPerOrder} seats.";
+            var expected = CreateCheckoutValidator.TooManySeatsMessage;
             Assert.Contains(result.Errors, error => error.ErrorMessage == expected);
         }
 
@@ -59,18 +59,19 @@ namespace backend.Tests.Features.Orders
 
             var result = validator.Validate(request);
 
-            var expected = "Each seat can be chosen only once.";
+            var expected = CreateCheckoutValidator.DuplicateSeatsMessage;
             Assert.Contains(result.Errors, error => error.ErrorMessage == expected);
         }
 
         [Fact]
         public void RejectsASeatThatIsNotInTheHall()
         {
-            var request = new CreateCheckoutRequest(1, ["Z99"]);
+            const string unknownSeat = "Z99";
+            var request = new CreateCheckoutRequest(1, [unknownSeat]);
 
             var result = validator.Validate(request);
 
-            var expected = "'Z99' is not a seat in this hall.";
+            var expected = CreateCheckoutValidator.UnknownSeatMessage(unknownSeat);
             Assert.Contains(result.Errors, error => error.ErrorMessage == expected);
         }
     }

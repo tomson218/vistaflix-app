@@ -190,8 +190,9 @@ namespace backend.Domain
         private static async Task SeedScreeningsAsync(
             VistaFlixContext db, List<Movie> movies, DateTime utcNow, CancellationToken cancellationToken)
         {
-            var hasNoMovies = movies.Count == 0;
-            if (hasNoMovies)
+            var hasMovies = movies.Count > 0;
+
+            if (!hasMovies)
                 return;
 
             var timeZone = CinemaTime.TimeZone;

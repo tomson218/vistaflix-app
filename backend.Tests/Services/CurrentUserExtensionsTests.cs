@@ -6,6 +6,9 @@ namespace backend.Tests.Services
 {
     public class CurrentUserExtensionsTests
     {
+        // Any name works; a ClaimsIdentity only counts as signed in when it has one.
+        private const string AuthenticationType = "Test";
+
         private static ClaimsPrincipal SignedInAs(int userId, UserRole role)
         {
             var claims = new[]
@@ -14,7 +17,7 @@ namespace backend.Tests.Services
                 new Claim(ClaimTypes.Role, role.ToString()),
             };
 
-            return new ClaimsPrincipal(new ClaimsIdentity(claims, authenticationType: "Test"));
+            return new ClaimsPrincipal(new ClaimsIdentity(claims, authenticationType: AuthenticationType));
         }
 
         [Fact]
