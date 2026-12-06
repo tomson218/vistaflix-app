@@ -33,7 +33,7 @@ jobs:
       - run: dotnet build backend.csproj --configuration Release --no-restore
       - name: Check that migrations match the model
         run: |
-          dotnet tool install --global dotnet-ef --version 10.0.12
+          dotnet tool restore
           dotnet ef migrations has-pending-model-changes --configuration Release --no-build
 
   frontend:
