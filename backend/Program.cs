@@ -16,14 +16,14 @@ var bld = WebApplication.CreateBuilder();
 
 const int MinSigningKeyLength = 32;
 
-foreach (var keyName in new[] { "TokenSigningKey", "RefreshTokenSigningKey", "CsrfSigningKey" })
+foreach (var key in Enum.GetValues<SigningKey>())
 {
-    var signingKey = bld.Configuration[keyName];
+    var signingKey = bld.Configuration.GetSigningKey(key);
     var isSigningKeyMissing = signingKey.IsBlank();
     var isSigningKeyTooShort = signingKey?.Length < MinSigningKeyLength;
 
     if (isSigningKeyMissing || isSigningKeyTooShort)
-        throw new InvalidOperationException($"{keyName} must be configured and contain at least 32 characters.");
+        throw new InvalidOperationException($"{key} must be configured and contain at least 32 characters.");
 }
 
 bld.Services.AddFastEndpoints();
@@ -37,7 +37,7 @@ bld.Services.SwaggerDocument(o =>
 });
 bld.Services
    .AddAuthenticationJwtBearer(
-       s => s.SigningKey = bld.Configuration["TokenSigningKey"],
+       s => s.SigningKey = bld.Configuration.GetSigningKey(SigningKey.TokenSigningKey),
        o => o.Events = new JwtBearerEvents
        {
            OnMessageReceived = context =>

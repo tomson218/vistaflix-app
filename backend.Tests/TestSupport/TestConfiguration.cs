@@ -1,3 +1,4 @@
+using backend.Services;
 using Microsoft.Extensions.Configuration;
 
 namespace backend.Tests.TestSupport
@@ -13,9 +14,9 @@ namespace backend.Tests.TestSupport
             new ConfigurationBuilder()
                 .AddInMemoryCollection(new Dictionary<string, string?>
                 {
-                    ["TokenSigningKey"] = TokenSigningKey,
-                    ["RefreshTokenSigningKey"] = RefreshTokenSigningKey,
-                    ["CsrfSigningKey"] = csrfSigningKey,
+                    [SigningKey.TokenSigningKey.ToString()] = TokenSigningKey,
+                    [SigningKey.RefreshTokenSigningKey.ToString()] = RefreshTokenSigningKey,
+                    [SigningKey.CsrfSigningKey.ToString()] = csrfSigningKey,
                 })
                 .Build();
     }
