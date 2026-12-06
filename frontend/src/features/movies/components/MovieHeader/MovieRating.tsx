@@ -1,12 +1,14 @@
 import { Star } from 'lucide-react';
-
-type MovieRatingProps = {
-	voteAverage: number;
-	voteCount: number;
-};
+import type { Movie } from '@/features/movies/types/Movie';
 
 // The average rating out of 10 ("★ 8.0 / 10"), with the number of votes when there are any.
-export const MovieRating = ({ voteAverage, voteCount }: MovieRatingProps) => {
+export const MovieRating = ({
+	voteAverage,
+	voteCount,
+}: {
+	voteAverage: Movie['voteAverage'];
+	voteCount: Movie['voteCount'];
+}) => {
 	const hasVotes = voteCount > 0;
 
 	return (

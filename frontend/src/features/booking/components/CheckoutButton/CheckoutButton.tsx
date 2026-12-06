@@ -4,19 +4,11 @@ import { Spinner } from '@/components/ui/spinner';
 import { useCreateCheckoutMutation } from '@/features/orders/api/mutations/useCreateCheckoutMutation';
 import { getResponseStatus } from '@/shared/utils/httpErrors';
 import { formatPrice } from '@/shared/utils/formatPrice';
+import type { MovieScreening } from '@/features/movieScreenings/types/MovieScreening';
 
 const HTTP_BAD_REQUEST = 400;
 const HTTP_CONFLICT = 409;
 const HTTP_SERVICE_UNAVAILABLE = 503;
-
-type CheckoutButtonProps = {
-	screeningId: number;
-	seats: string[];
-	// In grosze.
-	total: number;
-	// True while some of the seats are taken: they have to be changed first.
-	disabled: boolean;
-};
 
 const getErrorMessage = (error: unknown) => {
 	const responseStatus = getResponseStatus(error);
@@ -35,7 +27,19 @@ const getErrorMessage = (error: unknown) => {
 };
 
 // "Pay 58,00 zł": holds the seats for 15 minutes and sends the user to Stripe's payment page.
-export const CheckoutButton = ({ screeningId, seats, total, disabled }: CheckoutButtonProps) => {
+export const CheckoutButton = ({
+	screeningId,
+	seats,
+	total,
+	disabled,
+}: {
+	screeningId: MovieScreening['id'];
+	seats: string[];
+	// In grosze.
+	total: number;
+	// True while some of the seats are taken: they have to be changed first.
+	disabled: boolean;
+}) => {
 	const queryClient = useQueryClient();
 	const checkoutMutation = useCreateCheckoutMutation();
 
@@ -43,7 +47,7 @@ export const CheckoutButton = ({ screeningId, seats, total, disabled }: Checkout
 	const isRedirecting = checkoutMutation.isPending || checkoutMutation.isSuccess;
 	const hasFailed = checkoutMutation.isError;
 
-	const startCheckout = () => {
+	const handleStartCheckoutClick = () => {
 		checkoutMutation.mutate(
 			{ movieScreeningId: screeningId, seats },
 			{
@@ -65,7 +69,7 @@ export const CheckoutButton = ({ screeningId, seats, total, disabled }: Checkout
 			<Button
 				size='lg'
 				disabled={disabled || isRedirecting}
-				onClick={startCheckout}
+				onClick={handleStartCheckoutClick}
 				aria-describedby='payment-note'>
 				{isRedirecting && <Spinner aria-hidden='true' />}
 				{isRedirecting ? 'Opening secure payment…' : `Pay ${formatPrice(total)}`}

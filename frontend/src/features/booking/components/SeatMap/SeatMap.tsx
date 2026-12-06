@@ -1,15 +1,18 @@
 import { SeatLegend } from '@/features/booking/components/SeatMap/SeatLegend';
 import { SeatRows } from '@/features/booking/components/SeatMap/SeatRows';
 
-type SeatMapProps = {
+export const SeatMap = ({
+	takenSeats,
+	selectedSeats,
+	isSelectionFull,
+	onToggleSeat,
+}: {
 	takenSeats: ReadonlySet<string>;
 	selectedSeats: ReadonlySet<string>;
 	// True when the order limit is reached: free seats can't be added, selected ones can still be removed.
 	isSelectionFull: boolean;
 	onToggleSeat: (seat: string) => void;
-};
-
-export const SeatMap = ({ takenSeats, selectedSeats, isSelectionFull, onToggleSeat }: SeatMapProps) => {
+}) => {
 	return (
 		<section aria-labelledby='seat-map-heading' className='grid gap-6'>
 			<h2 id='seat-map-heading' className='sr-only'>

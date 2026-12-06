@@ -59,7 +59,7 @@ const SeatPicker = () => {
 	const isSelectionFull = availableSelection.length >= MAX_SEATS_PER_ORDER;
 	const total = availableSelection.length * screening.ticketPrice;
 
-	const toggleSeat = (seat: string) => {
+	const handleSeatClick = (seat: string) => {
 		const isSelected = selectedSeats.includes(seat);
 		const nextSeats = isSelected
 			? selectedSeats.filter(selected => selected !== seat)
@@ -68,12 +68,12 @@ const SeatPicker = () => {
 		setSearchParams(
 			currentParams => {
 				const nextParams = new URLSearchParams(currentParams);
-				const hasNoSeats = nextSeats.length === 0;
+				const hasSeats = nextSeats.length > 0;
 
-				if (hasNoSeats) {
-					nextParams.delete(SEATS_SEARCH_PARAM);
-				} else {
+				if (hasSeats) {
 					nextParams.set(SEATS_SEARCH_PARAM, toSeatsParam(nextSeats));
+				} else {
+					nextParams.delete(SEATS_SEARCH_PARAM);
 				}
 
 				return nextParams;
@@ -83,7 +83,7 @@ const SeatPicker = () => {
 		);
 	};
 
-	const goToSummary = () => {
+	const handleContinueClick = () => {
 		const params = new URLSearchParams({ [SEATS_SEARCH_PARAM]: toSeatsParam(availableSelection) });
 		navigate(`${orderSummaryPath(screeningId)}?${params.toString()}`);
 	};
@@ -95,11 +95,11 @@ const SeatPicker = () => {
 				takenSeats={takenSeats}
 				selectedSeats={selectedSet}
 				isSelectionFull={isSelectionFull}
-				onToggleSeat={toggleSeat}
+				onToggleSeat={handleSeatClick}
 			/>
 
 			{/* Stays visible while scrolling the seat map. */}
-			<SeatSelectionBar seats={availableSelection} total={total} onContinue={goToSummary} />
+			<SeatSelectionBar seats={availableSelection} total={total} onContinue={handleContinueClick} />
 		</main>
 	);
 };

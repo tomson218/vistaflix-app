@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Calendar, Clock, MapPin, type LucideIcon } from 'lucide-react';
 import { ScreeningFactTile } from '@/features/movieScreenings/components/ScreeningFacts/ScreeningFactTile';
 import { formatFullDate, formatTime } from '@/shared/utils/formatDate';
+import type { MovieScreening } from '@/features/movieScreenings/types/MovieScreening';
 
 type ScreeningFact = {
 	icon: LucideIcon;
@@ -9,13 +10,14 @@ type ScreeningFact = {
 	content: ReactNode;
 };
 
-type ScreeningFactsProps = {
-	screeningDateTime: string;
-	cinemaHall: string;
-};
-
 // When and where the screening is: three tiles with an icon, a label and the value.
-export const ScreeningFacts = ({ screeningDateTime, cinemaHall }: ScreeningFactsProps) => {
+export const ScreeningFacts = ({
+	screeningDateTime,
+	cinemaHall,
+}: {
+	screeningDateTime: MovieScreening['screeningDateTime'];
+	cinemaHall: MovieScreening['cinemaHall'];
+}) => {
 	const screeningDate = new Date(screeningDateTime);
 	const isoDateTime = screeningDate.toISOString();
 

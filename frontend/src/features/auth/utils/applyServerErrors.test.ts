@@ -1,5 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it, vi } from 'vitest';
+import { GENERIC_SERVER_ERROR_MESSAGE, SERVER_ERROR_FIELD } from '@/features/auth/constants/formErrors';
 import { applyServerErrors } from '@/features/auth/utils/applyServerErrors';
 
 type LoginForm = { email: string; password: string };
@@ -19,22 +20,25 @@ const validationError = (errors: Record<string, string[]>) =>
 describe('applyServerErrors', () => {
 	it('puts field errors on their fields, turning PascalCase keys into camelCase', () => {
 		const setError = vi.fn();
+		const emailTaken = 'Email is taken.';
 
-		applyServerErrors<LoginForm>(validationError({ Email: ['Email is taken.'] }), setError, FORM_FIELDS);
+		applyServerErrors<LoginForm>(validationError({ Email: [emailTaken] }), setError, FORM_FIELDS);
 
 		const result = setError.mock.calls;
-		const expected = [['email', { message: 'Email is taken.' }]];
+		const expected = [['email', { message: emailTaken }]];
 		expect(result).toEqual(expected);
 	});
 
 	it('shows errors for other fields as a form error', () => {
 		const setError = vi.fn();
-		const error = validationError({ generalErrors: ['Wrong e-mail or password.'], token: ['Expired.'] });
+		const wrongCredentials = 'Wrong e-mail or password.';
+		const tokenExpired = 'Expired.';
+		const error = validationError({ generalErrors: [wrongCredentials], token: [tokenExpired] });
 
 		applyServerErrors<LoginForm>(error, setError, FORM_FIELDS);
 
 		const result = setError.mock.calls;
-		const expected = [['root.server', { message: 'Wrong e-mail or password. Expired.' }]];
+		const expected = [[SERVER_ERROR_FIELD, { message: `${wrongCredentials} ${tokenExpired}` }]];
 		expect(result).toEqual(expected);
 	});
 
@@ -44,7 +48,7 @@ describe('applyServerErrors', () => {
 		applyServerErrors<LoginForm>(new AxiosError('Network Error', 'ERR_NETWORK'), setError, FORM_FIELDS);
 
 		const result = setError.mock.calls;
-		const expected = [['root.server', { message: 'Something went wrong. Please try again.' }]];
+		const expected = [[SERVER_ERROR_FIELD, { message: GENERIC_SERVER_ERROR_MESSAGE }]];
 		expect(result).toEqual(expected);
 	});
 });

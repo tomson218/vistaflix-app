@@ -3,15 +3,6 @@ import { Button, type buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { SeatStatus } from '@/features/booking/types/Seat';
 
-type SeatCardProps = {
-	row: string;
-	seatNumber: number;
-	status: SeatStatus;
-	// An available seat is also disabled when the order already has the maximum number of seats.
-	disabled?: boolean;
-	onToggle: () => void;
-};
-
 type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
 
 // Each status uses a Button variant, plus a few classes to keep the seat colours.
@@ -29,7 +20,20 @@ const statusStyles: Record<SeatStatus, { variant: ButtonVariant; className?: str
 };
 
 // One seat in the hall: a toggle button shaped like a seat back.
-export const SeatCard = ({ row, seatNumber, status, disabled = false, onToggle }: SeatCardProps) => {
+export const SeatCard = ({
+	row,
+	seatNumber,
+	status,
+	disabled = false,
+	onToggle,
+}: {
+	row: string;
+	seatNumber: number;
+	status: SeatStatus;
+	// An available seat is also disabled when the order already has the maximum number of seats.
+	disabled?: boolean;
+	onToggle: () => void;
+}) => {
 	const { variant, className } = statusStyles[status];
 	const isTaken = status === 'taken';
 	const isSelected = status === 'selected';

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Clapperboard } from 'lucide-react';
 import { useGetAllMovieScreeningsQuery } from '@/features/movieScreenings/api/queries/useGetAllMovieScreeningsQuery';
 import { DayScreeningsHeader } from '@/features/movieScreenings/components/DayScreeningsHeader/DayScreeningsHeader';
@@ -8,6 +8,7 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { Pagination } from '@/shared/components/Pagination/Pagination';
 import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination';
 import { usePageParam } from '@/shared/hooks/usePageParam';
+import { useMountTime } from '@/shared/hooks/useMountTime';
 
 const DAY_SCREENINGS_HEADING_ID = 'day-screenings-heading';
 
@@ -16,8 +17,8 @@ const startOfNextDay = (day: Date) => new Date(day.getFullYear(), day.getMonth()
 // Screenings of the picked day, page by page. The page lives in the URL (?page=2).
 export const DayScreenings = ({ day }: { day: Date }) => {
 	const [page, setPage] = usePageParam();
-	// Taken once, so the query key stays the same between renders.
-	const [openedAt] = useState(() => new Date());
+	// The same on every render, so the query key doesn't change.
+	const openedAt = useMountTime();
 
 	// Today's screenings that have already started can't be booked any more, so the list starts at "now".
 	const isToday = day <= openedAt && openedAt < startOfNextDay(day);
@@ -33,7 +34,7 @@ export const DayScreenings = ({ day }: { day: Date }) => {
 
 	const sectionRef = useRef<HTMLElement>(null);
 
-	const changePage = (nextPage: number) => {
+	const handlePageChange = (nextPage: number) => {
 		setPage(nextPage);
 		// The page links are under the list, so bring the top of the new page into view.
 		sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -72,7 +73,7 @@ export const DayScreenings = ({ day }: { day: Date }) => {
 					/>
 					<Pagination
 						pageInfo={screeningsQuery.data.pageInfo}
-						onPageChange={changePage}
+						onPageChange={handlePageChange}
 						label='Programme pages'
 					/>
 				</>

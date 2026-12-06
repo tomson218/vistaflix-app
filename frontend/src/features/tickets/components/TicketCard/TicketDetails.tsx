@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Calendar, Clock, MapPin, type LucideIcon } from 'lucide-react';
 import { formatFullDate, formatTime } from '@/shared/utils/formatDate';
+import type { UserTicket } from '@/features/tickets/types/Ticket';
 
 type TicketDetail = {
 	icon: LucideIcon;
@@ -9,13 +10,14 @@ type TicketDetail = {
 	content: ReactNode;
 };
 
-type TicketDetailsProps = {
-	screeningDateTime: string;
-	cinemaHall: string;
-};
-
 // When and where: one row of icon + text items.
-export const TicketDetails = ({ screeningDateTime, cinemaHall }: TicketDetailsProps) => {
+export const TicketDetails = ({
+	screeningDateTime,
+	cinemaHall,
+}: {
+	screeningDateTime: UserTicket['screeningDateTime'];
+	cinemaHall: UserTicket['cinemaHall'];
+}) => {
 	const screeningDate = new Date(screeningDateTime);
 	const isoDateTime = screeningDate.toISOString();
 

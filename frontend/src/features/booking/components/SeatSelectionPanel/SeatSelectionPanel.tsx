@@ -6,14 +6,6 @@ import type { MovieScreening } from '@/features/movieScreenings/types/MovieScree
 import { BackLink } from '@/shared/components/BackLink';
 import { screeningDetailsPath } from '@/shared/constants/routes';
 
-type SeatSelectionPanelProps = {
-	screening: MovieScreening;
-	takenSeats: ReadonlySet<string>;
-	selectedSeats: ReadonlySet<string>;
-	isSelectionFull: boolean;
-	onToggleSeat: (seat: string) => void;
-};
-
 // Step 1 of booking: the screening at the top, the seat map below, and a note once the order limit is reached.
 export const SeatSelectionPanel = ({
 	screening,
@@ -21,7 +13,13 @@ export const SeatSelectionPanel = ({
 	selectedSeats,
 	isSelectionFull,
 	onToggleSeat,
-}: SeatSelectionPanelProps) => (
+}: {
+	screening: MovieScreening;
+	takenSeats: ReadonlySet<string>;
+	selectedSeats: ReadonlySet<string>;
+	isSelectionFull: boolean;
+	onToggleSeat: (seat: string) => void;
+}) => (
 	<article className='container mx-auto max-w-5xl flex-1 space-y-8 px-4 py-6'>
 		<BackLink to={screeningDetailsPath(screening.id)} label='Back to screening' />
 

@@ -1,17 +1,22 @@
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { screeningDetailsPath } from '@/shared/constants/routes';
-
-type TicketHeadingProps = {
-	screeningName: string;
-	movieTitle: string;
-	movieScreeningId: number;
-	isPast: boolean;
-};
+import type { MovieScreening } from '@/features/movieScreenings/types/MovieScreening';
+import type { UserTicket } from '@/features/tickets/types/Ticket';
 
 // The screening name (with a "Past" badge once it has ended) above the movie title,
 // which links to the screening page.
-export const TicketHeading = ({ screeningName, movieTitle, movieScreeningId, isPast }: TicketHeadingProps) => {
+export const TicketHeading = ({
+	screeningName,
+	movieTitle,
+	movieScreeningId,
+	isPast,
+}: {
+	screeningName: UserTicket['screeningName'];
+	movieTitle: UserTicket['movieTitle'];
+	movieScreeningId: MovieScreening['id'];
+	isPast: boolean;
+}) => {
 	const screeningDetailsUrl = screeningDetailsPath(movieScreeningId);
 
 	return (

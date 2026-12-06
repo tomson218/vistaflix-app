@@ -9,14 +9,9 @@ import { ScreeningInfoCard } from '@/features/movieScreenings/components/Screeni
 import { ScreeningDescription } from '@/features/movieScreenings/components/ScreeningDescription/ScreeningDescription';
 import { getImageUrl } from '@/shared/utils/getImageUrl';
 
-type ScreeningDetailsPanelProps = {
-	movieScreening: MovieScreening;
-	movie: Movie;
-};
-
 // The hero: the movie's blurred backdrop behind its poster, details and the booking link.
 // The gradient over the backdrop is the section's ::after pseudo-element.
-export const ScreeningDetailsPanel = ({ movieScreening, movie }: ScreeningDetailsPanelProps) => {
+export const ScreeningDetailsPanel = ({ movieScreening, movie }: { movieScreening: MovieScreening; movie: Movie }) => {
 	const title = movie.title || movieScreening.name;
 
 	return (

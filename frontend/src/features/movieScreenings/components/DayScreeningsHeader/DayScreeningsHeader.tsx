@@ -1,14 +1,16 @@
 import { formatFullDate, formatIsoDate } from '@/shared/utils/formatDate';
 
-type DayScreeningsHeaderProps = {
+// The picked day as a heading, with how many screenings it has.
+export const DayScreeningsHeader = ({
+	headingId,
+	day,
+	screeningCount,
+}: {
 	// Used by the list's aria-labelledby.
 	headingId: string;
 	day: Date;
 	screeningCount: number;
-};
-
-// The picked day as a heading, with how many screenings it has.
-export const DayScreeningsHeader = ({ headingId, day, screeningCount }: DayScreeningsHeaderProps) => {
+}) => {
 	const hasScreenings = screeningCount > 0;
 
 	return (

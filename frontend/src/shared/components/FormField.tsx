@@ -2,14 +2,13 @@ import type { ComponentProps } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-type FormFieldProps = ComponentProps<typeof Input> & {
-	id: string;
-	label: string;
-	error?: string;
-};
-
 // A labelled input with an accessible validation message, meant to be spread with react-hook-form's register().
-export const FormField = ({ id, label, error, ...inputProps }: FormFieldProps) => {
+export const FormField = ({
+	id,
+	label,
+	error,
+	...inputProps
+}: ComponentProps<typeof Input> & { id: string; label: string; error?: string }) => {
 	const errorId = `${id}-error`;
 
 	return (

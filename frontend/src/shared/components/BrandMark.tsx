@@ -1,11 +1,7 @@
 import { cn } from '@/lib/utils';
 
-type BrandMarkProps = {
-	className?: string;
-};
-
 // The Vistaflix wordmark: a glowing projector "lens" dot followed by the name.
-export const BrandMark = ({ className }: BrandMarkProps) => (
+export const BrandMark = ({ className }: { className?: string }) => (
 	<span
 		className={cn('inline-flex items-center gap-2 font-heading text-xl font-extrabold tracking-tight', className)}>
 		<span

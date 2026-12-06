@@ -1,4 +1,4 @@
-import { axiosInstance } from '@/axiosInstance';
+import { axiosInstance } from '@/api/axiosInstance';
 import { useQuery } from '@tanstack/react-query';
 import type { AuthUser } from '../../types/Auth';
 

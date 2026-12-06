@@ -3,15 +3,6 @@ import type { SeatStatus } from '@/features/booking/types/Seat';
 import { AISLE_AFTER_SEAT, SEATS_PER_ROW, seatLabel } from '@/features/booking/seatLayout';
 import { range } from '@/shared/utils/range';
 
-type SeatRowProps = {
-	row: string;
-	takenSeats: ReadonlySet<string>;
-	selectedSeats: ReadonlySet<string>;
-	// True when the order limit is reached: free seats can't be added, selected ones can still be removed.
-	isSelectionFull: boolean;
-	onToggleSeat: (seat: string) => void;
-};
-
 // Seats are numbered from 1.
 const SEAT_NUMBERS = range(SEATS_PER_ROW).map(index => index + 1);
 const FIRST_SEAT_AFTER_AISLE = AISLE_AFTER_SEAT + 1;
@@ -29,7 +20,20 @@ const getSeatStatus = (
 };
 
 // The seats of one row, with a walkway after AISLE_AFTER_SEAT.
-export const SeatRow = ({ row, takenSeats, selectedSeats, isSelectionFull, onToggleSeat }: SeatRowProps) => (
+export const SeatRow = ({
+	row,
+	takenSeats,
+	selectedSeats,
+	isSelectionFull,
+	onToggleSeat,
+}: {
+	row: string;
+	takenSeats: ReadonlySet<string>;
+	selectedSeats: ReadonlySet<string>;
+	// True when the order limit is reached: free seats can't be added, selected ones can still be removed.
+	isSelectionFull: boolean;
+	onToggleSeat: (seat: string) => void;
+}) => (
 	<ul aria-label={`Row ${row}`} className='flex gap-1 sm:gap-1.5 md:gap-2'>
 		{SEAT_NUMBERS.map(seatNumber => {
 			const seat = seatLabel(row, seatNumber);

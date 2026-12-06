@@ -1,7 +1,8 @@
 import { formatShortDayMonth, formatShortWeekday, formatTime } from '@/shared/utils/formatDate';
+import type { MovieScreening } from '@/features/movieScreenings/types/MovieScreening';
 
 // The ticket stub of a screening card: the time large, the day below. Lights up when the card is hovered.
-export const ShowtimeStub = ({ screeningDateTime }: { screeningDateTime: string }) => {
+export const ShowtimeStub = ({ screeningDateTime }: { screeningDateTime: MovieScreening['screeningDateTime'] }) => {
 	const screeningDate = new Date(screeningDateTime);
 
 	return (

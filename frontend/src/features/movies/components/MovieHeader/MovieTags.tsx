@@ -1,15 +1,16 @@
 import { Globe } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import type { Genre } from '@/features/movies/types/Movie';
+import type { Movie } from '@/features/movies/types/Movie';
 import { getGenreTitle } from '@/shared/utils/genres';
 
-type MovieTagsProps = {
-	genres?: Genre[];
-	originalLanguage?: string;
-};
-
 // Genre badges followed by the original language with a globe icon (e.g. "EN").
-export const MovieTags = ({ genres = [], originalLanguage }: MovieTagsProps) => (
+export const MovieTags = ({
+	genres = [],
+	originalLanguage,
+}: {
+	genres?: Movie['genres'];
+	originalLanguage?: Movie['originalLanguage'];
+}) => (
 	<ul className='flex flex-wrap items-center gap-2'>
 		{genres.map(genre => (
 			<li key={genre}>

@@ -1,12 +1,8 @@
 import { formatFullDate, formatTime } from '@/shared/utils/formatDate';
-
-type OrderHeadingProps = {
-	orderId: number;
-	createdAt: string;
-};
+import type { Order } from '@/features/orders/types/Order';
 
 // "Order #12" and when it was placed.
-export const OrderHeading = ({ orderId, createdAt }: OrderHeadingProps) => {
+export const OrderHeading = ({ orderId, createdAt }: { orderId: Order['id']; createdAt: Order['createdAt'] }) => {
 	const placedAt = new Date(createdAt);
 
 	return (

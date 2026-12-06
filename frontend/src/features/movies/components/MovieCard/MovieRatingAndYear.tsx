@@ -1,12 +1,14 @@
 import { Star } from 'lucide-react';
-
-type MovieRatingAndYearProps = {
-	voteAverage: number;
-	releaseDate: string;
-};
+import type { Movie } from '@/features/movies/types/Movie';
 
 // A small rating chip ("★ 8.0") followed by the release year.
-export const MovieRatingAndYear = ({ voteAverage, releaseDate }: MovieRatingAndYearProps) => {
+export const MovieRatingAndYear = ({
+	voteAverage,
+	releaseDate,
+}: {
+	voteAverage: Movie['voteAverage'];
+	releaseDate: Movie['releaseDate'];
+}) => {
 	const release = new Date(releaseDate);
 
 	return (

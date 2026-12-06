@@ -8,6 +8,8 @@ import { loginSchema } from '@/features/auth/schemas/authSchema';
 import { applyServerErrors } from '@/features/auth/utils/applyServerErrors';
 import { useCompleteLogin } from '@/features/auth/hooks/useCompleteLogin';
 import { HTTP_UNAUTHORIZED, getResponseStatus } from '@/shared/utils/httpErrors';
+import { SERVER_ERROR_FIELD } from '@/features/auth/constants/formErrors';
+import { LOGIN_FIELDS } from '@/features/auth/constants/authFields';
 
 export const LoginForm = () => {
 	const completeLogin = useCompleteLogin();
@@ -24,7 +26,7 @@ export const LoginForm = () => {
 		mode: 'onTouched',
 	});
 
-	const onSubmit = handleSubmit(credentials =>
+	const handleLoginSubmit = handleSubmit(credentials =>
 		loginUser(credentials, {
 			onSuccess: completeLogin,
 			onError: error => {
@@ -33,7 +35,7 @@ export const LoginForm = () => {
 				const isWrongCredentials = responseStatus === HTTP_UNAUTHORIZED;
 
 				if (isWrongCredentials) {
-					setError('root.server', { message: 'Invalid e-mail or password.' });
+					setError(SERVER_ERROR_FIELD, { message: 'Invalid e-mail or password.' });
 					return;
 				}
 
@@ -43,23 +45,10 @@ export const LoginForm = () => {
 	);
 
 	return (
-		<form onSubmit={onSubmit} noValidate className='grid gap-4'>
-			<FormField
-				id='login-email'
-				label='E-mail'
-				type='email'
-				autoComplete='email'
-				error={errors.email?.message}
-				{...register('email')}
-			/>
-			<FormField
-				id='login-password'
-				label='Password'
-				type='password'
-				autoComplete='current-password'
-				error={errors.password?.message}
-				{...register('password')}
-			/>
+		<form onSubmit={handleLoginSubmit} noValidate className='grid gap-4'>
+			{LOGIN_FIELDS.map(({ name, ...field }) => (
+				<FormField key={name} {...field} error={errors[name]?.message} {...register(name)} />
+			))}
 
 			{errors.root?.server && (
 				<p role='alert' className='text-sm text-destructive'>

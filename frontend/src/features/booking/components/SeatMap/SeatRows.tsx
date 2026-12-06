@@ -2,14 +2,6 @@ import { SeatRow } from '@/features/booking/components/SeatMap/SeatRow';
 import { SEAT_ROWS } from '@/features/booking/seatLayout';
 import { cn } from '@/lib/utils';
 
-type SeatRowsProps = {
-	takenSeats: ReadonlySet<string>;
-	selectedSeats: ReadonlySet<string>;
-	// True when the order limit is reached: free seats can't be added, selected ones can still be removed.
-	isSelectionFull: boolean;
-	onToggleSeat: (seat: string) => void;
-};
-
 // The row letter, drawn on both sides of a row (the right one only from sm up).
 const RowLabel = ({ row, className }: { row: string; className?: string }) => (
 	<span
@@ -20,7 +12,18 @@ const RowLabel = ({ row, className }: { row: string; className?: string }) => (
 );
 
 // Every row of the hall, front to back.
-export const SeatRows = ({ takenSeats, selectedSeats, isSelectionFull, onToggleSeat }: SeatRowsProps) => (
+export const SeatRows = ({
+	takenSeats,
+	selectedSeats,
+	isSelectionFull,
+	onToggleSeat,
+}: {
+	takenSeats: ReadonlySet<string>;
+	selectedSeats: ReadonlySet<string>;
+	// True when the order limit is reached: free seats can't be added, selected ones can still be removed.
+	isSelectionFull: boolean;
+	onToggleSeat: (seat: string) => void;
+}) => (
 	<ol aria-label='Rows' className='grid justify-items-center gap-2 overflow-x-auto pb-2 md:gap-2.5 lg:gap-3'>
 		{SEAT_ROWS.map(row => (
 			<li key={row} className='flex items-center gap-2 sm:gap-3 lg:gap-4'>

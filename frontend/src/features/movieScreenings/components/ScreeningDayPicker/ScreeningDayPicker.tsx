@@ -10,15 +10,17 @@ import {
 import { DayButton } from '@/features/movieScreenings/components/ScreeningDayPicker/DayButton';
 import { formatIsoDate } from '@/shared/utils/formatDate';
 
-type ScreeningDayPickerProps = {
+// A carousel of days: swipe or drag it on touch screens, or page through it with the arrows.
+export const ScreeningDayPicker = ({
+	days,
+	selectedDayIndex,
+	onSelectDay,
+}: {
 	// Selectable days, the first one is today.
 	days: Date[];
 	selectedDayIndex: number;
 	onSelectDay: (dayIndex: number) => void;
-};
-
-// A carousel of days: swipe or drag it on touch screens, or page through it with the arrows.
-export const ScreeningDayPicker = ({ days, selectedDayIndex, onSelectDay }: ScreeningDayPickerProps) => {
+}) => {
 	const [carouselApi, setCarouselApi] = useState<CarouselApi>();
 
 	// Keep the picked day in view, e.g. after opening a link with ?date= of a day further ahead.

@@ -1,4 +1,4 @@
-import { axiosInstance } from '@/axiosInstance';
+import { axiosInstance } from '@/api/axiosInstance';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { User } from '@/features/users/types/User';
 import type { UserTicketsQuery, UserTicketsResponse } from '@/features/tickets/types/Ticket';

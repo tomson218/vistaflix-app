@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { getImageUrl, PLACEHOLDER_IMAGE_URL } from '@/shared/utils/getImageUrl';
+import { getImageUrl, PLACEHOLDER_IMAGE_URL, TMDB_IMAGE_BASE_URL } from '@/shared/utils/getImageUrl';
 
 describe('getImageUrl', () => {
 	it('prefixes a TMDB path', () => {
-		const result = getImageUrl('/poster.jpg');
+		const posterPath = '/poster.jpg';
 
-		const expected = 'https://image.tmdb.org/t/p/original/poster.jpg';
+		const result = getImageUrl(posterPath);
+
+		const expected = `${TMDB_IMAGE_BASE_URL}${posterPath}`;
 		expect(result).toBe(expected);
 	});
 
 	it('keeps a full URL', () => {
-		const result = getImageUrl('https://example.com/poster.jpg');
+		const fullUrl = 'https://example.com/poster.jpg';
 
-		const expected = 'https://example.com/poster.jpg';
+		const result = getImageUrl(fullUrl);
+
+		const expected = fullUrl;
 		expect(result).toBe(expected);
 	});
 

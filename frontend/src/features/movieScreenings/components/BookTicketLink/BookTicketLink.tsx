@@ -1,19 +1,21 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { Ticket } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
+import { useMountTime } from '@/shared/hooks/useMountTime';
 import { seatPickerPath } from '@/shared/constants/routes';
-
-type BookTicketLinkProps = {
-	movieScreeningId: number;
-	// ISO date-time of the screening's start.
-	screeningDateTime: string;
-};
+import type { MovieScreening } from '@/features/movieScreenings/types/MovieScreening';
 
 // The main call to action of a screening: go on to pick seats. A screening that has started can't be booked.
-export const BookTicketLink = ({ movieScreeningId, screeningDateTime }: BookTicketLinkProps) => {
-	const [openedAt] = useState(() => Date.now());
-	const hasStarted = new Date(screeningDateTime).getTime() <= openedAt;
+export const BookTicketLink = ({
+	movieScreeningId,
+	screeningDateTime,
+}: {
+	movieScreeningId: MovieScreening['id'];
+	// ISO date-time of the screening's start.
+	screeningDateTime: MovieScreening['screeningDateTime'];
+}) => {
+	const openedAt = useMountTime();
+	const hasStarted = new Date(screeningDateTime) <= openedAt;
 
 	return (
 		<footer className='flex flex-col gap-4 pt-4 sm:flex-row'>

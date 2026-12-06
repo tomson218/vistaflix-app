@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loginSchema, registerFormSchema } from '@/features/auth/schemas/authSchema';
+import { loginSchema, PASSWORDS_DO_NOT_MATCH_MESSAGE, registerFormSchema } from '@/features/auth/schemas/authSchema';
 
 const validRegistration = {
 	firstName: 'Jan',
@@ -20,7 +20,10 @@ describe('registerFormSchema', () => {
 	it('reports different passwords on the confirmation field', () => {
 		const result = registerFormSchema.safeParse({ ...validRegistration, confirmPassword: 'Other123!' });
 
-		const expected = expect.objectContaining({ path: ['confirmPassword'], message: 'Passwords do not match.' });
+		const expected = expect.objectContaining({
+			path: ['confirmPassword'],
+			message: PASSWORDS_DO_NOT_MATCH_MESSAGE,
+		});
 		expect(result.error?.issues).toContainEqual(expected);
 	});
 

@@ -1,8 +1,7 @@
 import { isAxiosError } from 'axios';
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 import { zErrorResponse } from '@/api/generated/zod.gen';
-
-const GENERIC_ERROR = 'Something went wrong. Please try again.';
+import { GENERIC_SERVER_ERROR_MESSAGE, SERVER_ERROR_FIELD } from '@/features/auth/constants/formErrors';
 
 // Maps a FastEndpoints error response onto the form: field errors go to their fields,
 // anything else becomes a form-level ("root.server") error.
@@ -14,7 +13,7 @@ export const applyServerErrors = <TFieldValues extends FieldValues>(
 	const parsed = isAxiosError(error) ? zErrorResponse.safeParse(error.response?.data) : null;
 
 	if (!parsed?.success) {
-		setError('root.server', { message: GENERIC_ERROR });
+		setError(SERVER_ERROR_FIELD, { message: GENERIC_SERVER_ERROR_MESSAGE });
 		return;
 	}
 
@@ -35,6 +34,6 @@ export const applyServerErrors = <TFieldValues extends FieldValues>(
 	const hasOtherMessages = otherMessages.length > 0;
 
 	if (hasOtherMessages) {
-		setError('root.server', { message: otherMessages.join(' ') });
+		setError(SERVER_ERROR_FIELD, { message: otherMessages.join(' ') });
 	}
 };
