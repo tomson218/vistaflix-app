@@ -50,9 +50,9 @@ namespace backend.Services
             });
 
             var isTokenValid = validation.IsValid;
-            var hasUserId = TryReadUserId(validation.Claims, out var userId);
 
-            if (!isTokenValid || !hasUserId)
+            // A rejected token has no claims, so the user id is only read from a valid one.
+            if (!isTokenValid || !TryReadUserId(validation.Claims, out var userId))
             {
                 return null;
             }
