@@ -1,6 +1,14 @@
-import { PaginationPageList } from '@/shared/components/Pagination/PaginationPageList';
-import { PaginationStepButton } from '@/shared/components/Pagination/PaginationStepButton';
+import {
+	PaginationContent,
+	PaginationEllipsis,
+	PaginationItem,
+	PaginationLink,
+	PaginationNext,
+	Pagination as PaginationNav,
+	PaginationPrevious,
+} from '@/components/ui/pagination';
 import type { PageInfo } from '@/shared/types/Pagination';
+import { getPageItems } from '@/shared/utils/getPageItems';
 
 type PaginationProps = {
 	pageInfo: PageInfo;
@@ -9,7 +17,8 @@ type PaginationProps = {
 	label?: string;
 };
 
-// Previous / page numbers / Next links under a paged list. Renders nothing when everything fits on one page.
+// Previous / page numbers / Next under a paged list, with "…" where pages are skipped, e.g. 1 … 4 5 6 … 10.
+// Renders nothing when everything fits on one page.
 export const Pagination = ({ pageInfo, onPageChange, label = 'Pagination' }: PaginationProps) => {
 	const { page: currentPage, totalPages } = pageInfo;
 	const hasSeveralPages = totalPages > 1;
@@ -22,20 +31,41 @@ export const Pagination = ({ pageInfo, onPageChange, label = 'Pagination' }: Pag
 	const isLastPage = currentPage >= totalPages;
 
 	return (
-		<nav aria-label={label} className='flex items-center justify-center gap-1'>
-			<PaginationStepButton
-				direction='previous'
-				disabled={isFirstPage}
-				onClick={() => onPageChange(currentPage - 1)}
-			/>
+		<PaginationNav aria-label={label}>
+			<PaginationContent>
+				<PaginationItem>
+					<PaginationPrevious disabled={isFirstPage} onClick={() => onPageChange(currentPage - 1)} />
+				</PaginationItem>
 
-			<PaginationPageList currentPage={currentPage} totalPages={totalPages} onPageChange={onPageChange} />
+				{getPageItems(currentPage, totalPages).map(pageItem => {
+					const isEllipsis = pageItem.type === 'ellipsis';
 
-			<PaginationStepButton
-				direction='next'
-				disabled={isLastPage}
-				onClick={() => onPageChange(currentPage + 1)}
-			/>
-		</nav>
+					if (isEllipsis) {
+						return (
+							<PaginationItem key={pageItem.key}>
+								<PaginationEllipsis />
+							</PaginationItem>
+						);
+					}
+
+					const isCurrentPage = pageItem.page === currentPage;
+
+					return (
+						<PaginationItem key={pageItem.page}>
+							<PaginationLink
+								isActive={isCurrentPage}
+								aria-label={`Page ${pageItem.page}`}
+								onClick={() => onPageChange(pageItem.page)}>
+								{pageItem.page}
+							</PaginationLink>
+						</PaginationItem>
+					);
+				})}
+
+				<PaginationItem>
+					<PaginationNext disabled={isLastPage} onClick={() => onPageChange(currentPage + 1)} />
+				</PaginationItem>
+			</PaginationContent>
+		</PaginationNav>
 	);
 };
