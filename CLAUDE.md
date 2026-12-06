@@ -48,4 +48,4 @@ The skills in `.claude/skills/` have the details: `run-app`, `sync-api-types` an
 - Name every condition, and give bool helpers positive names (negate them with `!`).
 - Comments are in English and explain why, not what.
 - Never read or print the values in `.env.local` files.
-- Work on a branch and commit only when asked. Don't stage `backend/bin` or `backend/obj`.
+- Work on a branch and commit only when asked.
