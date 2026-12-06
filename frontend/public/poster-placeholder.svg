@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+	<defs>
+		<radialGradient id="beam" cx="50%" cy="-10%" r="90%">
+			<stop offset="0" stop-color="#c6f24e" stop-opacity="0.22" />
+			<stop offset="1" stop-color="#c6f24e" stop-opacity="0" />
+		</radialGradient>
+	</defs>
+	<rect width="400" height="600" fill="#141a28" />
+	<rect width="400" height="600" fill="url(#beam)" />
+	<g fill="none" stroke="#c6f24e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+		<circle cx="200" cy="270" r="54" />
+		<circle cx="200" cy="270" r="14" />
+		<circle cx="200" cy="236" r="9" />
+		<circle cx="200" cy="304" r="9" />
+		<circle cx="166" cy="270" r="9" />
+		<circle cx="234" cy="270" r="9" />
+	</g>
+	<text x="200" y="380" text-anchor="middle" fill="#8f9bb3" font-family="monospace" font-size="18" letter-spacing="5">NO POSTER YET</text>
+</svg>

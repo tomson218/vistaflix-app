@@ -1,16 +1,17 @@
 import { axiosInstance } from '@/axiosInstance';
-import type { UserDto, UsersResponse } from '@/features/users/types/User';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { UsersQuery, UsersResponse } from '@/features/users/types/User';
 
-export const useGetAllUsersQuery = () => {
-	const getAllUsers = async (): Promise<UserDto[]> => {
-		const response = await axiosInstance.get<UsersResponse>('/api/v1/users');
-		const data = response.data;
-		return data.users;
+// One page of all users (admins only).
+export const useGetAllUsersQuery = (query: UsersQuery) => {
+	const getAllUsers = async (): Promise<UsersResponse> => {
+		const response = await axiosInstance.get<UsersResponse>('/api/v1/users', { params: query });
+		return response.data;
 	};
 
 	return useQuery({
-		queryKey: ['users'],
+		queryKey: ['users', query],
 		queryFn: getAllUsers,
+		placeholderData: keepPreviousData,
 	});
 };

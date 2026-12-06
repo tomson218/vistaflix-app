@@ -5,6 +5,15 @@ x-backend-environment: &backend-environment
   TokenSigningKey: ${TOKEN_SIGNING_KEY:?Set TOKEN_SIGNING_KEY in .env}
   RefreshTokenSigningKey: ${REFRESH_TOKEN_SIGNING_KEY:?Set REFRESH_TOKEN_SIGNING_KEY in .env}
   CsrfSigningKey: ${CSRF_SIGNING_KEY:?Set CSRF_SIGNING_KEY in .env}
+  # Optional: leave empty to disable "Sign in with Google".
+  GoogleClientId: ${GOOGLE_CLIENT_ID:-}
+  # Optional: leave empty to turn off online payment (the "Pay" button reports it as unavailable).
+  Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+  Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+  # Only with an Organization API key: the account (acct_...) it acts on.
+  Stripe__AccountId: ${STRIPE_ACCOUNT_ID:-}
+  # Where Stripe sends the user back after paying.
+  Stripe__FrontendBaseUrl: http://localhost:${FRONTEND_PORT:-8080}
 
 services:
   db:
@@ -54,6 +63,8 @@ services:
     build:
       context: ./frontend
       target: runtime
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     restart: unless-stopped
     ports:
       - "${FRONTEND_PORT:-8080}:8080"

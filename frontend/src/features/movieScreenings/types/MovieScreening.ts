@@ -1,8 +1,11 @@
-import type { MovieScreeningSchema } from '@/features/movieScreenings/schemas/movieScreeningSchema';
-import { z } from 'zod';
+export type {
+	GetMovieScreeningResponse as MovieScreening,
+	GetAllMovieScreeningsResponse as MovieScreeningsResponse,
+	GetMovieScreeningSeatsResponse as MovieScreeningSeats,
+} from '@/api/generated';
 
-export type MovieScreening = z.infer<typeof MovieScreeningSchema>;
+import type { BackendFeaturesMovieScreeningsGetAllMovieScreeningsGetAllMovieScreeningsEndpointData } from '@/api/generated';
 
-export type MovieScreeningsResponse = {
-	movieScreenings: MovieScreening[];
-};
+// Query parameters of the screenings list: page, page size and an optional date range.
+export type MovieScreeningsQuery =
+	BackendFeaturesMovieScreeningsGetAllMovieScreeningsGetAllMovieScreeningsEndpointData['query'];

@@ -1,14 +1,16 @@
 # 🎬 VistaFlix
 
-[![CI/CD](https://github.com/tomson218/vistaflix-app/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/tomson218/vistaflix-app/actions/workflows/ci-cd.yml)
+[![CI](https://github.com/tomson218/vistaflix-app/actions/workflows/ci.yml/badge.svg)](https://github.com/tomson218/vistaflix-app/actions/workflows/ci.yml)
+[![CD](https://github.com/tomson218/vistaflix-app/actions/workflows/cd.yml/badge.svg)](https://github.com/tomson218/vistaflix-app/actions/workflows/cd.yml)
 
 VistaFlix is a full-stack cinema web application for browsing the film programme, viewing screening details and managing ticket orders.
 
-> **Project status:** in active development. The API, authentication, Docker setup and CI/CD pipeline are in place. The login and registration pages are still placeholders, and seat selection and ticket purchasing are not built yet.
+> **Project status:** in active development. Browsing the programme, seat selection, online payment with Stripe, and the tickets, orders and account pages all work. The admin panel and automated deployment are still to come.
 
 ## Contents
 
 - [Features](#features)
+- [Screenshots](#screenshots)
 - [Tech stack](#tech-stack)
 - [Architecture](#architecture)
 - [Getting started](#getting-started)
@@ -22,12 +24,27 @@ VistaFlix is a full-stack cinema web application for browsing the film programme
 ## Features
 
 - 🎥 Film programme with a date picker and screening details
+- 💺 Seat selection on a live seat map, up to 10 seats per order
+- 💳 Online payment with Stripe Checkout; seats are held for 15 minutes while you pay
+- 🎟️ My tickets, My orders and My account pages
 - 🔐 Registration, login, logout and automatic session refresh
 - 🍪 Access and refresh tokens stored in `HttpOnly` cookies
 - 🛡️ CSRF protection on every state-changing request
 - 👥 `User` and `Admin` roles with per-user access to personal data
 - 🐳 One-command startup with Docker Compose
 - 🚀 Automated build, lint, smoke test and image publishing
+
+## Screenshots
+
+From signing up to paying for seats, in the order a user goes through the app.
+
+| | |
+|---|---|
+| **1. Log in**<br>![Login page](docs/screenshots/01-login.png) | **2. Or create an account**<br>![Registration page](docs/screenshots/02-register.png) |
+| **3. Pick a day in the programme**<br>![The programme for one day](docs/screenshots/03-programme.png) | **4. Open a screening**<br>![Screening details](docs/screenshots/04-screening-details.png) |
+| **5. Choose your seats**<br>![Seat map with selected and taken seats](docs/screenshots/05-seat-picker.png) | **6. Check the order and pay**<br>![Order summary with the Pay button](docs/screenshots/06-order-summary.png) |
+| **7. Payment received**<br>![Payment confirmation](docs/screenshots/07-payment-success.png) | **8. My tickets**<br>![My tickets](docs/screenshots/08-my-tickets.png) |
+| **9. My orders**<br>![My orders](docs/screenshots/09-my-orders.png) | **10. My account**<br>![My account](docs/screenshots/10-my-account.png) |
 
 ## Tech stack
 
@@ -101,6 +118,8 @@ Database migrations run automatically before the backend starts.
 | `POSTGRES_DB` | No | Database name, defaults to `vistaflix` |
 | `POSTGRES_USER` | No | Database user, defaults to `vistaflix` |
 | `FRONTEND_PORT` | No | Public port, defaults to `8080` |
+| `STRIPE_SECRET_KEY` | No | Stripe secret key; online payment is off without it |
+| `STRIPE_WEBHOOK_SECRET` | No | Signing secret of the Stripe webhook endpoint |
 
 ### Create an admin account
 
@@ -134,12 +153,18 @@ ConnectionStrings__DefaultConnection=Host=localhost;Port=5432;Database=vistaflix
 TokenSigningKey=generate-with-openssl
 RefreshTokenSigningKey=generate-with-openssl
 CsrfSigningKey=generate-with-openssl
+# Optional: online payment (Stripe test mode)
+Stripe__SecretKey=sk_test_...
+Stripe__WebhookSecret=whsec_...
+# Only with an Organization API key (sk_org_...): the account it acts on
+Stripe__AccountId=acct_...
 ```
 
-Apply the migrations and start the API:
+Apply the migrations and start the API (`dotnet tool restore` installs the pinned `dotnet-ef`):
 
 ```bash
 cd backend
+dotnet tool restore
 dotnet ef database update
 dotnet run --launch-profile http
 ```
@@ -164,6 +189,19 @@ pnpm dev
 
 The app runs at `http://localhost:5173`.
 
+### Payments
+
+Tickets are paid with [Stripe Checkout](https://docs.stripe.com/payments/checkout). "Pay" on the order summary holds the seats in a pending order for 15 minutes and opens Stripe's payment page. Afterwards Stripe sends the user to `/payment/success` or `/payment/cancelled`; unpaid orders release their seats when the hold runs out.
+
+1. Copy the test secret key from the [Stripe dashboard](https://dashboard.stripe.com/test/apikeys) into `Stripe__SecretKey` and restart the API.
+2. Pay with the test card `4242 4242 4242 4242`, any future expiry date and any CVC.
+
+The success page asks Stripe for the payment status itself, so webhooks are optional locally. To test them too, install the [Stripe CLI](https://docs.stripe.com/stripe-cli), run the command below and put the `whsec_...` secret it prints into `Stripe__WebhookSecret`:
+
+```bash
+stripe listen --forward-to localhost:5105/api/v1/orders/stripe-webhook
+```
+
 ## API overview
 
 All routes are prefixed with `/api/v1`.
@@ -182,6 +220,9 @@ All routes are prefixed with `/api/v1`.
 | `GET` | `/users/{id}` | Account owner or admin |
 | `GET` | `/orders/{id}`, `/orders/users/{id}` | Order owner or admin |
 | `GET` | `/tickets/{id}` | Ticket owner or admin |
+| `POST` | `/orders/checkout` | Logged in |
+| `POST` | `/orders/{id}/payment/confirm`, `/orders/{id}/payment/cancel` | Order owner or admin |
+| `POST` | `/orders/stripe-webhook` | Stripe (signed, no CSRF token) |
 
 Every `POST`, `PUT`, `PATCH` and `DELETE` request must include a valid `X-CSRF-Token` header. The token comes from `GET /auth/csrf`.
 
@@ -199,14 +240,17 @@ Production deployments must use HTTPS because authentication cookies are marked 
 
 ## CI/CD
 
-The [GitHub Actions workflow](.github/workflows/ci-cd.yml) runs on pushes and pull requests targeting `main` and `dev`.
+Two GitHub Actions workflows:
 
-| Job | What it does | Runs on |
+- [CI](.github/workflows/ci.yml) runs on pushes and pull requests targeting `main` and `dev`.
+- [CD](.github/workflows/cd.yml) runs after CI passes for a push to `main`, and builds the commit that CI tested.
+
+| Workflow | Job | What it does |
 | --- | --- | --- |
-| **Backend build** | Builds the API and checks that migrations match the data model | Every run |
-| **Frontend lint and build** | Runs ESLint, the TypeScript compiler and the production build | Every run |
-| **Docker smoke test** | Starts the full stack and tests the main user flows | Every run |
-| **Publish images** | Pushes the `backend`, `migrator` and `frontend` images to GitHub Container Registry | Pushes to `main` |
+| CI | **Backend build** | Builds the API and checks that migrations match the data model |
+| CI | **Frontend lint and build** | Runs ESLint, the TypeScript compiler and the production build |
+| CI | **Docker smoke test** | Starts the full stack and tests the main user flows |
+| CD | **Publish images** | Pushes the `backend`, `migrator` and `frontend` images to GitHub Container Registry |
 
 Images are tagged with `latest` and the commit SHA:
 
@@ -222,7 +266,9 @@ The pipeline does not deploy to a server yet.
 
 ```text
 vistaflix-app/
-├── .github/workflows/    # CI/CD pipeline
+├── .claude/skills/       # Agent skills for Claude Code
+├── ai-docs/              # Backend and frontend guides for AI agents
+├── .github/workflows/    # CI and CD workflows
 ├── backend/
 │   ├── Domain/           # Entities and the EF Core database context
 │   ├── Features/         # API endpoints grouped by feature
@@ -238,14 +284,15 @@ vistaflix-app/
 │   └── Dockerfile
 ├── scripts/              # Smoke test
 ├── docker-compose.yml
+├── CLAUDE.md             # Guide for AI coding agents
 └── .env.example
 ```
 
 ## Roadmap
 
-- [ ] Login and registration forms
-- [ ] Redirect unauthenticated visitors to the login page
-- [ ] Seat selection
-- [ ] Ticket purchasing and order summary
+- [x] Login and registration forms
+- [x] Redirect unauthenticated visitors to the login page
+- [x] Seat selection
+- [x] Ticket purchasing and order summary
 - [ ] Admin panel for films and screenings
 - [ ] Automated deployment
