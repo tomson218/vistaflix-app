@@ -37,13 +37,15 @@ export const SeatCard = ({
 	const { variant, className } = statusStyles[status];
 	const isTaken = status === 'taken';
 	const isSelected = status === 'selected';
+	const takenSuffix = isTaken ? ', taken' : '';
+	const seatAriaLabel = `Row ${row}, seat ${seatNumber}${takenSuffix}`;
 
 	return (
 		<Button
 			type='button'
 			variant={variant}
 			size='icon'
-			aria-label={`Row ${row}, seat ${seatNumber}${isTaken ? ', taken' : ''}`}
+			aria-label={seatAriaLabel}
 			aria-pressed={isSelected}
 			disabled={disabled || isTaken}
 			onClick={onToggle}
@@ -51,7 +53,7 @@ export const SeatCard = ({
 				// Pointer on seats you can click; taken seats (and free ones once the order is full) show "not allowed".
 				// The Button turns off pointer events when disabled, so they are switched back on for the cursor.
 				'cursor-pointer disabled:pointer-events-auto disabled:cursor-not-allowed',
-				'size-[1.375rem] rounded-t-md rounded-b-sm font-mono text-[10px] font-semibold sm:size-8 sm:rounded-t-lg sm:text-xs md:size-10 md:text-sm lg:size-12 lg:rounded-t-xl',
+				'size-5.5 rounded-t-md rounded-b-sm font-mono text-[10px] font-semibold sm:size-8 sm:rounded-t-lg sm:text-xs md:size-10 md:text-sm lg:size-12 lg:rounded-t-xl',
 				className,
 			)}>
 			{seatNumber}
