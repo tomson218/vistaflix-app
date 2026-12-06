@@ -17,7 +17,7 @@ namespace backend.Features.Orders.GetUserOrders
 
         public override async Task HandleAsync(GetUserOrdersRequest req, CancellationToken ct)
         {
-            if (!User.CanAccessDataOf(req.Id))
+            if (!CanAccessOrdersOf(req.Id))
             {
                 await Send.ForbiddenAsync(ct);
                 return;
@@ -33,5 +33,8 @@ namespace backend.Features.Orders.GetUserOrders
 
             await Send.OkAsync(new GetUserOrdersResponse(orders, pageInfo), ct);
         }
+
+        // Users see only their own orders; admins see everyone's.
+        private bool CanAccessOrdersOf(int userId) => User.CanAccessDataOf(userId);
     }
 }

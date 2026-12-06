@@ -1,6 +1,7 @@
 using backend.Domain;
 using backend.Domain.Users;
 using backend.Services;
+using System.Diagnostics.CodeAnalysis;
 using FastEndpoints;
 using Google.Apis.Auth;
 using Microsoft.EntityFrameworkCore;
@@ -25,7 +26,7 @@ namespace backend.Features.Auth.Google
         {
             var clientId = config["GoogleClientId"];
 
-            if (clientId.IsBlank())
+            if (!IsGoogleSignInConfigured(clientId))
             {
                 AddError("Google sign-in is not configured on the server.");
                 await Send.ErrorsAsync(StatusCodes.Status503ServiceUnavailable, ct);
@@ -34,9 +35,7 @@ namespace backend.Features.Auth.Google
 
             var payload = await ValidateIdTokenAsync(req.IdToken, clientId);
 
-            var isEmailVerified = payload?.EmailVerified == true;
-
-            if (payload.IsMissing() || !isEmailVerified)
+            if (!IsValidToken(payload) || !HasVerifiedEmail(payload))
             {
                 await Send.UnauthorizedAsync(ct);
                 return;
@@ -50,7 +49,19 @@ namespace backend.Features.Auth.Google
             await Send.OkAsync(AuthUserResponse.From(user), ct);
         }
 
+        // Google sign-in needs the app's Google client id in the configuration.
+        private static bool IsGoogleSignInConfigured([NotNullWhen(true)] string? clientId) => !clientId.IsBlank();
+
+        // True when the Google id or the e-mail lookup found an account.
+        private static bool IsExistingUser([NotNullWhen(true)] User? user) => user.IsPresent();
+
         private static bool IsLinkedToGoogle(User user) => user.GoogleSubject.IsPresent();
+
+        // ValidateIdTokenAsync returns a payload only when Google accepts the token.
+        private static bool IsValidToken([NotNullWhen(true)] GoogleJsonWebSignature.Payload? payload) => payload.IsPresent();
+
+        // Only a verified address may sign in or be linked to an existing account.
+        private static bool HasVerifiedEmail(GoogleJsonWebSignature.Payload payload) => payload.EmailVerified;
 
         private static async Task<GoogleJsonWebSignature.Payload?> ValidateIdTokenAsync(string idToken, string clientId)
         {
@@ -71,15 +82,16 @@ namespace backend.Features.Auth.Google
         {
             var email = payload.Email.Trim().ToLowerInvariant();
 
-            var user = await db.Users.SingleOrDefaultAsync(u => u.GoogleSubject == payload.Subject, ct)
-                ?? await db.Users.SingleOrDefaultAsync(u => u.Email == email, ct);
+            // A returning Google user first; otherwise an existing account with the same e-mail.
+            var user = await FindByGoogleSubjectAsync(payload.Subject, ct)
+                ?? await FindByEmailAsync(email, ct);
 
-            if (user.IsMissing())
+            if (!IsExistingUser(user))
             {
                 user = new User
                 {
-                    FirstName = payload.GivenName ?? payload.Name ?? string.Empty,
-                    LastName = payload.FamilyName ?? string.Empty,
+                    FirstName = FirstNameOf(payload),
+                    LastName = LastNameOf(payload),
                     Email = email,
                     // Google-only accounts have no password, so password login always fails for them.
                     PasswordHash = string.Empty,
@@ -96,5 +108,18 @@ namespace backend.Features.Auth.Google
             await db.SaveChangesAsync(ct);
             return user;
         }
+
+        // Google may leave out the split name: fall back to the full name, then to an empty one.
+        private static string FirstNameOf(GoogleJsonWebSignature.Payload payload) =>
+            payload.GivenName ?? payload.Name ?? string.Empty;
+
+        private static string LastNameOf(GoogleJsonWebSignature.Payload payload) =>
+            payload.FamilyName ?? string.Empty;
+
+        private Task<User?> FindByGoogleSubjectAsync(string googleSubject, CancellationToken ct) =>
+            db.Users.SingleOrDefaultAsync(u => u.GoogleSubject == googleSubject, ct);
+
+        private Task<User?> FindByEmailAsync(string email, CancellationToken ct) =>
+            db.Users.SingleOrDefaultAsync(u => u.Email == email, ct);
     }
 }

@@ -3,6 +3,8 @@ using backend.Services;
 using backend.Services.Payments;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics.CodeAnalysis;
+using Order = backend.Domain.Orders.Order;
 
 namespace backend.Features.Orders.CancelPayment
 {
@@ -25,13 +27,13 @@ namespace backend.Features.Orders.CancelPayment
         {
             var order = await db.Orders.SingleOrDefaultAsync(o => o.Id == req.Id, ct);
 
-            if (order.IsMissing())
+            if (!OrderExists(order))
             {
                 await Send.NotFoundAsync(ct);
                 return;
             }
 
-            if (!User.CanAccessDataOf(order.UserId))
+            if (!CanAccessOrder(order))
             {
                 await Send.ForbiddenAsync(ct);
                 return;
@@ -50,5 +52,10 @@ namespace backend.Features.Orders.CancelPayment
 
             await Send.OkAsync(new OrderPaymentResponse(order.Id, order.Status, movieScreeningId, seats.Select(s => s.Seating).ToList()), ct);
         }
+
+        private static bool OrderExists([NotNullWhen(true)] Order? order) => order.IsPresent();
+
+        // Only the order's owner (or an admin) may cancel its payment.
+        private bool CanAccessOrder(Order order) => User.CanAccessDataOf(order.UserId);
     }
 }

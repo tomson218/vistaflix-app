@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -13,7 +14,7 @@ namespace backend.Services
             return $"{value}.{Sign(value)}";
         }
 
-        public bool IsAuthentic(string? token)
+        public bool IsAuthentic([NotNullWhen(true)] string? token)
         {
             // A token is "value.signature".
             var parts = token?.Split('.');

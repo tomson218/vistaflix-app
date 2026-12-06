@@ -1,7 +1,9 @@
 using backend.Domain;
+using backend.Domain.Users;
 using backend.Services;
 using FastEndpoints;
 using FastEndpoints.Security;
+using System.Diagnostics.CodeAnalysis;
 
 namespace backend.Features.Auth.Me
 {
@@ -18,7 +20,7 @@ namespace backend.Features.Auth.Me
             var userId = int.Parse(User.ClaimValue(TokenService.UserIdClaim)!);
             var user = await db.Users.FindAsync([userId], ct);
 
-            if (user.IsMissing())
+            if (!AccountExists(user))
             {
                 await Send.UnauthorizedAsync(ct);
                 return;
@@ -26,5 +28,8 @@ namespace backend.Features.Auth.Me
 
             await Send.OkAsync(AuthUserResponse.From(user), ct);
         }
+
+        // The session can outlive the account: the user may have been deleted since logging in.
+        private static bool AccountExists([NotNullWhen(true)] User? user) => user.IsPresent();
     }
 }
