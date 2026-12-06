@@ -160,3 +160,12 @@ c:\Users\tomas\Desktop\projects\vistaflix-app\backend\bin\Debug\net10.0\dotnet-t
 c:\Users\tomas\Desktop\projects\vistaflix-app\backend\bin\Debug\net10.0\Stripe.net.dll
 c:\Users\tomas\Desktop\projects\vistaflix-app\backend\bin\Debug\net10.0\System.Configuration.ConfigurationManager.dll
 c:\Users\tomas\Desktop\projects\vistaflix-app\backend\bin\Debug\net10.0\System.Security.Cryptography.ProtectedData.dll
+C:\Users\tomas\AppData\Local\Temp\claude\s\536926565530\scratchpad\buildcheck\appsettings.Development.json
+C:\Users\tomas\AppData\Local\Temp\claude\s\536926565530\scratchpad\buildcheck\appsettings.json
+C:\Users\tomas\AppData\Local\Temp\claude\s\536926565530\scratchpad\buildcheck\dotnet-tools.json
+C:\Users\tomas\AppData\Local\Temp\claude\s\536926565530\scratchpad\buildcheck\backend.staticwebassets.endpoints.json
+C:\Users\tomas\AppData\Local\Temp\claude\s\536926565530\scratchpad\buildcheck\backend.exe
+C:\Users\tomas\AppData\Local\Temp\claude\s\536926565530\scratchpad\buildcheck\backend.deps.json
+C:\Users\tomas\AppData\Local\Temp\claude\s\536926565530\scratchpad\buildcheck\backend.runtimeconfig.json
+C:\Users\tomas\AppData\Local\Temp\claude\s\536926565530\scratchpad\buildcheck\backend.dll
+C:\Users\tomas\AppData\Local\Temp\claude\s\536926565530\scratchpad\buildcheck\backend.pdb
