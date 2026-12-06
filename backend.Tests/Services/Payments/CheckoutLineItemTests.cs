@@ -20,23 +20,28 @@ namespace backend.Tests.Services.Payments
         [Fact]
         public void Name_JoinsTheMovieAndTheScreening()
         {
-            Assert.Equal("Paper Moon Robots · Matinee", CheckoutLineItem.Name(Screening()));
+            var result = CheckoutLineItem.Name(Screening());
+
+            var expected = "Paper Moon Robots · Matinee";
+            Assert.Equal(expected, result);
         }
 
         [Fact]
         public void Description_UsesTheCinemasLocalTimeAndListsTheSeats()
         {
-            var description = CheckoutLineItem.Description(Screening(), ["A1", "A2", "A3"]);
+            var result = CheckoutLineItem.Description(Screening(), ["A1", "A2", "A3"]);
 
-            Assert.Equal("Monday, December 7, 2026 · 12:30 PM · Hall A · Seats A1, A2, A3", description);
+            var expected = "Monday, December 7, 2026 · 12:30 PM · Hall A · Seats A1, A2, A3";
+            Assert.Equal(expected, result);
         }
 
         [Fact]
         public void Description_SaysSeatForASingleSeat()
         {
-            var description = CheckoutLineItem.Description(Screening(), ["D6"]);
+            var result = CheckoutLineItem.Description(Screening(), ["D6"]);
 
-            Assert.EndsWith("· Seat D6", description);
+            var expected = "· Seat D6";
+            Assert.EndsWith(expected, result);
         }
 
         [Fact]
@@ -44,7 +49,10 @@ namespace backend.Tests.Services.Payments
         {
             var movie = new Movie { PosterPath = "/poster.jpg" };
 
-            Assert.Equal("https://image.tmdb.org/t/p/w500/poster.jpg", CheckoutLineItem.ImageUrl(movie, FrontendUrl));
+            var result = CheckoutLineItem.ImageUrl(movie, FrontendUrl);
+
+            var expected = "https://image.tmdb.org/t/p/w500/poster.jpg";
+            Assert.Equal(expected, result);
         }
 
         [Fact]
@@ -52,7 +60,10 @@ namespace backend.Tests.Services.Payments
         {
             var movie = new Movie { PosterPath = "https://example.com/poster.jpg" };
 
-            Assert.Equal("https://example.com/poster.jpg", CheckoutLineItem.ImageUrl(movie, FrontendUrl));
+            var result = CheckoutLineItem.ImageUrl(movie, FrontendUrl);
+
+            var expected = "https://example.com/poster.jpg";
+            Assert.Equal(expected, result);
         }
 
         [Fact]
@@ -60,7 +71,10 @@ namespace backend.Tests.Services.Payments
         {
             var movie = new Movie { PosterPath = "" };
 
-            Assert.Equal($"{FrontendUrl}/cinema-hall.jpg", CheckoutLineItem.ImageUrl(movie, FrontendUrl));
+            var result = CheckoutLineItem.ImageUrl(movie, FrontendUrl);
+
+            var expected = $"{FrontendUrl}/cinema-hall.jpg";
+            Assert.Equal(expected, result);
         }
     }
 }

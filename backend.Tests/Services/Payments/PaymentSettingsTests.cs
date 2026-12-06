@@ -13,7 +13,9 @@ namespace backend.Tests.Services.Payments
         {
             var settings = new PaymentSettings { SecretKey = secretKey };
 
-            Assert.Equal(expected, settings.IsConfigured);
+            var result = settings.IsConfigured;
+
+            Assert.Equal(expected, result);
         }
     }
 }

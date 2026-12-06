@@ -10,7 +10,9 @@ namespace backend.Tests.Shared
         [InlineData("H12")]
         public void IsValidSeat_AcceptsSeatsInTheHall(string label)
         {
-            Assert.True(SeatLayout.IsValidSeat(label));
+            var result = SeatLayout.IsValidSeat(label);
+
+            Assert.True(result);
         }
 
         [Theory]
@@ -25,7 +27,9 @@ namespace backend.Tests.Shared
         [InlineData("")]
         public void IsValidSeat_RejectsAnythingElse(string label)
         {
-            Assert.False(SeatLayout.IsValidSeat(label));
+            var result = SeatLayout.IsValidSeat(label);
+
+            Assert.False(result);
         }
     }
 }

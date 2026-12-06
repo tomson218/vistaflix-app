@@ -12,13 +12,13 @@ namespace backend.Tests.Shared
         [InlineData(20, 10, 2)]
         [InlineData(5, 2, 3)]
         [InlineData(2, 1, 2)]
-        public void Create_CountsFullPagesPlusOneForTheRest(int totalCount, int pageSize, int expectedTotalPages)
+        public void Create_CountsFullPagesPlusOneForTheRest(int totalCount, int pageSize, int expected)
         {
             var request = new PagedRequest { Page = 1, PageSize = pageSize };
 
-            var pageInfo = PageInfo.Create(request, totalCount);
+            var result = PageInfo.Create(request, totalCount);
 
-            Assert.Equal(expectedTotalPages, pageInfo.TotalPages);
+            Assert.Equal(expected, result.TotalPages);
         }
 
         [Fact]
@@ -26,9 +26,10 @@ namespace backend.Tests.Shared
         {
             var request = new PagedRequest { Page = 3, PageSize = 12 };
 
-            var pageInfo = PageInfo.Create(request, 40);
+            var result = PageInfo.Create(request, totalCount: 40);
 
-            Assert.Equal(new PageInfo(Page: 3, PageSize: 12, TotalCount: 40, TotalPages: 4), pageInfo);
+            var expected = new PageInfo(Page: 3, PageSize: 12, TotalCount: 40, TotalPages: 4);
+            Assert.Equal(expected, result);
         }
     }
 }

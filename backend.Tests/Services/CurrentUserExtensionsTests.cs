@@ -22,7 +22,9 @@ namespace backend.Tests.Services
         {
             var user = SignedInAs(userId: 7, UserRole.User);
 
-            Assert.True(user.CanAccessDataOf(7));
+            var result = user.CanAccessDataOf(7);
+
+            Assert.True(result);
         }
 
         [Fact]
@@ -30,7 +32,9 @@ namespace backend.Tests.Services
         {
             var user = SignedInAs(userId: 7, UserRole.User);
 
-            Assert.False(user.CanAccessDataOf(8));
+            var result = user.CanAccessDataOf(8);
+
+            Assert.False(result);
         }
 
         [Fact]
@@ -38,7 +42,9 @@ namespace backend.Tests.Services
         {
             var admin = SignedInAs(userId: 1, UserRole.Admin);
 
-            Assert.True(admin.CanAccessDataOf(8));
+            var result = admin.CanAccessDataOf(8);
+
+            Assert.True(result);
         }
 
         [Fact]
@@ -46,7 +52,9 @@ namespace backend.Tests.Services
         {
             var anonymous = new ClaimsPrincipal(new ClaimsIdentity());
 
-            Assert.False(anonymous.CanAccessDataOf(8));
+            var result = anonymous.CanAccessDataOf(8);
+
+            Assert.False(result);
         }
     }
 }

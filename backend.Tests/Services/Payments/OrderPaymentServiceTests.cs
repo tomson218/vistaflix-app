@@ -60,9 +60,10 @@ namespace backend.Tests.Services.Payments
             AddOrder(OrderStatus.Paid, DateTime.UtcNow.AddMinutes(-1), screening, "A3");
             AddOrder(OrderStatus.Expired, DateTime.UtcNow.AddMinutes(-1), screening);
 
-            var staleOrders = await service.FindStalePendingOrdersAsync(movieScreeningId: null, CancellationToken.None);
+            var result = await service.FindStalePendingOrdersAsync(movieScreeningId: null, CancellationToken.None);
 
-            Assert.Equal([stale.Id], staleOrders.Select(o => o.Id));
+            int[] expected = [stale.Id];
+            Assert.Equal(expected, result.Select(o => o.Id));
         }
 
         [Fact]
@@ -71,9 +72,10 @@ namespace backend.Tests.Services.Payments
             var stale = AddOrder(OrderStatus.Pending, DateTime.UtcNow.AddMinutes(-1), screening, "A1");
             AddOrder(OrderStatus.Pending, DateTime.UtcNow.AddMinutes(-1), otherScreening, "A1");
 
-            var staleOrders = await service.FindStalePendingOrdersAsync(screening.Id, CancellationToken.None);
+            var result = await service.FindStalePendingOrdersAsync(screening.Id, CancellationToken.None);
 
-            Assert.Equal([stale.Id], staleOrders.Select(o => o.Id));
+            int[] expected = [stale.Id];
+            Assert.Equal(expected, result.Select(o => o.Id));
         }
 
         [Fact]
@@ -83,7 +85,9 @@ namespace backend.Tests.Services.Payments
 
             await service.ReleaseAsync(order, CancellationToken.None);
 
-            Assert.Equal(OrderStatus.Expired, order.Status);
+            var result = order.Status;
+            var expected = OrderStatus.Expired;
+            Assert.Equal(expected, result);
             Assert.Empty(await db.Tickets.ToListAsync());
         }
 
@@ -94,7 +98,9 @@ namespace backend.Tests.Services.Payments
 
             await service.ReconcileAsync(order, releaseIfUnpaid: true, CancellationToken.None);
 
-            Assert.Equal(OrderStatus.Expired, order.Status);
+            var result = order.Status;
+            var expected = OrderStatus.Expired;
+            Assert.Equal(expected, result);
             Assert.Empty(await db.Tickets.ToListAsync());
         }
 
@@ -105,7 +111,9 @@ namespace backend.Tests.Services.Payments
 
             await service.ReconcileAsync(order, releaseIfUnpaid: false, CancellationToken.None);
 
-            Assert.Equal(OrderStatus.Pending, order.Status);
+            var result = order.Status;
+            var expected = OrderStatus.Pending;
+            Assert.Equal(expected, result);
             Assert.Single(await db.Tickets.ToListAsync());
         }
 
@@ -116,7 +124,9 @@ namespace backend.Tests.Services.Payments
 
             await service.ReconcileAsync(order, releaseIfUnpaid: true, CancellationToken.None);
 
-            Assert.Equal(OrderStatus.Paid, order.Status);
+            var result = order.Status;
+            var expected = OrderStatus.Paid;
+            Assert.Equal(expected, result);
             Assert.Single(await db.Tickets.ToListAsync());
         }
     }

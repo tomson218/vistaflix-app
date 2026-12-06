@@ -12,7 +12,11 @@ namespace backend.Tests.Features.Auth
         [Fact]
         public void AcceptsAValidRequest()
         {
-            Assert.True(validator.Validate(ValidRequest()).IsValid);
+            var request = ValidRequest();
+
+            var result = validator.Validate(request);
+
+            Assert.True(result.IsValid);
         }
 
         [Theory]
@@ -20,26 +24,34 @@ namespace backend.Tests.Features.Auth
         [InlineData("")]
         public void RejectsAnInvalidEmail(string email)
         {
-            var result = validator.Validate(ValidRequest() with { Email = email });
+            var request = ValidRequest() with { Email = email };
 
-            Assert.Contains(result.Errors, e => e.PropertyName == nameof(RegisterRequest.Email));
+            var result = validator.Validate(request);
+
+            var expected = nameof(RegisterRequest.Email);
+            Assert.Contains(result.Errors, error => error.PropertyName == expected);
         }
 
         [Fact]
         public void RejectsAPasswordShorterThanEightCharacters()
         {
-            var result = validator.Validate(ValidRequest() with { Password = "Short1!" });
+            var request = ValidRequest() with { Password = "Short1!" };
 
-            Assert.Contains(result.Errors, e => e.PropertyName == nameof(RegisterRequest.Password));
+            var result = validator.Validate(request);
+
+            var expected = nameof(RegisterRequest.Password);
+            Assert.Contains(result.Errors, error => error.PropertyName == expected);
         }
 
         [Fact]
         public void RejectsAMissingName()
         {
-            var result = validator.Validate(ValidRequest() with { FirstName = "", LastName = "" });
+            var request = ValidRequest() with { FirstName = "", LastName = "" };
 
-            Assert.Contains(result.Errors, e => e.PropertyName == nameof(RegisterRequest.FirstName));
-            Assert.Contains(result.Errors, e => e.PropertyName == nameof(RegisterRequest.LastName));
+            var result = validator.Validate(request);
+
+            string[] expected = [nameof(RegisterRequest.FirstName), nameof(RegisterRequest.LastName)];
+            Assert.Equal(expected, result.Errors.Select(error => error.PropertyName));
         }
     }
 }

@@ -23,6 +23,7 @@ React 19, Vite, TypeScript, TanStack Query, react-hook-form with zod, Tailwind 4
 
 - Vitest, with Testing Library for components. Tests sit next to the code they test: `getPageItems.ts` → `getPageItems.test.ts`.
 - Tests run in Node. A component test starts with `// @vitest-environment jsdom`.
+- Every test reads arrange → act → assert: `const result = ...`, `const expected = ...`, then `expect(result).toBe(expected)`. A matcher like `toBeDisabled()` needs no `expected`.
 - Run with `pnpm test`, or `pnpm test:watch` while working.
 
 ## Routing

@@ -12,13 +12,19 @@ namespace backend.Tests.Services
         {
             var token = service.Create();
 
-            Assert.True(service.IsAuthentic(token));
+            var result = service.IsAuthentic(token);
+
+            Assert.True(result);
         }
 
         [Fact]
         public void Create_MakesADifferentTokenEachTime()
         {
-            Assert.NotEqual(service.Create(), service.Create());
+            var first = service.Create();
+
+            var result = service.Create();
+
+            Assert.NotEqual(first, result);
         }
 
         [Theory]
@@ -28,23 +34,31 @@ namespace backend.Tests.Services
         [InlineData("a.b.c")]
         public void IsAuthentic_RejectsMalformedTokens(string? token)
         {
-            Assert.False(service.IsAuthentic(token));
+            var result = service.IsAuthentic(token);
+
+            Assert.False(result);
         }
 
         [Fact]
         public void IsAuthentic_RejectsATamperedValue()
         {
             var signature = service.Create().Split('.')[1];
+            var tampered = $"ABCDEF.{signature}";
 
-            Assert.False(service.IsAuthentic($"ABCDEF.{signature}"));
+            var result = service.IsAuthentic(tampered);
+
+            Assert.False(result);
         }
 
         [Fact]
         public void IsAuthentic_RejectsATokenSignedWithAnotherKey()
         {
             var otherService = new CsrfTokenService(TestConfiguration.Create(csrfSigningKey: "another-csrf-signing-key-0123456789abc"));
+            var foreignToken = otherService.Create();
 
-            Assert.False(service.IsAuthentic(otherService.Create()));
+            var result = service.IsAuthentic(foreignToken);
+
+            Assert.False(result);
         }
 
         [Fact]
@@ -52,19 +66,30 @@ namespace backend.Tests.Services
         {
             var token = service.Create();
 
-            Assert.True(service.Matches(token, token));
+            var result = service.Matches(token, token);
+
+            Assert.True(result);
         }
 
         [Fact]
         public void Matches_IsFalseWithoutAHeader()
         {
-            Assert.False(service.Matches(service.Create(), null));
+            var cookieToken = service.Create();
+
+            var result = service.Matches(cookieToken, headerToken: null);
+
+            Assert.False(result);
         }
 
         [Fact]
         public void Matches_IsFalseWhenTheHeaderDiffers()
         {
-            Assert.False(service.Matches(service.Create(), service.Create()));
+            var cookieToken = service.Create();
+            var headerToken = service.Create();
+
+            var result = service.Matches(cookieToken, headerToken);
+
+            Assert.False(result);
         }
 
         [Fact]
@@ -72,7 +97,9 @@ namespace backend.Tests.Services
         {
             const string forged = "ABCDEF.123456";
 
-            Assert.False(service.Matches(forged, forged));
+            var result = service.Matches(forged, forged);
+
+            Assert.False(result);
         }
     }
 }

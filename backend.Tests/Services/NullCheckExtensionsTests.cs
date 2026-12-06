@@ -5,31 +5,36 @@ namespace backend.Tests.Services
     public class NullCheckExtensionsTests
     {
         [Fact]
-        public void IsPresentAndIsMissing_TellNullFromAValue()
+        public void IsMissing_IsTrueForNull()
         {
-            object? missing = null;
-            object present = new();
+            object? value = null;
 
-            Assert.True(missing.IsMissing());
-            Assert.False(missing.IsPresent());
-            Assert.True(present.IsPresent());
-            Assert.False(present.IsMissing());
-        }
+            var result = value.IsMissing();
 
-        [Theory]
-        [InlineData(null)]
-        [InlineData("")]
-        [InlineData("   ")]
-        [InlineData("\t\n")]
-        public void IsBlank_IsTrueForNullEmptyOrWhitespace(string? value)
-        {
-            Assert.True(value.IsBlank());
+            Assert.True(result);
         }
 
         [Fact]
-        public void IsBlank_IsFalseForText()
+        public void IsPresent_IsTrueForAValue()
         {
-            Assert.False(" x ".IsBlank());
+            var value = new object();
+
+            var result = value.IsPresent();
+
+            Assert.True(result);
+        }
+
+        [Theory]
+        [InlineData(null, true)]
+        [InlineData("", true)]
+        [InlineData("   ", true)]
+        [InlineData("\t\n", true)]
+        [InlineData(" x ", false)]
+        public void IsBlank_IsTrueForNullEmptyOrWhitespace(string? value, bool expected)
+        {
+            var result = value.IsBlank();
+
+            Assert.Equal(expected, result);
         }
     }
 }

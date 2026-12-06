@@ -5,15 +5,13 @@ import { formatPrice } from '@/shared/utils/formatPrice';
 const withPlainSpaces = (text: string) => text.replace(/\s/g, ' ');
 
 describe('formatPrice', () => {
-	it('turns grosze into złoty', () => {
-		expect(withPlainSpaces(formatPrice(2500))).toBe('25,00 zł');
-	});
+	it.each([
+		{ grosze: 2500, expected: '25,00 zł' },
+		{ grosze: 1999, expected: '19,99 zł' },
+		{ grosze: 0, expected: '0,00 zł' },
+	])('formats $grosze grosze as $expected', ({ grosze, expected }) => {
+		const result = withPlainSpaces(formatPrice(grosze));
 
-	it('keeps the grosze', () => {
-		expect(withPlainSpaces(formatPrice(1999))).toBe('19,99 zł');
-	});
-
-	it('formats zero', () => {
-		expect(withPlainSpaces(formatPrice(0))).toBe('0,00 zł');
+		expect(result).toBe(expected);
 	});
 });

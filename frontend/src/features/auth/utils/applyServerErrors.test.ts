@@ -22,20 +22,20 @@ describe('applyServerErrors', () => {
 
 		applyServerErrors<LoginForm>(validationError({ Email: ['Email is taken.'] }), setError, FORM_FIELDS);
 
-		expect(setError).toHaveBeenCalledWith('email', { message: 'Email is taken.' });
-		expect(setError).toHaveBeenCalledTimes(1);
+		const result = setError.mock.calls;
+		const expected = [['email', { message: 'Email is taken.' }]];
+		expect(result).toEqual(expected);
 	});
 
 	it('shows errors for other fields as a form error', () => {
 		const setError = vi.fn();
+		const error = validationError({ generalErrors: ['Wrong e-mail or password.'], token: ['Expired.'] });
 
-		applyServerErrors<LoginForm>(
-			validationError({ generalErrors: ['Wrong e-mail or password.'], token: ['Expired.'] }),
-			setError,
-			FORM_FIELDS,
-		);
+		applyServerErrors<LoginForm>(error, setError, FORM_FIELDS);
 
-		expect(setError).toHaveBeenCalledWith('root.server', { message: 'Wrong e-mail or password. Expired.' });
+		const result = setError.mock.calls;
+		const expected = [['root.server', { message: 'Wrong e-mail or password. Expired.' }]];
+		expect(result).toEqual(expected);
 	});
 
 	it('shows a generic message when the error is not a validation response', () => {
@@ -43,6 +43,8 @@ describe('applyServerErrors', () => {
 
 		applyServerErrors<LoginForm>(new AxiosError('Network Error', 'ERR_NETWORK'), setError, FORM_FIELDS);
 
-		expect(setError).toHaveBeenCalledWith('root.server', { message: 'Something went wrong. Please try again.' });
+		const result = setError.mock.calls;
+		const expected = [['root.server', { message: 'Something went wrong. Please try again.' }]];
+		expect(result).toEqual(expected);
 	});
 });

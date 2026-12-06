@@ -10,7 +10,9 @@ namespace backend.Tests.Features.Orders
         [Fact]
         public void AcceptsAValidOrder()
         {
-            var result = validator.Validate(new CreateCheckoutRequest(1, ["D6", "D7"]));
+            var request = new CreateCheckoutRequest(1, ["D6", "D7"]);
+
+            var result = validator.Validate(request);
 
             Assert.True(result.IsValid);
         }
@@ -20,15 +22,20 @@ namespace backend.Tests.Features.Orders
         [InlineData(-1)]
         public void RejectsAScreeningIdBelowOne(int movieScreeningId)
         {
-            var result = validator.Validate(new CreateCheckoutRequest(movieScreeningId, ["A1"]));
+            var request = new CreateCheckoutRequest(movieScreeningId, ["A1"]);
 
-            Assert.Contains(result.Errors, e => e.PropertyName == nameof(CreateCheckoutRequest.MovieScreeningId));
+            var result = validator.Validate(request);
+
+            var expected = nameof(CreateCheckoutRequest.MovieScreeningId);
+            Assert.Contains(result.Errors, error => error.PropertyName == expected);
         }
 
         [Fact]
         public void RejectsAnOrderWithoutSeats()
         {
-            var result = validator.Validate(new CreateCheckoutRequest(1, []));
+            var request = new CreateCheckoutRequest(1, []);
+
+            var result = validator.Validate(request);
 
             Assert.False(result.IsValid);
         }
@@ -37,26 +44,34 @@ namespace backend.Tests.Features.Orders
         public void RejectsMoreSeatsThanTheLimit()
         {
             var seats = Enumerable.Range(1, SeatLayout.MaxSeatsPerOrder + 1).Select(number => $"A{number}").ToList();
+            var request = new CreateCheckoutRequest(1, seats);
 
-            var result = validator.Validate(new CreateCheckoutRequest(1, seats));
+            var result = validator.Validate(request);
 
-            Assert.Contains(result.Errors, e => e.ErrorMessage.Contains("at most"));
+            var expected = $"An order can have at most {SeatLayout.MaxSeatsPerOrder} seats.";
+            Assert.Contains(result.Errors, error => error.ErrorMessage == expected);
         }
 
         [Fact]
         public void RejectsTheSameSeatTwice()
         {
-            var result = validator.Validate(new CreateCheckoutRequest(1, ["A1", "A1"]));
+            var request = new CreateCheckoutRequest(1, ["A1", "A1"]);
 
-            Assert.Contains(result.Errors, e => e.ErrorMessage == "Each seat can be chosen only once.");
+            var result = validator.Validate(request);
+
+            var expected = "Each seat can be chosen only once.";
+            Assert.Contains(result.Errors, error => error.ErrorMessage == expected);
         }
 
         [Fact]
         public void RejectsASeatThatIsNotInTheHall()
         {
-            var result = validator.Validate(new CreateCheckoutRequest(1, ["Z99"]));
+            var request = new CreateCheckoutRequest(1, ["Z99"]);
 
-            Assert.Contains(result.Errors, e => e.ErrorMessage == "'Z99' is not a seat in this hall.");
+            var result = validator.Validate(request);
+
+            var expected = "'Z99' is not a seat in this hall.";
+            Assert.Contains(result.Errors, error => error.ErrorMessage == expected);
         }
     }
 }

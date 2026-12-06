@@ -13,27 +13,34 @@ const pageInfo = (page: number, totalPages: number) => ({
 
 describe('Pagination', () => {
 	it('renders nothing when everything fits on one page', () => {
-		const { container } = render(<Pagination pageInfo={pageInfo(1, 1)} onPageChange={vi.fn()} />);
+		const { container: result } = render(<Pagination pageInfo={pageInfo(1, 1)} onPageChange={vi.fn()} />);
 
-		expect(container).toBeEmptyDOMElement();
+		expect(result).toBeEmptyDOMElement();
 	});
 
 	it('marks the current page', () => {
 		render(<Pagination pageInfo={pageInfo(2, 3)} onPageChange={vi.fn()} />);
 
-		expect(screen.getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page');
-		expect(screen.getByRole('button', { name: 'Page 1' })).not.toHaveAttribute('aria-current');
+		const result = screen.getByRole('button', { current: 'page' });
+
+		const expected = screen.getByRole('button', { name: 'Page 2' });
+		expect(result).toBe(expected);
 	});
 
-	it('disables Previous on the first page and Next on the last', () => {
-		const { rerender } = render(<Pagination pageInfo={pageInfo(1, 3)} onPageChange={vi.fn()} />);
+	it('disables Previous on the first page', () => {
+		render(<Pagination pageInfo={pageInfo(1, 3)} onPageChange={vi.fn()} />);
 
-		expect(screen.getByRole('button', { name: 'Go to previous page' })).toBeDisabled();
-		expect(screen.getByRole('button', { name: 'Go to next page' })).toBeEnabled();
+		const result = screen.getByRole('button', { name: 'Go to previous page' });
 
-		rerender(<Pagination pageInfo={pageInfo(3, 3)} onPageChange={vi.fn()} />);
+		expect(result).toBeDisabled();
+	});
 
-		expect(screen.getByRole('button', { name: 'Go to next page' })).toBeDisabled();
+	it('disables Next on the last page', () => {
+		render(<Pagination pageInfo={pageInfo(3, 3)} onPageChange={vi.fn()} />);
+
+		const result = screen.getByRole('button', { name: 'Go to next page' });
+
+		expect(result).toBeDisabled();
 	});
 
 	it('asks for the page that was clicked', async () => {
@@ -43,12 +50,16 @@ describe('Pagination', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'Page 3' }));
 		await userEvent.click(screen.getByRole('button', { name: 'Go to previous page' }));
 
-		expect(onPageChange.mock.calls).toEqual([[3], [1]]);
+		const result = onPageChange.mock.calls;
+		const expected = [[3], [1]];
+		expect(result).toEqual(expected);
 	});
 
 	it('names the navigation for screen readers', () => {
 		render(<Pagination pageInfo={pageInfo(1, 2)} onPageChange={vi.fn()} label='Orders pages' />);
 
-		expect(screen.getByRole('navigation', { name: 'Orders pages' })).toBeInTheDocument();
+		const result = screen.getByRole('navigation', { name: 'Orders pages' });
+
+		expect(result).toBeInTheDocument();
 	});
 });

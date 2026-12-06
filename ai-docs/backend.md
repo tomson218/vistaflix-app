@@ -20,6 +20,7 @@ To add a route, use the `add-endpoint` skill.
 - Unit tests live in `backend.Tests/` (xUnit), outside `backend/`, so the API project and its Docker image don't compile them. Folders mirror the backend (`Shared/`, `Services/`, `Features/`).
 - `TestSupport/TestDatabase` gives each test its own EF Core in-memory database. `TestSupport/TestConfiguration` holds test signing keys.
 - Code that calls FastEndpoints' `JwtBearer` needs `Factory.RegisterTestServices(services => { })` first.
+- Every test reads arrange → act → assert: the value under test goes into `result`, the value it should equal into `expected` (`Assert.Equal(expected, result)`). Bool results use `Assert.True(result)` directly.
 - Run with `dotnet test backend.Tests`. While the API is running it locks the Debug build, so add `-c Release`.
 
 ## Auth
