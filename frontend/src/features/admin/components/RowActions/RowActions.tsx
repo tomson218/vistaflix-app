@@ -1,0 +1,31 @@
+import { Pencil, Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+// Edit and delete buttons for one row of an admin table; the item's name tells screen readers which row.
+export const RowActions = ({
+	itemName,
+	onEdit,
+	onDelete,
+}: {
+	itemName: string;
+	onEdit: () => void;
+	onDelete: () => void;
+}) => (
+	<ul className='flex justify-end gap-1'>
+		<li>
+			<Button type='button' variant='ghost' size='icon-sm' aria-label={`Edit ${itemName}`} onClick={onEdit}>
+				<Pencil aria-hidden='true' />
+			</Button>
+		</li>
+		<li>
+			<Button
+				type='button'
+				variant='destructive'
+				size='icon-sm'
+				aria-label={`Delete ${itemName}`}
+				onClick={onDelete}>
+				<Trash2 aria-hidden='true' />
+			</Button>
+		</li>
+	</ul>
+);

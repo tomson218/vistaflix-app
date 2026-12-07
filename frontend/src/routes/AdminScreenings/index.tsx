@@ -1,0 +1,120 @@
+import { useState } from 'react';
+import { CalendarClock, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useDeleteScreeningMutation } from '@/features/admin/api/mutations/useDeleteScreeningMutation';
+import { AdminNav } from '@/features/admin/components/AdminNav/AdminNav';
+import { ConfirmDeleteDialog } from '@/features/admin/components/ConfirmDeleteDialog/ConfirmDeleteDialog';
+import { ScreeningFormDialog } from '@/features/admin/components/ScreeningFormDialog/ScreeningFormDialog';
+import { ScreeningTable } from '@/features/admin/components/ScreeningTable/ScreeningTable';
+import type { FormDialogState, ScreeningListItem } from '@/features/admin/types/Admin';
+import { useGetAllMovieScreeningsQuery } from '@/features/movieScreenings/api/queries/useGetAllMovieScreeningsQuery';
+import { useGetAllMoviesQuery } from '@/features/movies/api/queries/useGetAllMoviesQuery';
+import { EmptyState } from '@/shared/components/EmptyState';
+import { PageError } from '@/shared/components/PageError';
+import { PageLoading } from '@/shared/components/PageLoading';
+import { PageTitle } from '@/shared/components/PageTitle';
+import { DEFAULT_PAGE_SIZE, FIRST_PAGE, MAX_PAGE_SIZE } from '@/shared/constants/pagination';
+import { useMountTime } from '@/shared/hooks/useMountTime';
+import { usePageParam } from '@/shared/hooks/usePageParam';
+import { getServerErrorMessage } from '@/shared/utils/getServerErrorMessage';
+
+// Today's screenings onwards: past ones can't be booked any more, so there is nothing to manage.
+const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+const AdminScreenings = () => {
+	const mountTime = useMountTime();
+	const [page, setPage] = usePageParam();
+	// Every film, for the film picker and the film column.
+	const moviesQuery = useGetAllMoviesQuery({ page: FIRST_PAGE, pageSize: MAX_PAGE_SIZE });
+	const screeningsQuery = useGetAllMovieScreeningsQuery({
+		page,
+		pageSize: DEFAULT_PAGE_SIZE,
+		from: startOfDay(mountTime).toISOString(),
+	});
+	const deleteScreening = useDeleteScreeningMutation();
+	const [screeningDialog, setScreeningDialog] = useState<FormDialogState<ScreeningListItem>>(null);
+	const [screeningToDelete, setScreeningToDelete] = useState<ScreeningListItem | null>(null);
+
+	const isLoading = moviesQuery.isPending || screeningsQuery.isPending;
+
+	if (isLoading) {
+		return <PageLoading />;
+	}
+
+	const hasLoadingFailed = moviesQuery.isError || screeningsQuery.isError;
+
+	if (hasLoadingFailed) {
+		return <PageError message="We couldn't load the screenings. Please try again later." />;
+	}
+
+	const movies = moviesQuery.data.items;
+	const movieTitles = new Map(movies.map(movie => [movie.id, movie.title]));
+	const hasMovies = movies.length > 0;
+	const hasScreenings = screeningsQuery.data.pageInfo.totalCount > 0;
+	// Why the last delete was refused, shown in the confirmation dialog.
+	const deleteErrorMessage = deleteScreening.isError ? getServerErrorMessage(deleteScreening.error) : undefined;
+
+	const handleAddScreeningClick = () => setScreeningDialog({});
+	const handleScreeningEdit = (screening: ScreeningListItem) => setScreeningDialog({ item: screening });
+	const handleScreeningDialogClose = () => setScreeningDialog(null);
+
+	const handleScreeningDelete = (screening: ScreeningListItem) => {
+		// Forget the previous screening's refusal message.
+		deleteScreening.reset();
+		setScreeningToDelete(screening);
+	};
+	const handleDeleteDialogClose = () => setScreeningToDelete(null);
+	const handleDeleteConfirm = (screening: ScreeningListItem) =>
+		deleteScreening.mutate(screening.id, { onSuccess: handleDeleteDialogClose });
+
+	return (
+		<main className='container mx-auto max-w-5xl space-y-8 px-4 py-6'>
+			<AdminNav />
+			<header className='flex flex-wrap items-end justify-between gap-4'>
+				<PageTitle title='Screenings' description='Upcoming screenings, from today on, earliest first.' />
+				<Button onClick={handleAddScreeningClick} disabled={!hasMovies}>
+					<Plus aria-hidden='true' />
+					Add screening
+				</Button>
+			</header>
+
+			{hasScreenings ? (
+				<ScreeningTable
+					screenings={screeningsQuery.data}
+					movieTitles={movieTitles}
+					isUpdating={screeningsQuery.isPlaceholderData}
+					onPageChange={setPage}
+					onEdit={handleScreeningEdit}
+					onDelete={handleScreeningDelete}
+				/>
+			) : (
+				<EmptyState
+					icon={CalendarClock}
+					title='No upcoming screenings'
+					description={hasMovies ? 'Add a screening to put it in the programme.' : 'Add a film first.'}
+				/>
+			)}
+
+			{screeningDialog && (
+				<ScreeningFormDialog
+					screening={screeningDialog.item}
+					movies={movies}
+					onClose={handleScreeningDialogClose}
+				/>
+			)}
+
+			{screeningToDelete && (
+				<ConfirmDeleteDialog
+					title={`Delete ${screeningToDelete.name}?`}
+					description='Screenings with sold or reserved tickets cannot be deleted.'
+					isPending={deleteScreening.isPending}
+					errorMessage={deleteErrorMessage}
+					onConfirm={() => handleDeleteConfirm(screeningToDelete)}
+					onClose={handleDeleteDialogClose}
+				/>
+			)}
+		</main>
+	);
+};
+
+export default AdminScreenings;

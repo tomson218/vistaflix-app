@@ -5,10 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useLoginUserMutation } from '@/features/auth/api/mutations/useLoginUserMutation';
 import { loginSchema } from '@/features/auth/schemas/authSchema';
-import { applyServerErrors } from '@/features/auth/utils/applyServerErrors';
+import { applyServerErrors } from '@/shared/utils/applyServerErrors';
 import { useCompleteLogin } from '@/features/auth/hooks/useCompleteLogin';
 import { HTTP_UNAUTHORIZED, getResponseStatus } from '@/shared/utils/httpErrors';
-import { SERVER_ERROR_FIELD } from '@/features/auth/constants/formErrors';
+import { SERVER_ERROR_FIELD } from '@/shared/constants/formErrors';
 import { LOGIN_FIELDS } from '@/features/auth/constants/authFields';
 
 export const LoginForm = () => {

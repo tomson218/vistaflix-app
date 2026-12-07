@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useRegisterUserMutation } from '@/features/auth/api/mutations/useRegisterUserMutation';
 import { registerFormSchema } from '@/features/auth/schemas/authSchema';
-import { applyServerErrors } from '@/features/auth/utils/applyServerErrors';
+import { applyServerErrors } from '@/shared/utils/applyServerErrors';
 import { useCompleteLogin } from '@/features/auth/hooks/useCompleteLogin';
 import { REGISTER_ACCOUNT_FIELDS, REGISTER_NAME_FIELDS } from '@/features/auth/constants/authFields';
 

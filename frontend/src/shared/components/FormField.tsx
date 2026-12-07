@@ -10,17 +10,15 @@ export const FormField = ({
 	...inputProps
 }: ComponentProps<typeof Input> & { id: string; label: string; error?: string }) => {
 	const errorId = `${id}-error`;
+	const hasError = Boolean(error);
+	// Points screen readers at the message only while there is one.
+	const describedBy = hasError ? errorId : undefined;
 
 	return (
 		<p className='grid gap-2'>
 			<Label htmlFor={id}>{label}</Label>
-			<Input
-				id={id}
-				aria-invalid={Boolean(error)}
-				aria-describedby={error ? errorId : undefined}
-				{...inputProps}
-			/>
-			{error && (
+			<Input id={id} aria-invalid={hasError} aria-describedby={describedBy} {...inputProps} />
+			{hasError && (
 				<span id={errorId} role='alert' className='text-sm text-destructive'>
 					{error}
 				</span>

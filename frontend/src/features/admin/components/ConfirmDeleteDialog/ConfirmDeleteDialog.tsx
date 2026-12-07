@@ -1,0 +1,57 @@
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Spinner } from '@/components/ui/spinner';
+
+// Asks before deleting; stays open on failure to show why (e.g. tickets are already sold).
+export const ConfirmDeleteDialog = ({
+	title,
+	description,
+	isPending,
+	errorMessage,
+	onConfirm,
+	onClose,
+}: {
+	title: string;
+	description: string;
+	isPending: boolean;
+	errorMessage?: string;
+	onConfirm: () => void;
+	onClose: () => void;
+}) => {
+	const handleOpenChange = (isOpen: boolean) => {
+		if (!isOpen) {
+			onClose();
+		}
+	};
+
+	return (
+		<AlertDialog open onOpenChange={handleOpenChange}>
+			<AlertDialogContent>
+				<AlertDialogHeader>
+					<AlertDialogTitle>{title}</AlertDialogTitle>
+					<AlertDialogDescription>{description}</AlertDialogDescription>
+				</AlertDialogHeader>
+				{errorMessage && (
+					<p role='alert' className='text-sm text-destructive'>
+						{errorMessage}
+					</p>
+				)}
+				<AlertDialogFooter>
+					<AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+					<AlertDialogAction variant='destructive' disabled={isPending} onClick={onConfirm}>
+						{isPending && <Spinner />}
+						Delete
+					</AlertDialogAction>
+				</AlertDialogFooter>
+			</AlertDialogContent>
+		</AlertDialog>
+	);
+};

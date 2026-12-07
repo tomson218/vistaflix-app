@@ -1,17 +1,23 @@
 using backend.Shared.Time;
 using backend.Domain.Movies;
 using backend.Domain.MovieScreenings;
+using backend.Domain.Users;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Domain
 {
     /// <summary>
-    /// Fills a development database with demo movies and a screening schedule for the coming days.
-    /// Safe to run on every start: movies are matched by title, and a day that already has
+    /// Fills a development database with an admin account, demo movies and a screening schedule for the coming days.
+    /// Safe to run on every start: the admin is matched by e-mail, movies by title, and a day that already has
     /// screenings is left untouched, so existing data is never duplicated or changed.
     /// </summary>
     public static class DevelopmentDataSeeder
     {
+        // A known login for trying the admin panel locally; this seeder never runs in production.
+        public const string AdminEmail = "admin@vistaflix.local";
+        public const string AdminPassword = "Admin123!";
+
         // The home page lets users pick a day from today up to two weeks ahead.
         private const int DaysToSchedule = 14;
 
@@ -150,11 +156,32 @@ namespace backend.Domain
             new(new TimeOnly(21, 30), "Hall C", "Late Night Show", "The last show of the day for night owls.", 2700),
         ];
 
-        public static async Task SeedAsync(VistaFlixContext db, DateTime utcNow, CancellationToken cancellationToken = default)
+        public static async Task SeedAsync(
+            VistaFlixContext db, IPasswordHasher<User> passwordHasher, DateTime utcNow, CancellationToken cancellationToken = default)
         {
+            await SeedAdminAsync(db, passwordHasher, cancellationToken);
             var movies = await SeedMoviesAsync(db, cancellationToken);
             await SeedScreeningsAsync(db, movies, utcNow, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
+        }
+
+        private static async Task SeedAdminAsync(
+            VistaFlixContext db, IPasswordHasher<User> passwordHasher, CancellationToken cancellationToken)
+        {
+            var isAdminSeeded = await db.Users.AnyAsync(user => user.Email == AdminEmail, cancellationToken);
+            if (isAdminSeeded)
+                return;
+
+            var admin = new User
+            {
+                FirstName = "Admin",
+                LastName = "VistaFlix",
+                Email = AdminEmail,
+                PhoneNumber = "000000000",
+                Role = UserRole.Admin,
+            };
+            admin.PasswordHash = passwordHasher.HashPassword(admin, AdminPassword);
+            db.Users.Add(admin);
         }
 
         private static async Task<List<Movie>> SeedMoviesAsync(VistaFlixContext db, CancellationToken cancellationToken)
