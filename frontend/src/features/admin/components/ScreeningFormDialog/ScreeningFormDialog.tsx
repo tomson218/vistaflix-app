@@ -48,14 +48,14 @@ export const ScreeningFormDialog = ({
 		mode: 'onTouched',
 	});
 
-	const handleScreeningSubmit = handleSubmit(values =>
+	const handleSaveScreeningSubmit = handleSubmit(values =>
 		saveScreening(toScreeningInput(values), {
 			onSuccess: onClose,
 			onError: error => applyServerErrors(error, setError, SCREENING_FIELD_NAMES),
 		}),
 	);
 
-	const handleOpenChange = (isOpen: boolean) => {
+	const handleCloseDialogOpenChange = (isOpen: boolean) => {
 		if (!isOpen) {
 			onClose();
 		}
@@ -69,14 +69,14 @@ export const ScreeningFormDialog = ({
 	const priceError = errors.ticketPriceInZloty?.message;
 
 	return (
-		<Dialog open onOpenChange={handleOpenChange}>
+		<Dialog open onOpenChange={handleCloseDialogOpenChange}>
 			<DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-xl'>
 				<DialogHeader>
 					<DialogTitle>{isNewScreening ? 'Add a screening' : `Edit ${screening.name}`}</DialogTitle>
 					<DialogDescription>The start time is in your own time zone.</DialogDescription>
 				</DialogHeader>
 
-				<form id='screening-form' onSubmit={handleScreeningSubmit} noValidate className='grid gap-4'>
+				<form id='screening-form' onSubmit={handleSaveScreeningSubmit} noValidate className='grid gap-4'>
 					<p className='grid gap-2'>
 						<Label htmlFor='screening-movie'>Film</Label>
 						<NativeSelect

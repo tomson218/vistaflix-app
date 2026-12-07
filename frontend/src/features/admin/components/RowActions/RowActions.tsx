@@ -4,16 +4,16 @@ import { Button } from '@/components/ui/button';
 // Edit and delete buttons for one row of an admin table; the item's name tells screen readers which row.
 export const RowActions = ({
 	itemName,
-	onEdit,
-	onDelete,
+	onEditClick,
+	onDeleteClick,
 }: {
 	itemName: string;
-	onEdit: () => void;
-	onDelete: () => void;
+	onEditClick: () => void;
+	onDeleteClick: () => void;
 }) => (
 	<ul className='flex justify-end gap-1'>
 		<li>
-			<Button type='button' variant='ghost' size='icon-sm' aria-label={`Edit ${itemName}`} onClick={onEdit}>
+			<Button type='button' variant='ghost' size='icon-sm' aria-label={`Edit ${itemName}`} onClick={onEditClick}>
 				<Pencil aria-hidden='true' />
 			</Button>
 		</li>
@@ -23,7 +23,7 @@ export const RowActions = ({
 				variant='destructive'
 				size='icon-sm'
 				aria-label={`Delete ${itemName}`}
-				onClick={onDelete}>
+				onClick={onDeleteClick}>
 				<Trash2 aria-hidden='true' />
 			</Button>
 		</li>

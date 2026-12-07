@@ -35,25 +35,25 @@ const AdminMovies = () => {
 	// Why the last delete was refused, shown in the confirmation dialog.
 	const deleteErrorMessage = deleteMovie.isError ? getServerErrorMessage(deleteMovie.error) : undefined;
 
-	const handleAddMovieClick = () => setMovieDialog({});
-	const handleMovieEdit = (movie: MovieListItem) => setMovieDialog({ item: movie });
-	const handleMovieDialogClose = () => setMovieDialog(null);
+	const handleOpenAddMovieFormClick = () => setMovieDialog({});
+	const handleOpenEditMovieFormClick = (movie: MovieListItem) => setMovieDialog({ item: movie });
+	const handleCloseMovieFormClose = () => setMovieDialog(null);
 
-	const handleMovieDelete = (movie: MovieListItem) => {
+	const handleAskToDeleteMovieClick = (movie: MovieListItem) => {
 		// Forget the previous film's refusal message.
 		deleteMovie.reset();
 		setMovieToDelete(movie);
 	};
-	const handleDeleteDialogClose = () => setMovieToDelete(null);
-	const handleDeleteConfirm = (movie: MovieListItem) =>
-		deleteMovie.mutate(movie.id, { onSuccess: handleDeleteDialogClose });
+	const handleCloseDeleteDialogClose = () => setMovieToDelete(null);
+	const handleDeleteMovieConfirm = (movie: MovieListItem) =>
+		deleteMovie.mutate(movie.id, { onSuccess: handleCloseDeleteDialogClose });
 
 	return (
 		<main className='container mx-auto max-w-5xl space-y-8 px-4 py-6'>
 			<AdminNav />
 			<header className='flex flex-wrap items-end justify-between gap-4'>
 				<PageTitle title='Films' description='The films you can schedule screenings for.' />
-				<Button onClick={handleAddMovieClick}>
+				<Button onClick={handleOpenAddMovieFormClick}>
 					<Plus aria-hidden='true' />
 					Add film
 				</Button>
@@ -64,8 +64,8 @@ const AdminMovies = () => {
 					movies={moviesQuery.data}
 					isUpdating={moviesQuery.isPlaceholderData}
 					onPageChange={setPage}
-					onEdit={handleMovieEdit}
-					onDelete={handleMovieDelete}
+					onEditClick={handleOpenEditMovieFormClick}
+					onDeleteClick={handleAskToDeleteMovieClick}
 				/>
 			) : (
 				<EmptyState
@@ -75,7 +75,7 @@ const AdminMovies = () => {
 				/>
 			)}
 
-			{movieDialog && <MovieFormDialog movie={movieDialog.item} onClose={handleMovieDialogClose} />}
+			{movieDialog && <MovieFormDialog movie={movieDialog.item} onClose={handleCloseMovieFormClose} />}
 
 			{movieToDelete && (
 				<ConfirmDeleteDialog
@@ -83,8 +83,8 @@ const AdminMovies = () => {
 					description='Its screenings are deleted too. Films with sold or reserved tickets cannot be deleted.'
 					isPending={deleteMovie.isPending}
 					errorMessage={deleteErrorMessage}
-					onConfirm={() => handleDeleteConfirm(movieToDelete)}
-					onClose={handleDeleteDialogClose}
+					onConfirm={() => handleDeleteMovieConfirm(movieToDelete)}
+					onClose={handleCloseDeleteDialogClose}
 				/>
 			)}
 		</main>

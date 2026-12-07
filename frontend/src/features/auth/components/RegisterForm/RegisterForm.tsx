@@ -34,7 +34,7 @@ export const RegisterForm = () => {
 	});
 
 	// confirmPassword is only checked on the client, so it isn't sent to the backend.
-	const handleRegisterSubmit = handleSubmit(({ confirmPassword: _confirmPassword, ...newUser }) =>
+	const handleCreateAccountSubmit = handleSubmit(({ confirmPassword: _confirmPassword, ...newUser }) =>
 		registerUser(newUser, {
 			onSuccess: completeLogin,
 			onError: error => applyServerErrors(error, setError, REGISTER_FIELDS),
@@ -42,7 +42,7 @@ export const RegisterForm = () => {
 	);
 
 	return (
-		<form onSubmit={handleRegisterSubmit} noValidate className='grid gap-4'>
+		<form onSubmit={handleCreateAccountSubmit} noValidate className='grid gap-4'>
 			<fieldset className='grid gap-4 sm:grid-cols-2'>
 				<legend className='sr-only'>Full name</legend>
 				{REGISTER_NAME_FIELDS.map(({ name, ...field }) => (

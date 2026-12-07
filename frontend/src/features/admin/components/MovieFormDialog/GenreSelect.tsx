@@ -20,7 +20,7 @@ export const GenreSelect = ({
 	// Points screen readers at the message only while there is one.
 	const describedBy = hasError ? errorId : undefined;
 
-	const handleGenresChange = (chosenGenres: Genre[]) =>
+	const handleChooseGenresChange = (chosenGenres: Genre[]) =>
 		onChange(GENRES.filter(genre => chosenGenres.includes(genre)));
 
 	const formatChosenGenres = (chosenGenres: Genre[]) => {
@@ -32,7 +32,7 @@ export const GenreSelect = ({
 	return (
 		<p className='grid gap-2'>
 			<Label htmlFor='movie-genres'>Genres</Label>
-			<Select multiple value={value} onValueChange={handleGenresChange}>
+			<Select multiple value={value} onValueChange={handleChooseGenresChange}>
 				<SelectTrigger
 					id='movie-genres'
 					className='w-full'

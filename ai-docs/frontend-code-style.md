@@ -15,7 +15,7 @@ The same goes for ternaries and JSX conditions. Bool names start with `is`, `has
 
 ## Event handlers
 
-A function passed to an event is named `handle` + what + event: `handleStartCheckoutClick`, `handlePageChange`, `handleLoginSubmit`. Props keep the `on` prefix (`onPageChange`, `onContinue`).
+A function passed to an event is named `handle` + what it does + the event: `handleToggleSeatClick`, `handleGoToOrderSummaryClick`, `handleSaveMovieSubmit`. Say the action, not only the thing clicked: `handleToggleSeatClick`, not `handleSeatClick`. Props keep the `on` prefix and name the event too (`onEditClick`, `onPageChange`).
 
 ## Components
 

@@ -12,7 +12,7 @@ export const LogoutButton = () => {
 	const navigate = useNavigate();
 	const logoutMutation = useLogoutMutation();
 
-	const handleLogoutClick = () => {
+	const handleLogOutClick = () => {
 		logoutMutation.mutate(undefined, {
 			// Even if the request fails, nothing of this user's should stay on screen.
 			onSettled: () => {
@@ -28,7 +28,7 @@ export const LogoutButton = () => {
 			size='sm'
 			// Soft red at rest, solid red on hover: leaving is one click away, but clearly marked.
 			className='hover:bg-destructive hover:text-white dark:hover:bg-destructive'
-			onClick={handleLogoutClick}
+			onClick={handleLogOutClick}
 			disabled={logoutMutation.isPending}>
 			{logoutMutation.isPending ? <Spinner aria-hidden='true' /> : <LogOut aria-hidden='true' />}
 			Log out
