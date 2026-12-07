@@ -16,14 +16,17 @@ export const UnavailableSeatsAlert = ({
 
 	if (!hasUnavailableSeats) return null;
 
+	// e.g. "A1, A2"
+	const seatList = unavailableSeats.join(', ');
+	const bookedVerb = isSingleSeat ? 'was' : 'were';
+
 	return (
 		<section
 			role='alert'
 			className='flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm'>
 			<TriangleAlert aria-hidden='true' className='mt-0.5 size-4 shrink-0 text-destructive' />
 			<p>
-				<strong>{unavailableSeats.join(', ')}</strong> {isSingleSeat ? 'was' : 'were'} booked by someone else in
-				the meantime.{' '}
+				<strong>{seatList}</strong> {bookedVerb} booked by someone else in the meantime.{' '}
 				<Link to={chooseOtherSeatsUrl} className='font-medium text-primary underline'>
 					Choose other seats
 				</Link>

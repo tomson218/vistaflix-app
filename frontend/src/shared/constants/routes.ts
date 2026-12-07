@@ -11,6 +11,8 @@ export const HOME_PATH = '/home';
 export const TICKETS_PATH = '/tickets';
 export const ORDERS_PATH = '/orders';
 export const ACCOUNT_PATH = '/account';
+export const ADMIN_MOVIES_PATH = '/admin/movies';
+export const ADMIN_SCREENINGS_PATH = '/admin/screenings';
 
 export const screeningDetailsPath = (screeningId: ScreeningId) => `/movie-screening-details/${screeningId}`;
 

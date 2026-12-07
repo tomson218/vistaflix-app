@@ -1,5 +1,8 @@
 export type { PageInfo } from '@/api/generated';
 
+// The URL parameters that hold a list's page: "page" by default, one per list on pages with two lists.
+export type PageSearchParam = 'page' | 'upcomingPage' | 'pastPage';
+
 // A link to one page.
 export type PageLink = { type: 'page'; page: number };
 

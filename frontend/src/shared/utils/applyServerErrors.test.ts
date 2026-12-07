@@ -1,7 +1,7 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it, vi } from 'vitest';
-import { GENERIC_SERVER_ERROR_MESSAGE, SERVER_ERROR_FIELD } from '@/features/auth/constants/formErrors';
-import { applyServerErrors } from '@/features/auth/utils/applyServerErrors';
+import { GENERIC_SERVER_ERROR_MESSAGE, SERVER_ERROR_FIELD } from '@/shared/constants/formErrors';
+import { applyServerErrors } from '@/shared/utils/applyServerErrors';
 
 type LoginForm = { email: string; password: string };
 

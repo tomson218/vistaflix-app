@@ -86,11 +86,14 @@ if (isDevelopment)
 {
     app.UseSwaggerGen();
 
-    // Demo movies and screenings for the next two weeks; never runs in production.
+    // An admin login, demo movies and screenings for the next two weeks; never runs in production.
     using var scope = app.Services.CreateScope();
     try
     {
-        await DevelopmentDataSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<VistaFlixContext>(), DateTime.UtcNow);
+        await DevelopmentDataSeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<VistaFlixContext>(),
+            scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(),
+            DateTime.UtcNow);
     }
     catch (Exception exception)
     {

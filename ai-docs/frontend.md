@@ -26,3 +26,9 @@ To add a page, use the `add-page` skill.
 - Paths come from `shared/constants/routes.ts`.
 - Use shadcn components (`Button`, `Card`, `Pagination`…). Wrap one in `shared/components/` when it needs app logic.
 - All UI text is in English.
+
+## Admin panel
+
+- `/admin/movies` and `/admin/screenings`, behind `AdminRoute` (inside `ProtectedRoute`). `useIsAdmin()` reads the role from `/auth/me`; the API checks it again.
+- Add and edit happen in dialogs (`MovieFormDialog`, `ScreeningFormDialog`), deleting asks in `ConfirmDeleteDialog`.
+- Form schemas extend the generated zod schemas. Prices are typed in złoty and sent in grosze; the start time is typed in the admin's time zone and sent in UTC.

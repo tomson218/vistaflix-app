@@ -790,6 +790,77 @@
       }
     },
     "/api/v1/movies/{id}": {
+      "put": {
+        "tags": [
+          "Movies"
+        ],
+        "operationId": "backendFeaturesMoviesUpdateMovieUpdateMovieEndpoint",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "x-name": "UpdateMovieRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMovieRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [
+              "Admin"
+            ]
+          }
+        ]
+      },
       "get": {
         "tags": [
           "Movies"
@@ -844,6 +915,74 @@
         "security": [
           {
             "JWTBearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Movies"
+        ],
+        "operationId": "backendFeaturesMoviesDeleteMovieDeleteMovieEndpoint",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [
+              "Admin"
+            ]
           }
         ]
       }
@@ -916,9 +1055,144 @@
             "JWTBearerAuth": []
           }
         ]
+      },
+      "post": {
+        "tags": [
+          "Movies"
+        ],
+        "operationId": "backendFeaturesMoviesCreateMovieCreateMovieEndpoint",
+        "requestBody": {
+          "x-name": "CreateMovieRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMovieRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateMovieResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [
+              "Admin"
+            ]
+          }
+        ]
       }
     },
     "/api/v1/movieScreenings/{id}": {
+      "put": {
+        "tags": [
+          "Moviescreenings"
+        ],
+        "operationId": "backendFeaturesMovieScreeningsUpdateMovieScreeningUpdateMovieScreeningEndpoint",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "x-name": "UpdateMovieScreeningRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMovieScreeningRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [
+              "Admin"
+            ]
+          }
+        ]
+      },
       "get": {
         "tags": [
           "Moviescreenings"
@@ -973,6 +1247,74 @@
         "security": [
           {
             "JWTBearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Moviescreenings"
+        ],
+        "operationId": "backendFeaturesMovieScreeningsDeleteMovieScreeningDeleteMovieScreeningEndpoint",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [
+              "Admin"
+            ]
           }
         ]
       }
@@ -1120,6 +1462,70 @@
         "security": [
           {
             "JWTBearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Moviescreenings"
+        ],
+        "operationId": "backendFeaturesMovieScreeningsCreateMovieScreeningCreateMovieScreeningEndpoint",
+        "requestBody": {
+          "x-name": "CreateMovieScreeningRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMovieScreeningRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateMovieScreeningResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [
+              "Admin"
+            ]
           }
         ]
       }
@@ -2002,6 +2408,98 @@
           }
         }
       },
+      "UpdateMovieRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "originalTitle",
+          "overview",
+          "genres",
+          "releaseDate",
+          "posterPath",
+          "backdropPath",
+          "originalLanguage",
+          "adult"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0,
+            "nullable": false
+          },
+          "originalTitle": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0,
+            "nullable": false
+          },
+          "originalLanguage": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          },
+          "overview": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0,
+            "nullable": false
+          },
+          "genres": {
+            "type": "array",
+            "minLength": 1,
+            "nullable": false,
+            "items": {
+              "$ref": "#/components/schemas/Genre"
+            }
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date-time",
+            "minLength": 1,
+            "nullable": false
+          },
+          "posterPath": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0,
+            "nullable": false
+          },
+          "backdropPath": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0,
+            "nullable": false
+          },
+          "adult": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Genre": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "COMEDY",
+          "ACTION",
+          "DRAMA",
+          "HORROR",
+          "SCI_FI",
+          "ROMANCE",
+          "THRILLER",
+          "ANIMATION"
+        ],
+        "enum": [
+          "COMEDY",
+          "ACTION",
+          "DRAMA",
+          "HORROR",
+          "SCI_FI",
+          "ROMANCE",
+          "THRILLER",
+          "ANIMATION"
+        ]
+      },
       "GetMovieResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -2077,30 +2575,6 @@
             "format": "int32"
           }
         }
-      },
-      "Genre": {
-        "type": "string",
-        "description": "",
-        "x-enumNames": [
-          "COMEDY",
-          "ACTION",
-          "DRAMA",
-          "HORROR",
-          "SCI_FI",
-          "ROMANCE",
-          "THRILLER",
-          "ANIMATION"
-        ],
-        "enum": [
-          "COMEDY",
-          "ACTION",
-          "DRAMA",
-          "HORROR",
-          "SCI_FI",
-          "ROMANCE",
-          "THRILLER",
-          "ANIMATION"
-        ]
       },
       "GetAllMoviesResponse": {
         "type": "object",
@@ -2194,6 +2668,137 @@
           "voteCount": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "CreateMovieResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CreateMovieRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "originalTitle",
+          "overview",
+          "genres",
+          "releaseDate",
+          "posterPath",
+          "backdropPath",
+          "originalLanguage",
+          "adult"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0,
+            "nullable": false
+          },
+          "originalTitle": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0,
+            "nullable": false
+          },
+          "originalLanguage": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          },
+          "overview": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0,
+            "nullable": false
+          },
+          "genres": {
+            "type": "array",
+            "minLength": 1,
+            "nullable": false,
+            "items": {
+              "$ref": "#/components/schemas/Genre"
+            }
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date-time",
+            "minLength": 1,
+            "nullable": false
+          },
+          "posterPath": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0,
+            "nullable": false
+          },
+          "backdropPath": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0,
+            "nullable": false
+          },
+          "adult": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UpdateMovieScreeningRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description",
+          "cinemaHall",
+          "screeningDateTime",
+          "movieId",
+          "ticketPrice"
+        ],
+        "properties": {
+          "movieId": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0.0,
+            "exclusiveMinimum": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0,
+            "nullable": false
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0,
+            "nullable": false
+          },
+          "cinemaHall": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0,
+            "nullable": false
+          },
+          "screeningDateTime": {
+            "type": "string",
+            "format": "date-time",
+            "minLength": 1,
+            "nullable": false
+          },
+          "ticketPrice": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100000.0,
+            "minimum": 1.0
           }
         }
       },
@@ -2311,6 +2916,69 @@
           }
         }
       },
+      "CreateMovieScreeningResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CreateMovieScreeningRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description",
+          "cinemaHall",
+          "screeningDateTime",
+          "movieId",
+          "ticketPrice"
+        ],
+        "properties": {
+          "movieId": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0.0,
+            "exclusiveMinimum": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0,
+            "nullable": false
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0,
+            "nullable": false
+          },
+          "cinemaHall": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0,
+            "nullable": false
+          },
+          "screeningDateTime": {
+            "type": "string",
+            "format": "date-time",
+            "minLength": 1,
+            "nullable": false
+          },
+          "ticketPrice": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100000.0,
+            "minimum": 1.0
+          }
+        }
+      },
       "AuthUserResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -2319,7 +2987,8 @@
           "firstName",
           "lastName",
           "email",
-          "phoneNumber"
+          "phoneNumber",
+          "role"
         ],
         "properties": {
           "id": {
@@ -2337,8 +3006,23 @@
           },
           "phoneNumber": {
             "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
           }
         }
+      },
+      "UserRole": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "User",
+          "Admin"
+        ],
+        "enum": [
+          "User",
+          "Admin"
+        ]
       },
       "RegisterRequest": {
         "type": "object",

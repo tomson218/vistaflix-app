@@ -20,6 +20,8 @@ To add a route, use the `add-endpoint` skill.
 - Cookies `access_token`, `refresh_token` and `csrf_token`. Non-GET requests send the CSRF token in `X-CSRF-Token`; only the Stripe webhook is exempt.
 - Endpoints require login by default.
 - Check access with `User.CanAccessDataOf(userId)`, which lets the owner and admins through.
+- Admin-only routes call `Roles(nameof(UserRole.Admin))`. `/auth/me` returns the role, so the frontend can show the admin panel.
+- In Development, the seeder creates `DevelopmentDataSeeder.AdminEmail` / `AdminPassword`.
 
 ## Data
 
@@ -31,6 +33,12 @@ To add a route, use the `add-endpoint` skill.
 - An order goes `Pending` → `Paid` or `Expired`. Seats are held for 15 minutes.
 - Only `OrderPaymentService.ReconcileAsync` reads Stripe and changes the status. The confirm and cancel endpoints, the webhook, checkout and a background job (every minute) call it.
 - `Expired` deletes the tickets, which frees the seats.
+
+## Films and screenings
+
+- Admins create, update and delete them. Shared rules live in `MovieDetailsValidator` and `MovieScreeningDetailsValidator`.
+- Deleting is refused (409) while any ticket exists, so customers never lose a ticket. Editing is always allowed.
+- Dates from requests go through `UtcDateTime.From`, because PostgreSQL only takes UTC.
 
 ## Configuration
 

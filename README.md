@@ -5,7 +5,7 @@
 
 VistaFlix is a full-stack cinema web application for browsing the film programme, viewing screening details and managing ticket orders.
 
-> **Project status:** in active development. Browsing the programme, seat selection, online payment with Stripe, and the tickets, orders and account pages all work. The admin panel and automated deployment are still to come.
+> **Project status:** in active development. Browsing the programme, seat selection, online payment with Stripe, the tickets, orders and account pages, and the admin panel all work. Automated deployment is still to come.
 
 ## Contents
 
@@ -27,6 +27,7 @@ VistaFlix is a full-stack cinema web application for browsing the film programme
 - 💺 Seat selection on a live seat map, up to 10 seats per order
 - 💳 Online payment with Stripe Checkout; seats are held for 15 minutes while you pay
 - 🎟️ My tickets, My orders and My account pages
+- 🛠️ Admin panel to add, edit and delete films and screenings
 - 🔐 Registration, login, logout and automatic session refresh
 - 🍪 Access and refresh tokens stored in `HttpOnly` cookies
 - 🛡️ CSRF protection on every state-changing request
@@ -45,6 +46,15 @@ From signing up to paying for seats, in the order a user goes through the app.
 | **5. Choose your seats**<br>![Seat map with selected and taken seats](docs/screenshots/05-seat-picker.png) | **6. Check the order and pay**<br>![Order summary with the Pay button](docs/screenshots/06-order-summary.png) |
 | **7. Payment received**<br>![Payment confirmation](docs/screenshots/07-payment-success.png) | **8. My tickets**<br>![My tickets](docs/screenshots/08-my-tickets.png) |
 | **9. My orders**<br>![My orders](docs/screenshots/09-my-orders.png) | **10. My account**<br>![My account](docs/screenshots/10-my-account.png) |
+
+### Admin panel
+
+Admins see **Admin** in the header and manage the programme there.
+
+| | |
+|---|---|
+| **11. Films**<br>![Films list in the admin panel](docs/screenshots/11-admin-films.png) | **12. Add or edit a film**<br>![Film form with genres to choose from](docs/screenshots/12-admin-film-form.png) |
+| **13. Screenings**<br>![Upcoming screenings in the admin panel](docs/screenshots/13-admin-screenings.png) | **14. Add or edit a screening**<br>![Screening form with the film, hall, start and price](docs/screenshots/14-admin-screening-form.png) |
 
 ## Tech stack
 
@@ -130,7 +140,9 @@ docker compose exec db psql -U vistaflix -d vistaflix \
   -c "UPDATE \"Users\" SET \"Role\" = 'Admin' WHERE \"Email\" = 'you@example.com';"
 ```
 
-Log in again afterwards to receive a token with the new role.
+Log in again afterwards to receive a token with the new role. The admin panel is then under **Admin** in the header.
+
+When the API runs locally in Development (`dotnet run`), it seeds an admin account for you: `admin@vistaflix.local` / `Admin123!`.
 
 ### Run the smoke test
 
@@ -215,7 +227,9 @@ All routes are prefixed with `/api/v1`.
 | `POST` | `/auth/logout` | Public |
 | `GET` | `/auth/me` | Logged in |
 | `GET` | `/movies`, `/movies/{id}` | Logged in |
+| `POST`, `PUT`, `DELETE` | `/movies`, `/movies/{id}` | Admin |
 | `GET` | `/movieScreenings`, `/movieScreenings/{id}` | Logged in |
+| `POST`, `PUT`, `DELETE` | `/movieScreenings`, `/movieScreenings/{id}` | Admin |
 | `GET` | `/users`, `/orders`, `/tickets` | Admin |
 | `GET` | `/users/{id}` | Account owner or admin |
 | `GET` | `/orders/{id}`, `/orders/users/{id}` | Order owner or admin |
@@ -294,5 +308,5 @@ vistaflix-app/
 - [x] Redirect unauthenticated visitors to the login page
 - [x] Seat selection
 - [x] Ticket purchasing and order summary
-- [ ] Admin panel for films and screenings
+- [x] Admin panel for films and screenings
 - [ ] Automated deployment

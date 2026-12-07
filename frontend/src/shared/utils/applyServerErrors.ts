@@ -1,7 +1,7 @@
 import { isAxiosError } from 'axios';
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 import { zErrorResponse } from '@/api/generated/zod.gen';
-import { GENERIC_SERVER_ERROR_MESSAGE, SERVER_ERROR_FIELD } from '@/features/auth/constants/formErrors';
+import { GENERIC_SERVER_ERROR_MESSAGE, SERVER_ERROR_FIELD } from '@/shared/constants/formErrors';
 
 // Maps a FastEndpoints error response onto the form: field errors go to their fields,
 // anything else becomes a form-level ("root.server") error.
