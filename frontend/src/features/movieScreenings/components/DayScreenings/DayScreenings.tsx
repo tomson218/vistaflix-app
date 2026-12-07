@@ -34,7 +34,7 @@ export const DayScreenings = ({ day }: { day: Date }) => {
 
 	const sectionRef = useRef<HTMLElement>(null);
 
-	const handlePageChange = (nextPage: number) => {
+	const handleGoToPageChange = (nextPage: number) => {
 		setPage(nextPage);
 		// The page links are under the list, so bring the top of the new page into view.
 		sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -73,7 +73,7 @@ export const DayScreenings = ({ day }: { day: Date }) => {
 					/>
 					<Pagination
 						pageInfo={screeningsQuery.data.pageInfo}
-						onPageChange={handlePageChange}
+						onPageChange={handleGoToPageChange}
 						label='Programme pages'
 					/>
 				</>

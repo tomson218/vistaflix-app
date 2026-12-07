@@ -54,25 +54,25 @@ const AdminScreenings = () => {
 	// Why the last delete was refused, shown in the confirmation dialog.
 	const deleteErrorMessage = deleteScreening.isError ? getServerErrorMessage(deleteScreening.error) : undefined;
 
-	const handleAddScreeningClick = () => setScreeningDialog({});
-	const handleScreeningEdit = (screening: ScreeningListItem) => setScreeningDialog({ item: screening });
-	const handleScreeningDialogClose = () => setScreeningDialog(null);
+	const handleOpenAddScreeningFormClick = () => setScreeningDialog({});
+	const handleOpenEditScreeningFormClick = (screening: ScreeningListItem) => setScreeningDialog({ item: screening });
+	const handleCloseScreeningFormClose = () => setScreeningDialog(null);
 
-	const handleScreeningDelete = (screening: ScreeningListItem) => {
+	const handleAskToDeleteScreeningClick = (screening: ScreeningListItem) => {
 		// Forget the previous screening's refusal message.
 		deleteScreening.reset();
 		setScreeningToDelete(screening);
 	};
-	const handleDeleteDialogClose = () => setScreeningToDelete(null);
-	const handleDeleteConfirm = (screening: ScreeningListItem) =>
-		deleteScreening.mutate(screening.id, { onSuccess: handleDeleteDialogClose });
+	const handleCloseDeleteDialogClose = () => setScreeningToDelete(null);
+	const handleDeleteScreeningConfirm = (screening: ScreeningListItem) =>
+		deleteScreening.mutate(screening.id, { onSuccess: handleCloseDeleteDialogClose });
 
 	return (
 		<main className='container mx-auto max-w-5xl space-y-8 px-4 py-6'>
 			<AdminNav />
 			<header className='flex flex-wrap items-end justify-between gap-4'>
 				<PageTitle title='Screenings' description='Upcoming screenings, from today on, earliest first.' />
-				<Button onClick={handleAddScreeningClick} disabled={!hasMovies}>
+				<Button onClick={handleOpenAddScreeningFormClick} disabled={!hasMovies}>
 					<Plus aria-hidden='true' />
 					Add screening
 				</Button>
@@ -84,8 +84,8 @@ const AdminScreenings = () => {
 					movieTitles={movieTitles}
 					isUpdating={screeningsQuery.isPlaceholderData}
 					onPageChange={setPage}
-					onEdit={handleScreeningEdit}
-					onDelete={handleScreeningDelete}
+					onEditClick={handleOpenEditScreeningFormClick}
+					onDeleteClick={handleAskToDeleteScreeningClick}
 				/>
 			) : (
 				<EmptyState
@@ -99,7 +99,7 @@ const AdminScreenings = () => {
 				<ScreeningFormDialog
 					screening={screeningDialog.item}
 					movies={movies}
-					onClose={handleScreeningDialogClose}
+					onClose={handleCloseScreeningFormClose}
 				/>
 			)}
 
@@ -109,8 +109,8 @@ const AdminScreenings = () => {
 					description='Screenings with sold or reserved tickets cannot be deleted.'
 					isPending={deleteScreening.isPending}
 					errorMessage={deleteErrorMessage}
-					onConfirm={() => handleDeleteConfirm(screeningToDelete)}
-					onClose={handleDeleteDialogClose}
+					onConfirm={() => handleDeleteScreeningConfirm(screeningToDelete)}
+					onClose={handleCloseDeleteDialogClose}
 				/>
 			)}
 		</main>

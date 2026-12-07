@@ -12,16 +12,16 @@ export const ScreeningTable = ({
 	movieTitles,
 	isUpdating,
 	onPageChange,
-	onEdit,
-	onDelete,
+	onEditClick,
+	onDeleteClick,
 }: {
 	screenings: MovieScreeningsResponse;
 	movieTitles: Map<MovieListItem['id'], MovieListItem['title']>;
 	// True while the next page loads.
 	isUpdating: boolean;
 	onPageChange: (page: number) => void;
-	onEdit: (screening: ScreeningListItem) => void;
-	onDelete: (screening: ScreeningListItem) => void;
+	onEditClick: (screening: ScreeningListItem) => void;
+	onDeleteClick: (screening: ScreeningListItem) => void;
 }) => (
 	<>
 		<Table aria-busy={isUpdating}>
@@ -54,8 +54,8 @@ export const ScreeningTable = ({
 							<TableCell>
 								<RowActions
 									itemName={itemName}
-									onEdit={() => onEdit(screening)}
-									onDelete={() => onDelete(screening)}
+									onEditClick={() => onEditClick(screening)}
+									onDeleteClick={() => onDeleteClick(screening)}
 								/>
 							</TableCell>
 						</TableRow>

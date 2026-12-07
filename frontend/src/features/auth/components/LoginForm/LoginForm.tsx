@@ -26,7 +26,7 @@ export const LoginForm = () => {
 		mode: 'onTouched',
 	});
 
-	const handleLoginSubmit = handleSubmit(credentials =>
+	const handleLogInSubmit = handleSubmit(credentials =>
 		loginUser(credentials, {
 			onSuccess: completeLogin,
 			onError: error => {
@@ -45,7 +45,7 @@ export const LoginForm = () => {
 	);
 
 	return (
-		<form onSubmit={handleLoginSubmit} noValidate className='grid gap-4'>
+		<form onSubmit={handleLogInSubmit} noValidate className='grid gap-4'>
 			{LOGIN_FIELDS.map(({ name, ...field }) => (
 				<FormField key={name} {...field} error={errors[name]?.message} {...register(name)} />
 			))}

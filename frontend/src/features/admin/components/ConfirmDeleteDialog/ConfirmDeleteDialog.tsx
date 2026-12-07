@@ -26,14 +26,14 @@ export const ConfirmDeleteDialog = ({
 	onConfirm: () => void;
 	onClose: () => void;
 }) => {
-	const handleOpenChange = (isOpen: boolean) => {
+	const handleCloseDialogOpenChange = (isOpen: boolean) => {
 		if (!isOpen) {
 			onClose();
 		}
 	};
 
 	return (
-		<AlertDialog open onOpenChange={handleOpenChange}>
+		<AlertDialog open onOpenChange={handleCloseDialogOpenChange}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
 					<AlertDialogTitle>{title}</AlertDialogTitle>

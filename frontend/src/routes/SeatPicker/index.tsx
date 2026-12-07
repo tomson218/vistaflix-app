@@ -59,7 +59,7 @@ const SeatPicker = () => {
 	const isSelectionFull = availableSelection.length >= MAX_SEATS_PER_ORDER;
 	const total = availableSelection.length * screening.ticketPrice;
 
-	const handleSeatClick = (seat: string) => {
+	const handleToggleSeatClick = (seat: string) => {
 		const isSelected = selectedSeats.includes(seat);
 		const nextSeats = isSelected
 			? selectedSeats.filter(selected => selected !== seat)
@@ -83,7 +83,7 @@ const SeatPicker = () => {
 		);
 	};
 
-	const handleContinueClick = () => {
+	const handleGoToOrderSummaryClick = () => {
 		const params = new URLSearchParams({ [SEATS_SEARCH_PARAM]: toSeatsParam(availableSelection) });
 		navigate(`${orderSummaryPath(screeningId)}?${params.toString()}`);
 	};
@@ -95,11 +95,11 @@ const SeatPicker = () => {
 				takenSeats={takenSeats}
 				selectedSeats={selectedSet}
 				isSelectionFull={isSelectionFull}
-				onToggleSeat={handleSeatClick}
+				onToggleSeat={handleToggleSeatClick}
 			/>
 
 			{/* Stays visible while scrolling the seat map. */}
-			<SeatSelectionBar seats={availableSelection} total={total} onContinue={handleContinueClick} />
+			<SeatSelectionBar seats={availableSelection} total={total} onContinue={handleGoToOrderSummaryClick} />
 		</main>
 	);
 };

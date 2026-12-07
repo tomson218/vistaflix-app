@@ -42,28 +42,28 @@ export const MovieFormDialog = ({ movie, onClose }: { movie?: MovieListItem; onC
 		mode: 'onTouched',
 	});
 
-	const handleMovieSubmit = handleSubmit(values =>
+	const handleSaveMovieSubmit = handleSubmit(values =>
 		saveMovie(toMovieInput(values), {
 			onSuccess: onClose,
 			onError: error => applyServerErrors(error, setError, MOVIE_FIELD_NAMES),
 		}),
 	);
 
-	const handleOpenChange = (isOpen: boolean) => {
+	const handleCloseDialogOpenChange = (isOpen: boolean) => {
 		if (!isOpen) {
 			onClose();
 		}
 	};
 
 	return (
-		<Dialog open onOpenChange={handleOpenChange}>
+		<Dialog open onOpenChange={handleCloseDialogOpenChange}>
 			<DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-2xl'>
 				<DialogHeader>
 					<DialogTitle>{isNewMovie ? 'Add a film' : `Edit ${movie.title}`}</DialogTitle>
 					<DialogDescription>Ratings and popularity come from the film data import.</DialogDescription>
 				</DialogHeader>
 
-				<form id='movie-form' onSubmit={handleMovieSubmit} noValidate className='grid gap-4'>
+				<form id='movie-form' onSubmit={handleSaveMovieSubmit} noValidate className='grid gap-4'>
 					<fieldset className='grid gap-4 sm:grid-cols-2'>
 						<legend className='sr-only'>Film details</legend>
 						{MOVIE_TEXT_FIELDS.map(({ name, ...field }) => (

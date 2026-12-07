@@ -10,15 +10,15 @@ export const MovieTable = ({
 	movies,
 	isUpdating,
 	onPageChange,
-	onEdit,
-	onDelete,
+	onEditClick,
+	onDeleteClick,
 }: {
 	movies: MoviesResponse;
 	// True while the next page loads.
 	isUpdating: boolean;
 	onPageChange: (page: number) => void;
-	onEdit: (movie: MovieListItem) => void;
-	onDelete: (movie: MovieListItem) => void;
+	onEditClick: (movie: MovieListItem) => void;
+	onDeleteClick: (movie: MovieListItem) => void;
 }) => (
 	<>
 		<Table aria-busy={isUpdating}>
@@ -44,8 +44,8 @@ export const MovieTable = ({
 						<TableCell>
 							<RowActions
 								itemName={movie.title}
-								onEdit={() => onEdit(movie)}
-								onDelete={() => onDelete(movie)}
+								onEditClick={() => onEditClick(movie)}
+								onDeleteClick={() => onDeleteClick(movie)}
 							/>
 						</TableCell>
 					</TableRow>
