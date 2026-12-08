@@ -19,8 +19,20 @@ namespace backend.Features.Movies.CreateMovie
         public override async Task HandleAsync(CreateMovieRequest req, CancellationToken ct)
         {
             // A new film has no ratings yet; those come from the data import.
-            var movie = new Movie { MediaType = "movie" };
-            req.ApplyTo(movie);
+            var movie = new Movie
+            {
+                Title = req.Title.Trim(),
+                OriginalTitle = req.OriginalTitle.Trim(),
+                OriginalLanguage = req.OriginalLanguage,
+                Overview = req.Overview.Trim(),
+                Genres = req.Genres,
+                // PostgreSQL only stores UTC dates.
+                ReleaseDate = DateTime.SpecifyKind(req.ReleaseDate.Date, DateTimeKind.Utc),
+                PosterPath = req.PosterPath.Trim(),
+                BackdropPath = req.BackdropPath.Trim(),
+                Adult = req.Adult,
+                MediaType = "movie",
+            };
 
             db.Movies.Add(movie);
             await db.SaveChangesAsync(ct);

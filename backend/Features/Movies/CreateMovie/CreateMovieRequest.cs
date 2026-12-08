@@ -11,5 +11,5 @@ namespace backend.Features.Movies.CreateMovie
         DateTime ReleaseDate,
         string PosterPath,
         string BackdropPath,
-        bool Adult) : IMovieDetails;
+        bool Adult);
 }
