@@ -2,6 +2,7 @@ using backend.Domain;
 using backend.Domain.Movies;
 using backend.Domain.MovieScreenings;
 using backend.Domain.Users;
+using backend.Features.MovieScreenings.CreateMovieScreening;
 using backend.Services;
 using FastEndpoints;
 using System.Diagnostics.CodeAnalysis;
@@ -36,12 +37,19 @@ namespace backend.Features.MovieScreenings.UpdateMovieScreening
 
             if (!MovieExists(movie))
             {
-                AddError(x => x.MovieId, MovieScreeningMessages.UnknownMovie);
+                AddError(x => x.MovieId, CreateMovieScreeningEndpoint.UnknownMovieMessage);
                 await Send.ErrorsAsync(cancellation: ct);
                 return;
             }
 
-            req.ApplyTo(screening, movie);
+            // Set the navigation, not only MovieId: its default is a new, empty Movie that EF would insert.
+            screening.Movie = movie;
+            screening.Name = req.Name.Trim();
+            screening.Description = req.Description.Trim();
+            screening.CinemaHall = req.CinemaHall.Trim();
+            // PostgreSQL only stores UTC dates.
+            screening.ScreeningDateTime = req.ScreeningDateTime.ToUniversalTime();
+            screening.TicketPrice = req.TicketPrice;
             await db.SaveChangesAsync(ct);
 
             await Send.NoContentAsync(ct);

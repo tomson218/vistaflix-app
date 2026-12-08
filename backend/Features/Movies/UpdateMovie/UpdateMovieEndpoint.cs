@@ -28,7 +28,16 @@ namespace backend.Features.Movies.UpdateMovie
                 return;
             }
 
-            req.ApplyTo(movie);
+            movie.Title = req.Title.Trim();
+            movie.OriginalTitle = req.OriginalTitle.Trim();
+            movie.OriginalLanguage = req.OriginalLanguage;
+            movie.Overview = req.Overview.Trim();
+            movie.Genres = req.Genres;
+            // PostgreSQL only stores UTC dates.
+            movie.ReleaseDate = DateTime.SpecifyKind(req.ReleaseDate.Date, DateTimeKind.Utc);
+            movie.PosterPath = req.PosterPath.Trim();
+            movie.BackdropPath = req.BackdropPath.Trim();
+            movie.Adult = req.Adult;
             await db.SaveChangesAsync(ct);
 
             await Send.NoContentAsync(ct);

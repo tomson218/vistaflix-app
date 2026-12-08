@@ -36,9 +36,9 @@ To add a route, use the `add-endpoint` skill.
 
 ## Films and screenings
 
-- Admins create, update and delete them. Shared rules live in `MovieDetailsValidator` and `MovieScreeningDetailsValidator`.
+- Admins create, update and delete them.
 - Deleting is refused (409) while any ticket exists, so customers never lose a ticket. Editing is always allowed.
-- Dates from requests go through `UtcDateTime.From`, because PostgreSQL only takes UTC.
+- Dates are stored in UTC, because PostgreSQL only takes UTC.
 
 ## Configuration
 

@@ -22,7 +22,14 @@ import { FormField } from '@/shared/components/FormField';
 import { TextareaField } from '@/shared/components/TextareaField';
 import { applyServerErrors } from '@/shared/utils/applyServerErrors';
 
-const SCREENING_FIELD_NAMES = Object.keys(EMPTY_SCREENING_FORM) as (keyof ScreeningFormValues)[];
+// Fields the API can report errors for.
+const SCREENING_FIELD_NAMES: (keyof ScreeningFormValues)[] = [
+	'movieId',
+	'name',
+	'description',
+	'cinemaHall',
+	'screeningDateTime',
+];
 
 // Schedules a screening, or edits the given one. Mounted only while open, so each opening starts from fresh values.
 export const ScreeningFormDialog = ({

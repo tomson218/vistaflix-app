@@ -1,5 +1,4 @@
 using backend.Domain.Movies;
-using backend.Features.Movies;
 using backend.Features.Movies.CreateMovie;
 
 namespace backend.Tests.Features.Movies
@@ -43,7 +42,7 @@ namespace backend.Tests.Features.Movies
 
             var result = validator.Validate(request);
 
-            var expected = MovieDetailsValidator<CreateMovieRequest>.LanguageCodeMessage;
+            var expected = CreateMovieValidator.LanguageCodeMessage;
             Assert.Contains(result.Errors, error => error.ErrorMessage == expected);
         }
 
@@ -65,7 +64,7 @@ namespace backend.Tests.Features.Movies
 
             var result = validator.Validate(request);
 
-            var expected = MovieDetailsValidator<CreateMovieRequest>.DuplicateGenresMessage;
+            var expected = CreateMovieValidator.DuplicateGenresMessage;
             Assert.Contains(result.Errors, error => error.ErrorMessage == expected);
         }
 

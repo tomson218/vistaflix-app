@@ -6,7 +6,7 @@ import { AdminNav } from '@/features/admin/components/AdminNav/AdminNav';
 import { ConfirmDeleteDialog } from '@/features/admin/components/ConfirmDeleteDialog/ConfirmDeleteDialog';
 import { ScreeningFormDialog } from '@/features/admin/components/ScreeningFormDialog/ScreeningFormDialog';
 import { ScreeningTable } from '@/features/admin/components/ScreeningTable/ScreeningTable';
-import type { FormDialogState, ScreeningListItem } from '@/features/admin/types/Admin';
+import type { ScreeningListItem } from '@/features/admin/types/Admin';
 import { useGetAllMovieScreeningsQuery } from '@/features/movieScreenings/api/queries/useGetAllMovieScreeningsQuery';
 import { useGetAllMoviesQuery } from '@/features/movies/api/queries/useGetAllMoviesQuery';
 import { EmptyState } from '@/shared/components/EmptyState';
@@ -32,7 +32,9 @@ const AdminScreenings = () => {
 		from: startOfDay(mountTime).toISOString(),
 	});
 	const deleteScreening = useDeleteScreeningMutation();
-	const [screeningDialog, setScreeningDialog] = useState<FormDialogState<ScreeningListItem>>(null);
+	const [isScreeningFormOpen, setIsScreeningFormOpen] = useState(false);
+	// The screening being edited; undefined while adding a new one.
+	const [screeningToEdit, setScreeningToEdit] = useState<ScreeningListItem>();
 	const [screeningToDelete, setScreeningToDelete] = useState<ScreeningListItem | null>(null);
 
 	const isLoading = moviesQuery.isPending || screeningsQuery.isPending;
@@ -54,9 +56,17 @@ const AdminScreenings = () => {
 	// Why the last delete was refused, shown in the confirmation dialog.
 	const deleteErrorMessage = deleteScreening.isError ? getServerErrorMessage(deleteScreening.error) : undefined;
 
-	const handleOpenAddScreeningFormClick = () => setScreeningDialog({});
-	const handleOpenEditScreeningFormClick = (screening: ScreeningListItem) => setScreeningDialog({ item: screening });
-	const handleCloseScreeningFormClose = () => setScreeningDialog(null);
+	const handleOpenAddScreeningFormClick = () => {
+		setScreeningToEdit(undefined);
+		setIsScreeningFormOpen(true);
+	};
+
+	const handleOpenEditScreeningFormClick = (screening: ScreeningListItem) => {
+		setScreeningToEdit(screening);
+		setIsScreeningFormOpen(true);
+	};
+
+	const handleCloseScreeningFormClose = () => setIsScreeningFormOpen(false);
 
 	const handleAskToDeleteScreeningClick = (screening: ScreeningListItem) => {
 		// Forget the previous screening's refusal message.
@@ -95,9 +105,9 @@ const AdminScreenings = () => {
 				/>
 			)}
 
-			{screeningDialog && (
+			{isScreeningFormOpen && (
 				<ScreeningFormDialog
-					screening={screeningDialog.item}
+					screening={screeningToEdit}
 					movies={movies}
 					onClose={handleCloseScreeningFormClose}
 				/>

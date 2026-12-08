@@ -309,4 +309,16 @@ vistaflix-app/
 - [x] Seat selection
 - [x] Ticket purchasing and order summary
 - [x] Admin panel for films and screenings
+- [x] Unit tests for the backend (xUnit) and frontend (Vitest), run in CI
+
+### Next, in order of priority
+
+1. [ ] No double booking: a unique (screening, seat) constraint in the database, a test that books the same seat from two requests at once, and a k6 load test with the results here
+2. [ ] Backend integration tests over HTTP against a real PostgreSQL (`WebApplicationFactory` + Testcontainers), and end-to-end browser tests with Cypress for logging in, booking seats and the admin panel
+3. [ ] Monitoring: structured logging (Serilog), `/health` checks, and Prometheus + Grafana in Docker Compose
+4. [ ] E-mail tickets with a QR code (tried locally with Mailpit) and a check-in page that marks a ticket as used
+5. [ ] Decision records in `docs/adr/` and a short demo video at the top of this README
+
+### Later
+
 - [ ] Automated deployment

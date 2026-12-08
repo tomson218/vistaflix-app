@@ -6,7 +6,7 @@ import { AdminNav } from '@/features/admin/components/AdminNav/AdminNav';
 import { ConfirmDeleteDialog } from '@/features/admin/components/ConfirmDeleteDialog/ConfirmDeleteDialog';
 import { MovieFormDialog } from '@/features/admin/components/MovieFormDialog/MovieFormDialog';
 import { MovieTable } from '@/features/admin/components/MovieTable/MovieTable';
-import type { FormDialogState, MovieListItem } from '@/features/admin/types/Admin';
+import type { MovieListItem } from '@/features/admin/types/Admin';
 import { useGetAllMoviesQuery } from '@/features/movies/api/queries/useGetAllMoviesQuery';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { PageError } from '@/shared/components/PageError';
@@ -20,7 +20,9 @@ const AdminMovies = () => {
 	const [page, setPage] = usePageParam();
 	const moviesQuery = useGetAllMoviesQuery({ page, pageSize: DEFAULT_PAGE_SIZE });
 	const deleteMovie = useDeleteMovieMutation();
-	const [movieDialog, setMovieDialog] = useState<FormDialogState<MovieListItem>>(null);
+	const [isMovieFormOpen, setIsMovieFormOpen] = useState(false);
+	// The film being edited; undefined while adding a new one.
+	const [movieToEdit, setMovieToEdit] = useState<MovieListItem>();
 	const [movieToDelete, setMovieToDelete] = useState<MovieListItem | null>(null);
 
 	if (moviesQuery.isPending) {
@@ -35,9 +37,17 @@ const AdminMovies = () => {
 	// Why the last delete was refused, shown in the confirmation dialog.
 	const deleteErrorMessage = deleteMovie.isError ? getServerErrorMessage(deleteMovie.error) : undefined;
 
-	const handleOpenAddMovieFormClick = () => setMovieDialog({});
-	const handleOpenEditMovieFormClick = (movie: MovieListItem) => setMovieDialog({ item: movie });
-	const handleCloseMovieFormClose = () => setMovieDialog(null);
+	const handleOpenAddMovieFormClick = () => {
+		setMovieToEdit(undefined);
+		setIsMovieFormOpen(true);
+	};
+
+	const handleOpenEditMovieFormClick = (movie: MovieListItem) => {
+		setMovieToEdit(movie);
+		setIsMovieFormOpen(true);
+	};
+
+	const handleCloseMovieFormClose = () => setIsMovieFormOpen(false);
 
 	const handleAskToDeleteMovieClick = (movie: MovieListItem) => {
 		// Forget the previous film's refusal message.
@@ -75,7 +85,7 @@ const AdminMovies = () => {
 				/>
 			)}
 
-			{movieDialog && <MovieFormDialog movie={movieDialog.item} onClose={handleCloseMovieFormClose} />}
+			{isMovieFormOpen && <MovieFormDialog movie={movieToEdit} onClose={handleCloseMovieFormClose} />}
 
 			{movieToDelete && (
 				<ConfirmDeleteDialog

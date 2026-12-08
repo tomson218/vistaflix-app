@@ -14,6 +14,8 @@ namespace backend.Features.Movies.DeleteMovie
     /// </summary>
     public class DeleteMovieEndpoint(VistaFlixContext db) : Endpoint<DeleteMovieRequest>
     {
+        public const string HasTicketsMessage = "This film has screenings with sold or reserved tickets, so it can't be deleted.";
+
         public override void Configure()
         {
             Delete("/{Id}");
@@ -34,7 +36,7 @@ namespace backend.Features.Movies.DeleteMovie
 
             if (await HasTicketsAsync(movie.Id, ct))
             {
-                AddError(MovieMessages.HasTickets);
+                AddError(HasTicketsMessage);
                 await Send.ErrorsAsync(StatusCodes.Status409Conflict, ct);
                 return;
             }

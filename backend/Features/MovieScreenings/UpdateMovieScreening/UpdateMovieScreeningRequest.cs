@@ -1,5 +1,6 @@
 namespace backend.Features.MovieScreenings.UpdateMovieScreening
 {
+    /// <param name="TicketPrice">Price of one ticket in grosze.</param>
     public record UpdateMovieScreeningRequest(
         int Id,
         int MovieId,
@@ -7,5 +8,5 @@ namespace backend.Features.MovieScreenings.UpdateMovieScreening
         string Description,
         string CinemaHall,
         DateTime ScreeningDateTime,
-        int TicketPrice) : IMovieScreeningDetails;
+        int TicketPrice);
 }

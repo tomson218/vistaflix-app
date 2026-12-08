@@ -1,4 +1,3 @@
-using backend.Features.MovieScreenings;
 using backend.Features.MovieScreenings.CreateMovieScreening;
 
 namespace backend.Tests.Features.MovieScreenings
@@ -36,7 +35,7 @@ namespace backend.Tests.Features.MovieScreenings
 
         [Theory]
         [InlineData(0)]
-        [InlineData(MovieScreeningDetailsValidator<CreateMovieScreeningRequest>.MaxTicketPrice + 1)]
+        [InlineData(CreateMovieScreeningValidator.MaxTicketPrice + 1)]
         public void RejectsATicketPriceOutsideTheRange(int ticketPrice)
         {
             var request = ValidRequest() with { TicketPrice = ticketPrice };

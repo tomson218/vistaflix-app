@@ -14,6 +14,3 @@ export type {
 export type MovieFormValues = z.infer<typeof movieFormSchema>;
 
 export type ScreeningFormValues = z.infer<typeof screeningFormSchema>;
-
-// Which form dialog is open: null when closed, without an item when adding, with the item when editing.
-export type FormDialogState<TItem> = { item?: TItem } | null;
