@@ -23,7 +23,17 @@ import { FormField } from '@/shared/components/FormField';
 import { TextareaField } from '@/shared/components/TextareaField';
 import { applyServerErrors } from '@/shared/utils/applyServerErrors';
 
-const MOVIE_FIELD_NAMES = Object.keys(EMPTY_MOVIE_FORM) as (keyof MovieFormValues)[];
+// Fields the API can report errors for.
+const MOVIE_FIELD_NAMES: (keyof MovieFormValues)[] = [
+	'title',
+	'originalTitle',
+	'originalLanguage',
+	'overview',
+	'genres',
+	'releaseDate',
+	'posterPath',
+	'backdropPath',
+];
 
 // Adds a film, or edits the given one. Mounted only while open, so each opening starts from fresh values.
 export const MovieFormDialog = ({ movie, onClose }: { movie?: MovieListItem; onClose: () => void }) => {

@@ -9,7 +9,8 @@ const { shape } = zCreateMovieScreeningRequest;
 // The generated request schema with the "required" rules the backend checks, the start as the
 // datetime-local input's "2026-12-24T18:45" text, and the price in złoty instead of grosze.
 export const screeningFormSchema = zCreateMovieScreeningRequest.omit({ ticketPrice: true }).extend({
-	movieId: shape.movieId.or(z.nan()).refine(id => id > 0, 'Choose a film.'),
+	// The empty "Choose a film" option gives NaN, which z.number() rejects.
+	movieId: z.number('Choose a film.').int().positive('Choose a film.'),
 	name: shape.name.trim().min(1, 'Enter a name, e.g. "Evening Premiere".'),
 	description: shape.description.trim().min(1, 'Enter a short description.'),
 	cinemaHall: shape.cinemaHall.trim().min(1, 'Enter the hall, e.g. "Hall A".'),
