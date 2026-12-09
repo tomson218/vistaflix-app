@@ -7,7 +7,7 @@ namespace backend.Tests.Features.Auth
         private readonly RegisterValidator validator = new();
 
         private static RegisterRequest ValidRequest() =>
-            new("Jan", "Kowalski", "jan@example.com", "Secret123!", "+48 600 100 200");
+            new("John", "Smith", "john@example.com", "Secret123!", "+44 7700 900123");
 
         [Fact]
         public void AcceptsAValidRequest()

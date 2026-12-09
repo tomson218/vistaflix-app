@@ -11,7 +11,26 @@ const isLastPage = page >= totalPages;
 if (hasSeveralPages && !isLastPage)
 ```
 
-The same goes for ternaries and JSX conditions. Bool names start with `is`, `has` or `can` and are positive.
+The same goes for ternaries. Bool names start with `is`, `has` or `can` and are positive.
+
+In JSX, one simple comparison may stay inline; two or more joined with `&&` or `||` go into a helper variable:
+
+```tsx
+// Good
+{totalPages > 1 && <Pagination />}
+
+const showsOriginalTitle = hasOriginalTitle && isOriginalTitleDifferent;
+{showsOriginalTitle && <p>{originalTitle}</p>}
+disabled={isButtonDisabled}
+
+// Bad
+{hasOriginalTitle && isOriginalTitleDifferent && <p>{originalTitle}</p>}
+disabled={disabled || isRedirecting}
+```
+
+## Markup
+
+Use HTML5 elements over `<div>`: `main`, `section`, `article`, `header`, `nav`, `ul`/`li`, `fieldset` with a `legend`. A `<div>` is left only inside `components/ui` (shadcn).
 
 ## Event handlers
 

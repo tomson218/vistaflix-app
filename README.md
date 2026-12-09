@@ -262,8 +262,9 @@ Two GitHub Actions workflows:
 | Workflow | Job | What it does |
 | --- | --- | --- |
 | CI | **Backend build and tests** | Builds the API, runs the xUnit tests and checks that migrations match the data model |
-| CI | **Frontend lint, tests and build** | Runs ESLint, the Vitest tests, the TypeScript compiler and the production build |
+| CI | **Frontend lint, tests and build** | Runs ESLint, the Prettier check, the Vitest tests, the TypeScript compiler and the production build |
 | CI | **Docker smoke test** | Starts the full stack and tests the main user flows |
+| CD | **Frontend lint and format** | Runs ESLint and the Prettier check again; no image is published unless they pass |
 | CD | **Publish images** | Pushes the `backend`, `migrator` and `frontend` images to GitHub Container Registry |
 
 Images are tagged with `latest` and the commit SHA:

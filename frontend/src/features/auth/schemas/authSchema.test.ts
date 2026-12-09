@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { loginSchema, PASSWORDS_DO_NOT_MATCH_MESSAGE, registerFormSchema } from '@/features/auth/schemas/authSchema';
 
 const validRegistration = {
-	firstName: 'Jan',
-	lastName: 'Kowalski',
-	email: 'jan@example.com',
+	firstName: 'John',
+	lastName: 'Smith',
+	email: 'john@example.com',
 	password: 'Secret123!',
 	confirmPassword: 'Secret123!',
-	phoneNumber: '+48 600 100 200',
+	phoneNumber: '+44 7700 900123',
 };
 
 describe('registerFormSchema', () => {
