@@ -1,6 +1,6 @@
 ---
 name: write-tests
-description: Write unit tests for VistaFlix, backend (xUnit in backend.Tests/) or frontend (Vitest next to the code), in the project's result/expected style, then run them. Use when asked to add, fix or extend tests, or after adding logic that should be covered.
+description: Write unit or integration tests for VistaFlix, backend (xUnit in backend.Tests/, or backend.IntegrationTests/ against PostgreSQL) or frontend (Vitest next to the code), in the project's result/expected style, then run them. Use when asked to add, fix or extend tests, or after adding logic that should be covered.
 ---
 
 # Write unit tests
@@ -44,6 +44,13 @@ expect(result).toBe(expected);
 - **Validators:** `new XValidator().Validate(request)`, then check `result.Errors` by `PropertyName` or `ErrorMessage`.
 - **Order type:** add `using Order = backend.Domain.Orders.Order;` when the file imports FastEndpoints.
 - **Run:** `dotnet test backend.Tests`. While the API is running it locks the Debug build, so use `dotnet test backend.Tests -c Release`.
+
+## Backend integration tests (xUnit + PostgreSQL)
+
+For behaviour that needs the real database or the HTTP pipeline (SQL queries, constraints, cascades, cookies, CSRF, roles), follow [Integration tests](../../../ai-docs/backend-tests.md#integration-tests).
+
+- **Where:** `backend.IntegrationTests/`, folders mirror `backend/`. Class `<Area>Tests` with `[Collection(ApiCollection.Name)]`, extending `IntegrationTest(api)`.
+- **Run:** `dotnet test backend.IntegrationTests` (`-c Release` while the API runs). It needs the local PostgreSQL server running.
 
 ## Frontend (Vitest)
 

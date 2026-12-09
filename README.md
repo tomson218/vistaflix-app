@@ -214,6 +214,16 @@ The success page asks Stripe for the payment status itself, so webhooks are opti
 stripe listen --forward-to localhost:5105/api/v1/orders/stripe-webhook
 ```
 
+### Tests
+
+| Tests | Command | What they cover |
+| --- | --- | --- |
+| Backend unit tests | `dotnet test backend.Tests` | Validators, services and endpoint logic, with an in-memory database |
+| Backend integration tests | `dotnet test backend.IntegrationTests` | The whole API over HTTP (cookies, CSRF, roles) against a real PostgreSQL database |
+| Frontend unit tests | `cd frontend && pnpm test` | Schemas, helpers and components (Vitest) |
+
+The integration tests use a second database, `vistaflix_test`, on the same PostgreSQL server as `ConnectionStrings__DefaultConnection` in `backend/.env.local`. They build it from the migrations on every run and empty it before each test, so the development data is never touched. To use another server, set `ConnectionStrings__IntegrationTests`; the database name must end with `_test`.
+
 ## API overview
 
 All routes are prefixed with `/api/v1`.
@@ -262,6 +272,7 @@ Two GitHub Actions workflows:
 | Workflow | Job | What it does |
 | --- | --- | --- |
 | CI | **Backend build and tests** | Builds the API, runs the xUnit tests and checks that migrations match the data model |
+| CI | **Backend integration tests** | Runs the API against a PostgreSQL service container and tests it over HTTP |
 | CI | **Frontend lint, tests and build** | Runs ESLint, the Prettier check, the Vitest tests, the TypeScript compiler and the production build |
 | CI | **Docker smoke test** | Starts the full stack and tests the main user flows |
 | CD | **Frontend lint and format** | Runs ESLint and the Prettier check again; no image is published unless they pass |
@@ -290,6 +301,8 @@ vistaflix-app/
 │   ├── Migrations/       # EF Core migrations
 │   ├── Services/         # Tokens, cookies and CSRF protection
 │   └── Dockerfile
+├── backend.Tests/        # Backend unit tests
+├── backend.IntegrationTests/  # Backend tests over HTTP against PostgreSQL
 ├── frontend/
 │   ├── src/
 │   │   ├── components/   # Shared UI components
@@ -311,11 +324,12 @@ vistaflix-app/
 - [x] Ticket purchasing and order summary
 - [x] Admin panel for films and screenings
 - [x] Unit tests for the backend (xUnit) and frontend (Vitest), run in CI
+- [x] Backend integration tests over HTTP against a real PostgreSQL (`WebApplicationFactory`), run in CI
 
 ### Next, in order of priority
 
-1. [ ] No double booking: a unique (screening, seat) constraint in the database, a test that books the same seat from two requests at once, and a k6 load test with the results here
-2. [ ] Backend integration tests over HTTP against a real PostgreSQL (`WebApplicationFactory` + Testcontainers), and end-to-end browser tests with Cypress for logging in, booking seats and the admin panel
+1. [ ] No double booking under load: a test that books the same seat from two requests at once, and a k6 load test with the results here
+2. [ ] End-to-end browser tests with Cypress for logging in, booking seats and the admin panel
 3. [ ] Monitoring: structured logging (Serilog), `/health` checks, and Prometheus + Grafana in Docker Compose
 4. [ ] E-mail tickets with a QR code (tried locally with Mailpit) and a check-in page that marks a ticket as used
 5. [ ] Decision records in `docs/adr/` and a short demo video at the top of this README
