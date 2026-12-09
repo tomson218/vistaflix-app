@@ -1,6 +1,6 @@
 # Backend tests
 
-xUnit tests in `backend.Tests/`, next to `backend/` (inside it, the API and its Docker image would compile them). Folders mirror the backend. For step-by-step help, use the `write-tests` skill.
+xUnit unit tests in `backend.Tests/`, next to `backend/` (inside it, the API and its Docker image would compile them). Folders mirror the backend. For step-by-step help, use the `write-tests` skill.
 
 ## Shape
 
@@ -25,4 +25,36 @@ Assert.Equal(expected, result.TotalPages);
 
 ## Run
 
-Run `dotnet test backend.Tests`, and add `-c Release` while the API is running. CI runs them too.
+Run `dotnet test backend.Tests`, and add `-c Release` while the API is running. CI runs them too. For tests against a real database, see [Integration tests](#integration-tests).
+
+## Integration tests
+
+`backend.IntegrationTests/` runs the whole API in memory (`WebApplicationFactory`) against a real PostgreSQL database, `vistaflix_test`. Use them for what the in-memory database can't show: SQL translation, constraints and cascades, cookies, CSRF and roles.
+
+```csharp
+[Collection(ApiCollection.Name)]
+public class OrderTests(ApiFactory api) : IntegrationTest(api)
+{
+    [Fact]
+    public async Task GetUserOrders_IsForbiddenForAnotherUsersOrders()
+    {
+        var customer = TestData.User("john@example.com");
+        var otherCustomer = TestData.User("jane@example.com");
+        await Api.SeedAsync(customer, otherCustomer);
+        var client = await Api.CreateClientForAsync(customer);
+
+        var result = await client.GetAsync(Routes.UserOrders(otherCustomer.Id));
+
+        var expected = HttpStatusCode.Forbidden;
+        Assert.Equal(expected, result.StatusCode);
+    }
+}
+```
+
+- **Every class** has `[Collection(ApiCollection.Name)]` and extends `IntegrationTest`: one shared API, tests run one at a time, and the database is emptied before each test.
+- **Arrange** with `TestData` and save one graph with `Api.SeedAsync(...)`. Check what the API saved with `Api.CreateDbContext()`.
+- **Clients:** `Api.CreateAnonymousClientAsync()` keeps cookies and sends the CSRF token; `Api.CreateClientForAsync(user)` also logs in. Routes live in `Routes`, JSON options in `ApiFactory.Json`.
+- **No Stripe:** online payment is off, and the background expiry job doesn't run.
+- **Database:** the connection from `backend/.env.local` with the database swapped for `vistaflix_test`, or `ConnectionStrings__IntegrationTests`. The name must end with `_test`, because every run drops it and rebuilds it from the migrations.
+
+Run `dotnet test backend.IntegrationTests` (`-c Release` while the API runs). CI runs them against a PostgreSQL service container.

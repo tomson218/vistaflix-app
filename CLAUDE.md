@@ -6,7 +6,8 @@ Cinema ticket booking: browse screenings, pick seats, pay with Stripe, see ticke
 
 ```text
 backend/          .NET 10 API (FastEndpoints, EF Core, PostgreSQL, Stripe)
-backend.Tests/    xUnit tests
+backend.Tests/    xUnit unit tests
+backend.IntegrationTests/  xUnit tests over HTTP against PostgreSQL (vistaflix_test)
 frontend/         React 19 + Vite + TypeScript (TanStack Query, Tailwind, shadcn/ui)
 ai-docs/          guides, code style and tests for each side
 .claude/skills/   step-by-step procedures
@@ -26,6 +27,7 @@ ai-docs/          guides, code style and tests for each side
 | --- | --- |
 | API (port 5105) | `cd backend && dotnet run --launch-profile http` |
 | Backend tests | `dotnet test backend.Tests` (`-c Release` while the API runs) |
+| Integration tests | `dotnet test backend.IntegrationTests` (`-c Release` while the API runs) |
 | Frontend (port 5173) | `cd frontend && pnpm dev` |
 | Frontend checks | `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build` |
 | Full stack (port 8080) | `docker compose up --build` |
