@@ -37,6 +37,8 @@ export const SeatCard = ({
 	const { variant, className } = statusStyles[status];
 	const isTaken = status === 'taken';
 	const isSelected = status === 'selected';
+	// A free seat is also disabled once the order is full.
+	const isSeatDisabled = disabled || isTaken;
 	const takenSuffix = isTaken ? ', taken' : '';
 	const seatAriaLabel = `Row ${row}, seat ${seatNumber}${takenSuffix}`;
 
@@ -47,7 +49,7 @@ export const SeatCard = ({
 			size='icon'
 			aria-label={seatAriaLabel}
 			aria-pressed={isSelected}
-			disabled={disabled || isTaken}
+			disabled={isSeatDisabled}
 			onClick={onToggle}
 			className={cn(
 				// Pointer on seats you can click; taken seats (and free ones once the order is full) show "not allowed".

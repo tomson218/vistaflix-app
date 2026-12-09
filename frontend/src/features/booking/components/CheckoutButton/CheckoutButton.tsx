@@ -46,6 +46,7 @@ export const CheckoutButton = ({
 	// Stays true after success too: the page is about to be replaced by Stripe's.
 	const isRedirecting = checkoutMutation.isPending || checkoutMutation.isSuccess;
 	const hasFailed = checkoutMutation.isError;
+	const isButtonDisabled = disabled || isRedirecting;
 
 	const handleStartCheckoutClick = () => {
 		checkoutMutation.mutate(
@@ -68,7 +69,7 @@ export const CheckoutButton = ({
 		<>
 			<Button
 				size='lg'
-				disabled={disabled || isRedirecting}
+				disabled={isButtonDisabled}
 				onClick={handleStartCheckoutClick}
 				aria-describedby='payment-note'>
 				{isRedirecting && <Spinner aria-hidden='true' />}

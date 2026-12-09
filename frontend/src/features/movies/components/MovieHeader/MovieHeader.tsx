@@ -15,6 +15,7 @@ export const MovieHeader = ({
 	const title = movie?.title || fallbackTitle;
 	const hasOriginalTitle = Boolean(movie?.originalTitle);
 	const isOriginalTitleDifferent = movie?.originalTitle !== movie?.title;
+	const showsOriginalTitle = hasOriginalTitle && isOriginalTitleDifferent;
 
 	return (
 		<header className='space-y-3'>
@@ -22,7 +23,7 @@ export const MovieHeader = ({
 
 			<h1 className='text-4xl font-extrabold tracking-tight text-foreground md:text-6xl'>{title}</h1>
 
-			{hasOriginalTitle && isOriginalTitleDifferent && (
+			{showsOriginalTitle && (
 				<p className='text-sm text-muted-foreground italic'>Original title: {movie?.originalTitle}</p>
 			)}
 
