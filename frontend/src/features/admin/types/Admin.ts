@@ -4,9 +4,7 @@ import type { screeningFormSchema } from '@/features/admin/schemas/screeningForm
 
 export type {
 	CreateMovieRequest as MovieInput,
-	CreateMovieResponse as CreatedMovie,
 	CreateMovieScreeningRequest as ScreeningInput,
-	CreateMovieScreeningResponse as CreatedScreening,
 	GetAllMoviesResponseMovieDto as MovieListItem,
 	GetAllMovieScreeningsResponseMovieScreeningDto as ScreeningListItem,
 } from '@/api/generated';
