@@ -136,6 +136,10 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: pnpm install --frozen-lockfile
+      # pnpm may skip Cypress's own install script, so download the test runner explicitly (a no-op when cached).
+      - name: Install the Cypress test runner
+        working-directory: frontend
+        run: pnpm exec cypress install
       - name: Create the database
         working-directory: backend
         run: |
