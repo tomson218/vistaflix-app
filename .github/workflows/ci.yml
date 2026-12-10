@@ -87,6 +87,84 @@ jobs:
       - run: pnpm run test
       - run: pnpm run build
 
+  e2e-tests:
+    name: End-to-end tests (Cypress)
+    runs-on: ubuntu-latest
+    # A throwaway PostgreSQL for this job only; the API runs in Development, which seeds the admin and demo screenings.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: vistaflix
+          POSTGRES_PASSWORD: vistaflix
+          POSTGRES_DB: vistaflix_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vistaflix"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      ConnectionStrings__DefaultConnection: Host=localhost;Port=5432;Database=vistaflix_e2e;Username=vistaflix;Password=vistaflix
+      VITE_API_BASE_URL: http://localhost:5105
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create temporary signing keys
+        run: |
+          {
+            echo "TokenSigningKey=$(openssl rand -hex 48)"
+            echo "RefreshTokenSigningKey=$(openssl rand -hex 48)"
+            echo "CsrfSigningKey=$(openssl rand -hex 48)"
+          } >> "$GITHUB_ENV"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Cache the Cypress test runner
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+      - name: Create the database
+        working-directory: backend
+        run: |
+          dotnet tool restore
+          dotnet ef database update
+      - name: Start the API and the frontend
+        run: |
+          (cd backend && dotnet run --launch-profile http > ../api.log 2>&1 &)
+          (cd frontend && pnpm dev > ../frontend.log 2>&1 &)
+          for attempt in $(seq 1 60); do
+            curl -sf http://localhost:5105/api/v1/auth/csrf > /dev/null && curl -sf http://localhost:5173 > /dev/null && exit 0
+            sleep 2
+          done
+          cat api.log frontend.log
+          exit 1
+      - name: Type-check the specs
+        working-directory: frontend
+        run: pnpm exec tsc -p cypress
+      - name: Run the end-to-end tests
+        working-directory: frontend
+        run: pnpm run e2e
+      - name: Keep the screenshots of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: frontend/cypress/screenshots
+          if-no-files-found: ignore
+
   smoke-test:
     name: Docker smoke test
     runs-on: ubuntu-latest
