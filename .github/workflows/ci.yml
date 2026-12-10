@@ -139,6 +139,7 @@ jobs:
       - name: Create the database
         working-directory: backend
         run: |
+          dotnet restore backend.csproj
           dotnet tool restore
           dotnet ef database update
       - name: Start the API and the frontend
