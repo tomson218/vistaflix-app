@@ -220,7 +220,7 @@ stripe listen --forward-to localhost:5105/api/v1/orders/stripe-webhook
 | --- | --- | --- |
 | Backend unit tests | `dotnet test backend.Tests` | Validators, services and endpoint logic, with an in-memory database |
 | Backend integration tests | `dotnet test backend.IntegrationTests` | The whole API over HTTP (cookies, CSRF, roles) against a real PostgreSQL database |
-| Frontend unit tests | `cd frontend && pnpm test` | Schemas, helpers and components (Vitest) |
+| Frontend unit and integration tests | `cd frontend && pnpm test` | Schemas, helpers and components; the TanStack Query hooks; and whole pages with the real routes, axios and TanStack Query, all against a fake API (Vitest + MSW) |
 
 The integration tests use a second database, `vistaflix_test`, on the same PostgreSQL server as `ConnectionStrings__DefaultConnection` in `backend/.env.local`. They build it from the migrations on every run and empty it before each test, so the development data is never touched. To use another server, set `ConnectionStrings__IntegrationTests`; the database name must end with `_test`.
 
@@ -325,6 +325,7 @@ vistaflix-app/
 - [x] Admin panel for films and screenings
 - [x] Unit tests for the backend (xUnit) and frontend (Vitest), run in CI
 - [x] Backend integration tests over HTTP against a real PostgreSQL (`WebApplicationFactory`), run in CI
+- [x] Frontend integration tests: login, session expiry, booking and the admin panel against a fake API (MSW), run in CI
 
 ### Next, in order of priority
 

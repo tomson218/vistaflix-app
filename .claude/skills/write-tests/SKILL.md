@@ -67,3 +67,11 @@ For behaviour that needs the real database or the HTTP pipeline (SQL queries, co
 1. Run the suite you changed. All tests must pass, and a new test should fail if you break the code it covers.
 2. Frontend: also run `tsc -b` and ESLint (`node node_modules/typescript/bin/tsc -b`, `node node_modules/eslint/bin/eslint.js .`) and Prettier (`node node_modules/prettier/bin/prettier.cjs --check .`).
 3. If a test exposes a real bug, fix the code rather than the test. Reproduce it in the running app if you can (see `run-app`), and say so in your report.
+
+## Frontend integration tests (Vitest + MSW)
+
+For a flow across pages (login and redirects, booking, admin access), follow [Integration tests](../../../ai-docs/frontend-tests.md#integration-tests).
+
+- **Where:** `<Page>.integration.test.tsx` next to the route the flow starts from, with `// @vitest-environment jsdom`.
+- **How:** `setupMockApi()`, answers with `server.use(...)`, then `renderApp(url)`; check `pathname()` or what's on the page.
+- **Query hooks:** `<hook>.test.tsx` next to the hook, with `renderQueryHook(() => useHook(...))`; see [Query hook tests](../../../ai-docs/frontend-tests.md#query-hook-tests).

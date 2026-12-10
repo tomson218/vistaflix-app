@@ -2,6 +2,7 @@ import type { VariantProps } from 'class-variance-authority';
 import { Button, type buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { SeatStatus } from '@/features/booking/types/Seat';
+import { seatButtonLabel } from '@/features/booking/constants/bookingText';
 
 type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
 
@@ -39,8 +40,7 @@ export const SeatCard = ({
 	const isSelected = status === 'selected';
 	// A free seat is also disabled once the order is full.
 	const isSeatDisabled = disabled || isTaken;
-	const takenSuffix = isTaken ? ', taken' : '';
-	const seatAriaLabel = `Row ${row}, seat ${seatNumber}${takenSuffix}`;
+	const seatAriaLabel = seatButtonLabel(row, seatNumber, isTaken);
 
 	return (
 		<Button

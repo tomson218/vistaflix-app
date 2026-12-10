@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { formatPrice } from '@/shared/utils/formatPrice';
+import { CONTINUE_TO_SUMMARY_LABEL } from '@/features/booking/constants/bookingText';
 
 // The bar pinned to the bottom of the seat picker: what's selected, the total and the next step.
 export const SeatSelectionBar = ({
@@ -35,7 +36,7 @@ export const SeatSelectionBar = ({
 					)}
 				</p>
 				<Button size='lg' disabled={!hasSeats} onClick={onContinue}>
-					Continue to summary
+					{CONTINUE_TO_SUMMARY_LABEL}
 				</Button>
 			</section>
 		</footer>

@@ -10,6 +10,7 @@ import { useCompleteLogin } from '@/features/auth/hooks/useCompleteLogin';
 import { HTTP_UNAUTHORIZED, getResponseStatus } from '@/shared/utils/httpErrors';
 import { SERVER_ERROR_FIELD } from '@/shared/constants/formErrors';
 import { LOGIN_FIELDS } from '@/features/auth/constants/authFields';
+import { INVALID_CREDENTIALS_MESSAGE } from '@/features/auth/constants/authMessages';
 
 export const LoginForm = () => {
 	const completeLogin = useCompleteLogin();
@@ -35,7 +36,7 @@ export const LoginForm = () => {
 				const isWrongCredentials = responseStatus === HTTP_UNAUTHORIZED;
 
 				if (isWrongCredentials) {
-					setError(SERVER_ERROR_FIELD, { message: 'Invalid e-mail or password.' });
+					setError(SERVER_ERROR_FIELD, { message: INVALID_CREDENTIALS_MESSAGE });
 					return;
 				}
 
