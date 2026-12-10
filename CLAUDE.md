@@ -30,6 +30,7 @@ ai-docs/          guides, code style and tests for each side
 | Integration tests | `dotnet test backend.IntegrationTests` (`-c Release` while the API runs) |
 | Frontend (port 5173) | `cd frontend && pnpm dev` |
 | Frontend checks | `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build` |
+| E2E tests (Cypress) | `cd frontend && pnpm e2e`, with the API and `pnpm dev` running |
 | Full stack (port 8080) | `docker compose up --build` |
 
 ## Skills

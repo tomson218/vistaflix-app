@@ -72,3 +72,15 @@ it('marks the screening lists as out of date after deleting', async () => {
 - **Queries:** `await waitFor(() => expect(result.current.data).toEqual(expected))`. **Mutations:** `await result.current.mutateAsync(input)`.
 - **Cache:** fill it with `queryClient.setQueryData(key, data)` and check it with `getQueryData` or `getQueryState(key)?.isInvalidated`.
 - **What was sent:** capture it in the handler (`await request.json()`, `new URL(request.url).searchParams`), and check `hasCsrfToken(request)` on state-changing requests.
+
+## End-to-end tests (Cypress)
+
+`frontend/cypress/e2e/*.cy.ts` click through the real app in a browser: the API (`dotnet run --launch-profile http`, Development) and the frontend (`pnpm dev`) must be running. Run `pnpm e2e`, or `pnpm e2e:open` to watch them.
+
+- **Data:** each spec makes its own through the API with `cypress/support/api.ts`: `newCustomer()` + `registerByApi()`, `createScreeningByApi()` (a film with a screening tomorrow evening), and deletes it in `after` with `deleteMovieByApi()`. Names carry `uniqueSuffix()`, so runs never clash. Test customers stay, as the API can't delete users.
+- **Logging in:** `logInAs(credentials)` logs in through the API and caches the cookies with `cy.session`; only the auth spec types into the login form. `ADMIN` is the admin the API seeds in Development.
+- **No copied strings:** specs import the app's constants through `@/` (field ids from `LOGIN_FIELDS` or `MOVIE_TEXT_FIELDS`, labels like `ADD_FILM_LABEL`, paths like `programmeDayPath(day)`). Find a field by its id (`cy.get(`#${id}`)`) and a button by its label (`cy.contains('button', LABEL)`).
+- **Prices:** `Intl` puts a no-break space before "zł", while `cy.contains` compares plain spaces, so replace `\s` with a space first.
+- **Stripe:** the specs stop at the "Pay" button and never open Stripe's page.
+- **Cypress 16:** settings for the specs are under `expose` in `cypress.config.ts`, read with `Cypress.expose()` (`Cypress.env()` was removed).
+- **Windows, Git Bash:** Cypress needs `C:\Windows\System32` and its `WindowsPowerShell\v1.0` folder on `PATH`.

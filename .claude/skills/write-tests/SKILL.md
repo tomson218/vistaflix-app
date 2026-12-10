@@ -75,3 +75,10 @@ For a flow across pages (login and redirects, booking, admin access), follow [In
 - **Where:** `<Page>.integration.test.tsx` next to the route the flow starts from, with `// @vitest-environment jsdom`.
 - **How:** `setupMockApi()`, answers with `server.use(...)`, then `renderApp(url)`; check `pathname()` or what's on the page.
 - **Query hooks:** `<hook>.test.tsx` next to the hook, with `renderQueryHook(() => useHook(...))`; see [Query hook tests](../../../ai-docs/frontend-tests.md#query-hook-tests).
+
+## End-to-end tests (Cypress)
+
+For a flow that needs the real API and database in a browser, follow [End-to-end tests](../../../ai-docs/frontend-tests.md#end-to-end-tests-cypress).
+
+- **Where:** `frontend/cypress/e2e/<area>.cy.ts`; data setup and clean-up helpers in `cypress/support/api.ts`.
+- **Run:** start the API and `pnpm dev` (see the `run-app` skill), then `cd frontend && pnpm e2e`. Check types with `pnpm exec tsc -p cypress`.

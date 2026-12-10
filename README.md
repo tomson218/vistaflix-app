@@ -221,6 +221,7 @@ stripe listen --forward-to localhost:5105/api/v1/orders/stripe-webhook
 | Backend unit tests | `dotnet test backend.Tests` | Validators, services and endpoint logic, with an in-memory database |
 | Backend integration tests | `dotnet test backend.IntegrationTests` | The whole API over HTTP (cookies, CSRF, roles) against a real PostgreSQL database |
 | Frontend unit and integration tests | `cd frontend && pnpm test` | Schemas, helpers and components; the TanStack Query hooks; and whole pages with the real routes, axios and TanStack Query, all against a fake API (Vitest + MSW) |
+| End-to-end tests | `cd frontend && pnpm e2e` (`pnpm e2e:open` to watch) | The real app in a browser (Cypress): signing up, logging in and out, booking seats up to the payment step, and the admin panel. Needs the API and `pnpm dev` running |
 
 The integration tests use a second database, `vistaflix_test`, on the same PostgreSQL server as `ConnectionStrings__DefaultConnection` in `backend/.env.local`. They build it from the migrations on every run and empty it before each test, so the development data is never touched. To use another server, set `ConnectionStrings__IntegrationTests`; the database name must end with `_test`.
 
@@ -274,6 +275,7 @@ Two GitHub Actions workflows:
 | CI | **Backend build and tests** | Builds the API, runs the xUnit tests and checks that migrations match the data model |
 | CI | **Backend integration tests** | Runs the API against a PostgreSQL service container and tests it over HTTP |
 | CI | **Frontend lint, tests and build** | Runs ESLint, the Prettier check, the Vitest tests, the TypeScript compiler and the production build |
+| CI | **End-to-end tests (Cypress)** | Runs the API and the frontend against a PostgreSQL service container and clicks through signing up, booking and the admin panel |
 | CI | **Docker smoke test** | Starts the full stack and tests the main user flows |
 | CD | **Frontend lint and format** | Runs ESLint and the Prettier check again; no image is published unless they pass |
 | CD | **Publish images** | Pushes the `backend`, `migrator` and `frontend` images to GitHub Container Registry |
@@ -326,14 +328,14 @@ vistaflix-app/
 - [x] Unit tests for the backend (xUnit) and frontend (Vitest), run in CI
 - [x] Backend integration tests over HTTP against a real PostgreSQL (`WebApplicationFactory`), run in CI
 - [x] Frontend integration tests: login, session expiry, booking and the admin panel against a fake API (MSW), run in CI
+- [x] End-to-end tests with Cypress: signing up, logging in and out, booking seats and the admin panel, run in CI
 
 ### Next, in order of priority
 
 1. [ ] No double booking under load: a test that books the same seat from two requests at once, and a k6 load test with the results here
-2. [ ] End-to-end browser tests with Cypress for logging in, booking seats and the admin panel
-3. [ ] Monitoring: structured logging (Serilog), `/health` checks, and Prometheus + Grafana in Docker Compose
-4. [ ] E-mail tickets with a QR code (tried locally with Mailpit) and a check-in page that marks a ticket as used
-5. [ ] Decision records in `docs/adr/` and a short demo video at the top of this README
+2. [ ] Monitoring: structured logging (Serilog), `/health` checks, and Prometheus + Grafana in Docker Compose
+3. [ ] E-mail tickets with a QR code (tried locally with Mailpit) and a check-in page that marks a ticket as used
+4. [ ] Decision records in `docs/adr/` and a short demo video at the top of this README
 
 ### Later
 
