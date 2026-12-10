@@ -1,4 +1,5 @@
 import { Label } from '@/components/ui/label';
+import { MOVIE_GENRES_ID } from '@/features/admin/constants/adminFields';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Genre } from '@/features/movies/types/Movie';
 import { getGenreTitle } from '@/shared/utils/genres';
@@ -31,10 +32,10 @@ export const GenreSelect = ({
 
 	return (
 		<p className='grid gap-2'>
-			<Label htmlFor='movie-genres'>Genres</Label>
+			<Label htmlFor={MOVIE_GENRES_ID}>Genres</Label>
 			<Select multiple value={value} onValueChange={handleChooseGenresChange}>
 				<SelectTrigger
-					id='movie-genres'
+					id={MOVIE_GENRES_ID}
 					className='w-full'
 					aria-invalid={hasError}
 					aria-describedby={describedBy}>

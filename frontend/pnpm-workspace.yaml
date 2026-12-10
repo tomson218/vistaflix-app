@@ -1,0 +1,6 @@
+# Cypress downloads its test runner in an install script; pnpm runs install scripts only for packages allowed here.
+# allowBuilds is the pnpm 11 setting, onlyBuiltDependencies the pnpm 10 one (CI).
+allowBuilds:
+    cypress: true
+onlyBuiltDependencies:
+    - cypress

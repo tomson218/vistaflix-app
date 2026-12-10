@@ -11,6 +11,8 @@
 		"format:check": "prettier --check .",
 		"test": "vitest run",
 		"test:watch": "vitest",
+		"e2e": "cypress run",
+		"e2e:open": "cypress open",
 		"api:generate": "openapi-ts",
 		"preview": "vite preview"
 	},
@@ -47,6 +49,7 @@
 		"@types/react": "^19.2.18",
 		"@types/react-dom": "^19.2.7",
 		"@vitejs/plugin-react": "^6.1.1",
+		"cypress": "16.5.0",
 		"eslint": "^10.10.0",
 		"eslint-plugin-react-hooks": "^7.1.1",
 		"eslint-plugin-react-refresh": "^0.5.6",

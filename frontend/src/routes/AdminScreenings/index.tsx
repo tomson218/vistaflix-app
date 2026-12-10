@@ -3,6 +3,7 @@ import { CalendarClock, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDeleteScreeningMutation } from '@/features/admin/api/mutations/useDeleteScreeningMutation';
 import { AdminNav } from '@/features/admin/components/AdminNav/AdminNav';
+import { ADD_SCREENING_LABEL } from '@/features/admin/constants/adminText';
 import { ConfirmDeleteDialog } from '@/features/admin/components/ConfirmDeleteDialog/ConfirmDeleteDialog';
 import { ScreeningFormDialog } from '@/features/admin/components/ScreeningFormDialog/ScreeningFormDialog';
 import { ScreeningTable } from '@/features/admin/components/ScreeningTable/ScreeningTable';
@@ -84,7 +85,7 @@ const AdminScreenings = () => {
 				<PageTitle title='Screenings' description='Upcoming screenings, from today on, earliest first.' />
 				<Button onClick={handleOpenAddScreeningFormClick} disabled={!hasMovies}>
 					<Plus aria-hidden='true' />
-					Add screening
+					{ADD_SCREENING_LABEL}
 				</Button>
 			</header>
 

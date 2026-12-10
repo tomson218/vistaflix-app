@@ -13,8 +13,14 @@ import {
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
+import { ADD_SCREENING_LABEL, SAVE_CHANGES_LABEL } from '@/features/admin/constants/adminText';
 import { useSaveScreeningMutation } from '@/features/admin/api/mutations/useSaveScreeningMutation';
-import { SCREENING_TEXT_FIELDS } from '@/features/admin/constants/adminFields';
+import {
+	SCREENING_DESCRIPTION_ID,
+	SCREENING_MOVIE_ID,
+	SCREENING_PRICE_ID,
+	SCREENING_TEXT_FIELDS,
+} from '@/features/admin/constants/adminFields';
 import { screeningFormSchema } from '@/features/admin/schemas/screeningFormSchema';
 import type { MovieListItem, ScreeningFormValues, ScreeningListItem } from '@/features/admin/types/Admin';
 import { EMPTY_SCREENING_FORM, toScreeningFormValues, toScreeningInput } from '@/features/admin/utils/screeningForm';
@@ -75,6 +81,8 @@ export const ScreeningFormDialog = ({
 	const movieDescribedBy = hasMovieError ? movieErrorId : undefined;
 	const priceError = errors.ticketPriceInZloty?.message;
 
+	const submitLabel = isNewScreening ? ADD_SCREENING_LABEL : SAVE_CHANGES_LABEL;
+
 	return (
 		<Dialog open onOpenChange={handleCloseDialogOpenChange}>
 			<DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-xl'>
@@ -85,9 +93,9 @@ export const ScreeningFormDialog = ({
 
 				<form id='screening-form' onSubmit={handleSaveScreeningSubmit} noValidate className='grid gap-4'>
 					<p className='grid gap-2'>
-						<Label htmlFor='screening-movie'>Film</Label>
+						<Label htmlFor={SCREENING_MOVIE_ID}>Film</Label>
 						<NativeSelect
-							id='screening-movie'
+							id={SCREENING_MOVIE_ID}
 							className='w-full'
 							aria-invalid={hasMovieError}
 							aria-describedby={movieDescribedBy}
@@ -111,7 +119,7 @@ export const ScreeningFormDialog = ({
 							<FormField key={name} {...field} error={errors[name]?.message} {...register(name)} />
 						))}
 						<FormField
-							id='screening-price'
+							id={SCREENING_PRICE_ID}
 							label='Ticket price (zł)'
 							type='number'
 							inputMode='decimal'
@@ -122,7 +130,7 @@ export const ScreeningFormDialog = ({
 						/>
 					</fieldset>
 					<TextareaField
-						id='screening-description'
+						id={SCREENING_DESCRIPTION_ID}
 						label='Description'
 						rows={3}
 						error={errors.description?.message}
@@ -139,7 +147,7 @@ export const ScreeningFormDialog = ({
 					<DialogClose render={<Button variant='outline' />}>Cancel</DialogClose>
 					<Button type='submit' form='screening-form' disabled={isPending}>
 						{isPending && <Spinner />}
-						{isNewScreening ? 'Add screening' : 'Save changes'}
+						{submitLabel}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

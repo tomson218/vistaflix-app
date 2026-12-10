@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { FormField } from '@/shared/components/FormField';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { CREATE_ACCOUNT_LABEL } from '@/features/auth/constants/authText';
 import { useRegisterUserMutation } from '@/features/auth/api/mutations/useRegisterUserMutation';
 import { registerFormSchema } from '@/features/auth/schemas/authSchema';
 import { applyServerErrors } from '@/shared/utils/applyServerErrors';
@@ -61,7 +62,7 @@ export const RegisterForm = () => {
 
 			<Button type='submit' disabled={isPending} className='w-full'>
 				{isPending && <Spinner />}
-				Create account
+				{CREATE_ACCOUNT_LABEL}
 			</Button>
 		</form>
 	);

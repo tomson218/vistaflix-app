@@ -10,7 +10,7 @@ import { useCompleteLogin } from '@/features/auth/hooks/useCompleteLogin';
 import { HTTP_UNAUTHORIZED, getResponseStatus } from '@/shared/utils/httpErrors';
 import { SERVER_ERROR_FIELD } from '@/shared/constants/formErrors';
 import { LOGIN_FIELDS } from '@/features/auth/constants/authFields';
-import { INVALID_CREDENTIALS_MESSAGE } from '@/features/auth/constants/authMessages';
+import { INVALID_CREDENTIALS_MESSAGE, LOG_IN_LABEL } from '@/features/auth/constants/authText';
 
 export const LoginForm = () => {
 	const completeLogin = useCompleteLogin();
@@ -59,7 +59,7 @@ export const LoginForm = () => {
 
 			<Button type='submit' disabled={isPending} className='w-full'>
 				{isPending && <Spinner />}
-				Log in
+				{LOG_IN_LABEL}
 			</Button>
 		</form>
 	);
