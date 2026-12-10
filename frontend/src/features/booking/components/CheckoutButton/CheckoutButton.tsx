@@ -3,8 +3,15 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useCreateCheckoutMutation } from '@/features/orders/api/mutations/useCreateCheckoutMutation';
 import { getResponseStatus } from '@/shared/utils/httpErrors';
-import { formatPrice } from '@/shared/utils/formatPrice';
 import type { MovieScreening } from '@/features/movieScreenings/types/MovieScreening';
+import {
+	PAYMENT_FAILED_MESSAGE,
+	PAYMENT_OFF_MESSAGE,
+	SCREENING_STARTED_MESSAGE,
+	SEATS_TAKEN_MESSAGE,
+	SERVER_UNREACHABLE_MESSAGE,
+	payLabel,
+} from '@/features/booking/constants/bookingText';
 
 const HTTP_BAD_REQUEST = 400;
 const HTTP_CONFLICT = 409;
@@ -18,12 +25,12 @@ const getErrorMessage = (error: unknown) => {
 	const isRefused = responseStatus === HTTP_BAD_REQUEST;
 	const isServerUnreachable = responseStatus === undefined;
 
-	if (areSeatsTaken) return 'Some of your seats were just taken. Check the list above and choose other seats.';
-	if (isPaymentOff) return "Online payment isn't available right now.";
-	if (isRefused) return 'This screening has already started, so tickets are no longer sold.';
-	if (isServerUnreachable) return "We can't reach the server. Check your connection and try again.";
+	if (areSeatsTaken) return SEATS_TAKEN_MESSAGE;
+	if (isPaymentOff) return PAYMENT_OFF_MESSAGE;
+	if (isRefused) return SCREENING_STARTED_MESSAGE;
+	if (isServerUnreachable) return SERVER_UNREACHABLE_MESSAGE;
 
-	return "We couldn't start the payment. Please try again.";
+	return PAYMENT_FAILED_MESSAGE;
 };
 
 // "Pay 58,00 zł": holds the seats for 15 minutes and sends the user to Stripe's payment page.
@@ -73,7 +80,7 @@ export const CheckoutButton = ({
 				onClick={handleStartCheckoutClick}
 				aria-describedby='payment-note'>
 				{isRedirecting && <Spinner aria-hidden='true' />}
-				{isRedirecting ? 'Opening secure payment…' : `Pay ${formatPrice(total)}`}
+				{isRedirecting ? 'Opening secure payment…' : payLabel(total)}
 			</Button>
 
 			{hasFailed && (
