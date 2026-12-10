@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { LOG_OUT_LABEL } from '@/features/auth/constants/authText';
 import { useLogoutMutation } from '@/features/auth/api/mutations/useLogoutMutation';
 import { LOGIN_PATH } from '@/shared/constants/routes';
 
@@ -31,7 +32,7 @@ export const LogoutButton = () => {
 			onClick={handleLogOutClick}
 			disabled={logoutMutation.isPending}>
 			{logoutMutation.isPending ? <Spinner aria-hidden='true' /> : <LogOut aria-hidden='true' />}
-			Log out
+			{LOG_OUT_LABEL}
 		</Button>
 	);
 };

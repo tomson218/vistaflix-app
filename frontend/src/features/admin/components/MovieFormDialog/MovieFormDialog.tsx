@@ -13,9 +13,10 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { ADD_FILM_LABEL, SAVE_CHANGES_LABEL } from '@/features/admin/constants/adminText';
 import { useSaveMovieMutation } from '@/features/admin/api/mutations/useSaveMovieMutation';
 import { GenreSelect } from '@/features/admin/components/MovieFormDialog/GenreSelect';
-import { MOVIE_TEXT_FIELDS } from '@/features/admin/constants/adminFields';
+import { MOVIE_OVERVIEW_ID, MOVIE_TEXT_FIELDS } from '@/features/admin/constants/adminFields';
 import { movieFormSchema } from '@/features/admin/schemas/movieFormSchema';
 import type { MovieFormValues, MovieListItem } from '@/features/admin/types/Admin';
 import { EMPTY_MOVIE_FORM, toMovieFormValues, toMovieInput } from '@/features/admin/utils/movieForm';
@@ -65,6 +66,8 @@ export const MovieFormDialog = ({ movie, onClose }: { movie?: MovieListItem; onC
 		}
 	};
 
+	const submitLabel = isNewMovie ? ADD_FILM_LABEL : SAVE_CHANGES_LABEL;
+
 	return (
 		<Dialog open onOpenChange={handleCloseDialogOpenChange}>
 			<DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-2xl'>
@@ -81,7 +84,7 @@ export const MovieFormDialog = ({ movie, onClose }: { movie?: MovieListItem; onC
 						))}
 					</fieldset>
 					<TextareaField
-						id='movie-overview'
+						id={MOVIE_OVERVIEW_ID}
 						label='Overview'
 						rows={4}
 						error={errors.overview?.message}
@@ -119,7 +122,7 @@ export const MovieFormDialog = ({ movie, onClose }: { movie?: MovieListItem; onC
 					<DialogClose render={<Button variant='outline' />}>Cancel</DialogClose>
 					<Button type='submit' form='movie-form' disabled={isPending}>
 						{isPending && <Spinner />}
-						{isNewMovie ? 'Add film' : 'Save changes'}
+						{submitLabel}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

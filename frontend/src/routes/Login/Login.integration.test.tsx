@@ -3,7 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { LOGIN_FIELDS } from '@/features/auth/constants/authFields';
-import { INVALID_CREDENTIALS_MESSAGE } from '@/features/auth/constants/authMessages';
+import { INVALID_CREDENTIALS_MESSAGE } from '@/features/auth/constants/authText';
 import type { Login } from '@/features/auth/types/Auth';
 import { HOME_PATH, LOGIN_PATH } from '@/shared/constants/routes';
 import { HTTP_UNAUTHORIZED } from '@/shared/utils/httpErrors';

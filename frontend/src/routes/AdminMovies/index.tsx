@@ -3,6 +3,7 @@ import { Clapperboard, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDeleteMovieMutation } from '@/features/admin/api/mutations/useDeleteMovieMutation';
 import { AdminNav } from '@/features/admin/components/AdminNav/AdminNav';
+import { ADD_FILM_LABEL } from '@/features/admin/constants/adminText';
 import { ConfirmDeleteDialog } from '@/features/admin/components/ConfirmDeleteDialog/ConfirmDeleteDialog';
 import { MovieFormDialog } from '@/features/admin/components/MovieFormDialog/MovieFormDialog';
 import { MovieTable } from '@/features/admin/components/MovieTable/MovieTable';
@@ -65,7 +66,7 @@ const AdminMovies = () => {
 				<PageTitle title='Films' description='The films you can schedule screenings for.' />
 				<Button onClick={handleOpenAddMovieFormClick}>
 					<Plus aria-hidden='true' />
-					Add film
+					{ADD_FILM_LABEL}
 				</Button>
 			</header>
 

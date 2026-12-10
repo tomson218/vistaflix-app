@@ -2,6 +2,7 @@ import { formatPrice } from '@/shared/utils/formatPrice';
 
 // Booking texts used by more than one place (the components and their tests).
 
+export const BOOK_TICKET_LABEL = 'Buy or Book a Ticket';
 export const CONTINUE_TO_SUMMARY_LABEL = 'Continue to summary';
 
 // The accessible name of a seat button: "Row D, seat 6", plus ", taken" for a sold or held seat.

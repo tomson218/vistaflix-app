@@ -1,6 +1,7 @@
 // The app's URLs, so a path is spelled in one place (the route patterns live in App.tsx).
 
 import type { GetMovieScreeningResponse, GetOrderResponse } from '@/api/generated';
+import { formatIsoDate } from '@/shared/utils/formatDate';
 
 type ScreeningId = GetMovieScreeningResponse['id'];
 type OrderId = GetOrderResponse['id'];
@@ -13,6 +14,11 @@ export const ORDERS_PATH = '/orders';
 export const ACCOUNT_PATH = '/account';
 export const ADMIN_MOVIES_PATH = '/admin/movies';
 export const ADMIN_SCREENINGS_PATH = '/admin/screenings';
+
+// The programme on one day: "/home?date=2026-12-08".
+export const SCREENING_DAY_SEARCH_PARAM = 'date';
+
+export const programmeDayPath = (day: Date) => `${HOME_PATH}?${SCREENING_DAY_SEARCH_PARAM}=${formatIsoDate(day)}`;
 
 export const screeningDetailsPath = (screeningId: ScreeningId) => `/movie-screening-details/${screeningId}`;
 
