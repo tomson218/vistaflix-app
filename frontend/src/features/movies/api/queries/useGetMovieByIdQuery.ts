@@ -1,4 +1,4 @@
-import { axiosInstance } from '@/axiosInstance';
+import { axiosInstance } from '@/api/axiosInstance';
 import type { Movie } from '@/features/movies/types/Movie';
 import { useQuery } from '@tanstack/react-query';
 

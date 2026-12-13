@@ -1,14 +1,13 @@
-import z from 'zod';
-import { loginSchema, registerSchema } from '../schemas/authSchema';
+import type { z } from 'zod';
+import type { registerFormSchema } from '@/features/auth/schemas/authSchema';
 
-export type Login = z.infer<typeof loginSchema>;
+export type {
+	LoginRequest as Login,
+	RegisterRequest as Register,
+	GoogleLoginRequest as GoogleLogin,
+	AuthUserResponse as AuthUser,
+} from '@/api/generated';
 
-export type Register = z.infer<typeof registerSchema>;
+export { UserRole } from '@/api/generated';
 
-export type AuthUser = {
-	id: number;
-	firstName: string;
-	lastName: string;
-	email: string;
-	phoneNumber: string;
-};
+export type RegisterFormValues = z.infer<typeof registerFormSchema>;

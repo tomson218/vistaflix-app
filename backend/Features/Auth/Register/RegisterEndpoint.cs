@@ -2,27 +2,12 @@ using backend.Domain;
 using backend.Domain.Users;
 using backend.Services;
 using FastEndpoints;
-using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace backend.Features.Auth.Register
 {
-    public record RegisterRequest(string FirstName, string LastName, string Email, string Password, string PhoneNumber);
-
-    public class RegisterValidator : Validator<RegisterRequest>
-    {
-        public RegisterValidator()
-        {
-            RuleFor(x => x.FirstName).NotEmpty().MaximumLength(100);
-            RuleFor(x => x.LastName).NotEmpty().MaximumLength(100);
-            RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(254);
-            RuleFor(x => x.Password).NotEmpty().MinimumLength(8).MaximumLength(128);
-            RuleFor(x => x.PhoneNumber).NotEmpty().MaximumLength(20);
-        }
-    }
-
     public class RegisterEndpoint(VistaFlixContext db, TokenService tokenService, IPasswordHasher<User> passwordHasher)
         : Endpoint<RegisterRequest, AuthUserResponse>
     {
@@ -37,7 +22,9 @@ namespace backend.Features.Auth.Register
         {
             var email = req.Email.Trim().ToLowerInvariant();
 
-            if (await db.Users.AnyAsync(u => u.Email == email, ct))
+            var isEmailTaken = await db.Users.AnyAsync(u => u.Email == email, ct);
+
+            if (isEmailTaken)
             {
                 await SendEmailTakenAsync(ct);
                 return;
@@ -58,7 +45,7 @@ namespace backend.Features.Auth.Register
             {
                 await db.SaveChangesAsync(ct);
             }
-            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            catch (DbUpdateException ex) when (IsUniqueViolation(ex))
             {
                 await SendEmailTakenAsync(ct);
                 return;
@@ -69,6 +56,10 @@ namespace backend.Features.Auth.Register
 
             await Send.ResponseAsync(AuthUserResponse.From(user), StatusCodes.Status201Created, ct);
         }
+
+        // Another request registered the same e-mail between the check above and the insert.
+        private static bool IsUniqueViolation(DbUpdateException exception) =>
+            exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
 
         private Task SendEmailTakenAsync(CancellationToken ct)
         {

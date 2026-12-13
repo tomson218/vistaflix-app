@@ -1,8 +1,14 @@
-import { z } from 'zod';
-import type { orderSchema } from '@/features/orders/schemas/orderSchema';
+export type {
+	GetOrderResponse as Order,
+	GetUserOrdersResponse as UserOrdersResponse,
+	GetUserOrdersResponseOrderDto as UserOrder,
+	CreateCheckoutRequest as CheckoutRequest,
+	CreateCheckoutResponse as Checkout,
+	OrderPaymentResponse as OrderPayment,
+} from '@/api/generated';
 
-export type Order = z.infer<typeof orderSchema>;
+export { OrderStatus } from '@/api/generated';
 
-export type OrdersResponse = {
-	orders: Order[];
-};
+import type { BackendFeaturesOrdersGetUserOrdersGetUserOrdersEndpointData } from '@/api/generated';
+
+export type UserOrdersQuery = BackendFeaturesOrdersGetUserOrdersGetUserOrdersEndpointData['query'];

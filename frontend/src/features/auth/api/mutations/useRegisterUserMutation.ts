@@ -1,5 +1,5 @@
 import type { AuthUser, Register } from '../../types/Auth';
-import { axiosInstance } from '@/axiosInstance';
+import { axiosInstance } from '@/api/axiosInstance';
 import { useMutation } from '@tanstack/react-query';
 
 export const useRegisterUserMutation = () => {

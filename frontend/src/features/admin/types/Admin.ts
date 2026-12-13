@@ -1,0 +1,14 @@
+import type { z } from 'zod';
+import type { movieFormSchema } from '@/features/admin/schemas/movieFormSchema';
+import type { screeningFormSchema } from '@/features/admin/schemas/screeningFormSchema';
+
+export type {
+	CreateMovieRequest as MovieInput,
+	CreateMovieScreeningRequest as ScreeningInput,
+	GetAllMoviesResponseMovieDto as MovieListItem,
+	GetAllMovieScreeningsResponseMovieScreeningDto as ScreeningListItem,
+} from '@/api/generated';
+
+export type MovieFormValues = z.infer<typeof movieFormSchema>;
+
+export type ScreeningFormValues = z.infer<typeof screeningFormSchema>;

@@ -1,10 +1,9 @@
 using backend.Services;
 using FastEndpoints;
+using System.Diagnostics.CodeAnalysis;
 
 namespace backend.Features.Auth.Csrf
 {
-    public record CsrfTokenResponse(string Token);
-
     public class GetCsrfTokenEndpoint(CsrfTokenService csrfTokenService) : EndpointWithoutRequest<CsrfTokenResponse>
     {
         public override void Configure()
@@ -18,14 +17,17 @@ namespace backend.Features.Auth.Csrf
         {
             var token = HttpContext.Request.Cookies[AuthCookies.CsrfToken];
 
-            if (!csrfTokenService.IsAuthentic(token))
+            if (!CanReuseToken(token))
             {
                 token = csrfTokenService.Create();
                 AuthCookies.AppendCsrfToken(HttpContext, token);
             }
 
             HttpContext.Response.Headers.CacheControl = "no-store";
-            await Send.OkAsync(new CsrfTokenResponse(token!), ct);
+            await Send.OkAsync(new CsrfTokenResponse(token), ct);
         }
+
+        // The browser's current token stays in use as long as this server signed it.
+        private bool CanReuseToken([NotNullWhen(true)] string? token) => csrfTokenService.IsAuthentic(token);
     }
 }

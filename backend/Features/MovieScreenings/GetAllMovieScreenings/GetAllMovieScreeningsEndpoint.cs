@@ -1,17 +1,12 @@
-﻿using backend.Domain;
+using backend.Domain;
 using backend.Domain.MovieScreenings;
-using backend.Features.MovieScreenings;
+using backend.Shared.Pagination;
 using FastEndpoints;
-using Microsoft.EntityFrameworkCore;
 
 namespace backend.Features.MovieScreenings.GetAllMovieScreenings
 {
-    public record GetAllMovieScreeningsResponse(List <GetAllMovieScreeningsResponse.MovieScreeningDto> MovieScreenings)
-    {
-        public record MovieScreeningDto(int Id, int MovieId, string Name, string Description, string CinemaHall, DateTime ScreeningDateTime);
-    }
-
-    public class GetAllMovieScreeningsEndpoint(VistaFlixContext db) : EndpointWithoutRequest<GetAllMovieScreeningsResponse>
+    /// <summary>Returns one page of screenings, earliest first, optionally limited to a date range.</summary>
+    public class GetAllMovieScreeningsEndpoint(VistaFlixContext db) : Endpoint<GetAllMovieScreeningsRequest, GetAllMovieScreeningsResponse>
     {
         public override void Configure()
         {
@@ -19,14 +14,39 @@ namespace backend.Features.MovieScreenings.GetAllMovieScreenings
             Group<MovieScreeningsGroup>();
         }
 
-        public override async Task HandleAsync(CancellationToken ct)
+        public override async Task HandleAsync(GetAllMovieScreeningsRequest req, CancellationToken ct)
         {
-            var movieScreeningsList = await db.MovieScreenings
-                .Select(ms => new GetAllMovieScreeningsResponse.MovieScreeningDto(ms.Id, ms.MovieId, ms.Name, ms.Description, ms.CinemaHall, ms.ScreeningDateTime))
-                .ToListAsync(ct);
+            var (movieScreenings, pageInfo) = await FilterByDate(db.MovieScreenings, req)
+                .OrderBy(ms => ms.ScreeningDateTime)
+                .ThenBy(ms => ms.Id)
+                .Select(ms => new GetAllMovieScreeningsResponse.MovieScreeningDto(ms.Id, ms.MovieId, ms.Name, ms.Description, ms.CinemaHall, ms.ScreeningDateTime, ms.TicketPrice))
+                .ToPageAsync(req, ct);
 
-            await Send.OkAsync(new GetAllMovieScreeningsResponse(movieScreeningsList), ct);
+            await Send.OkAsync(new GetAllMovieScreeningsResponse(movieScreenings, pageInfo), ct);
         }
 
+        private static IQueryable<MovieScreening> FilterByDate(IQueryable<MovieScreening> screenings, GetAllMovieScreeningsRequest req)
+        {
+            if (HasStartDate(req))
+            {
+                var from = ToUtc(req.From.GetValueOrDefault());
+                screenings = screenings.Where(ms => ms.ScreeningDateTime >= from);
+            }
+
+            if (HasEndDate(req))
+            {
+                var to = ToUtc(req.To.GetValueOrDefault());
+                screenings = screenings.Where(ms => ms.ScreeningDateTime < to);
+            }
+
+            return screenings;
+        }
+
+        private static bool HasStartDate(GetAllMovieScreeningsRequest req) => req.From.HasValue;
+
+        private static bool HasEndDate(GetAllMovieScreeningsRequest req) => req.To.HasValue;
+
+        // Postgres "timestamp with time zone" columns only accept UTC values.
+        private static DateTime ToUtc(DateTime value) => value.ToUniversalTime();
     }
 }

@@ -2,9 +2,13 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@/index.css';
 import App from '@/App';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '@/api/queryClient';
+import { configureZodErrorMessages } from '@/shared/schemas/zodErrorMessages';
 
-const queryClient = new QueryClient();
+configureZodErrorMessages();
+
+const queryClient = createQueryClient();
 
 createRoot(document.getElementById('root')!).render(
 	<StrictMode>

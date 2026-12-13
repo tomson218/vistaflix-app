@@ -1,16 +1,12 @@
-﻿using backend.Domain;
+using backend.Domain;
 using backend.Domain.Users;
+using backend.Shared.Pagination;
 using FastEndpoints;
-using Microsoft.EntityFrameworkCore;
 
 namespace backend.Features.Orders.GetAllOrders
 {
-    public record GetAllOrdersResponse(List <GetAllOrdersResponse.OrderDto> Orders)
-    {
-        public record OrderDto(int Id, int TotalAmount, int UserId, DateTime CreatedAt);
-    }
-
-    public class GetAllOrdersEndpoint(VistaFlixContext db) : EndpointWithoutRequest<GetAllOrdersResponse>
+    /// <summary>Returns one page of all orders, newest first (admins only).</summary>
+    public class GetAllOrdersEndpoint(VistaFlixContext db) : Endpoint<GetAllOrdersRequest, GetAllOrdersResponse>
     {
         public override void Configure()
         {
@@ -19,13 +15,15 @@ namespace backend.Features.Orders.GetAllOrders
             Roles(nameof(UserRole.Admin));
         }
 
-        public override async Task HandleAsync(CancellationToken ct)
+        public override async Task HandleAsync(GetAllOrdersRequest req, CancellationToken ct)
         {
-            var ordersList = await db.Orders
-                .Select(o => new GetAllOrdersResponse.OrderDto(o.Id, o.TotalAmount, o.UserId, o.CreatedAt))
-                .ToListAsync(ct);
+            var (orders, pageInfo) = await db.Orders
+                .OrderByDescending(o => o.CreatedAt)
+                .ThenByDescending(o => o.Id)
+                .Select(o => new GetAllOrdersResponse.OrderDto(o.Id, o.TotalAmount, o.UserId, o.CreatedAt, o.Status))
+                .ToPageAsync(req, ct);
 
-            await Send.OkAsync(new GetAllOrdersResponse(ordersList), ct);
+            await Send.OkAsync(new GetAllOrdersResponse(orders, pageInfo), ct);
         }
     }
 }

@@ -6,23 +6,38 @@ using Microsoft.EntityFrameworkCore;
 using backend.Domain;
 using backend.Domain.Users;
 using backend.Services;
+using backend.Services.Payments;
 using FastEndpoints.Security;
+using System.Text.Json.Serialization;
 
 DotNetEnv.Env.Load(".env.local");
 
 var bld = WebApplication.CreateBuilder();
 
-foreach (var keyName in new[] { "TokenSigningKey", "RefreshTokenSigningKey", "CsrfSigningKey" })
+const int MinSigningKeyLength = 32;
+
+foreach (var key in Enum.GetValues<SigningKey>())
 {
-    if (bld.Configuration[keyName] is not { Length: >= 32 })
-        throw new InvalidOperationException($"{keyName} must be configured and contain at least 32 characters.");
+    var signingKey = bld.Configuration.GetSigningKey(key);
+    var isSigningKeyMissing = signingKey.IsBlank();
+    var isSigningKeyTooShort = signingKey?.Length < MinSigningKeyLength;
+
+    if (isSigningKeyMissing || isSigningKeyTooShort)
+        throw new InvalidOperationException($"{key} must be configured and contain at least 32 characters.");
 }
 
 bld.Services.AddFastEndpoints();
-bld.Services.SwaggerDocument();
+bld.Services.SwaggerDocument(o =>
+{
+    o.ShortSchemaNames = true;
+    o.RemoveEmptyRequestSchema = true;
+    // Describe enums as strings in the OpenAPI spec, matching the API's JSON output.
+    o.SerializerSettings = s => s.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+    o.DocumentSettings = s => s.SchemaSettings.SchemaProcessors.Add(new RequireNonNullablePropertiesProcessor());
+});
 bld.Services
    .AddAuthenticationJwtBearer(
-       s => s.SigningKey = bld.Configuration["TokenSigningKey"],
+       s => s.SigningKey = bld.Configuration.GetSigningKey(SigningKey.TokenSigningKey),
        o => o.Events = new JwtBearerEvents
        {
            OnMessageReceived = context =>
@@ -36,6 +51,11 @@ bld.Services
 bld.Services.AddScoped<TokenService>();
 bld.Services.AddSingleton<CsrfTokenService>();
 bld.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+
+// Online payment with Stripe Checkout; off until Stripe__SecretKey is configured.
+bld.Services.Configure<PaymentSettings>(bld.Configuration.GetSection(PaymentSettings.SectionName));
+bld.Services.AddScoped<OrderPaymentService>();
+bld.Services.AddHostedService<PendingOrderExpiryService>();
 
 bld.Services.AddDbContext<VistaFlixContext>(options =>
     options.UseNpgsql(bld.Configuration.GetConnectionString("DefaultConnection")));
@@ -57,9 +77,29 @@ app.UseCors();
 app.UseMiddleware<CsrfMiddleware>();
 app.UseAuthentication()
    .UseAuthorization();
-app.UseFastEndpoints();
+// Serialize enums as their names (e.g. "COMEDY") and reject numeric enum values in requests.
+app.UseFastEndpoints(c => c.Serializer.Options.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 
-if (app.Environment.IsDevelopment())
+var isDevelopment = app.Environment.IsDevelopment();
+
+if (isDevelopment)
+{
     app.UseSwaggerGen();
+
+    // An admin login, demo movies and screenings for the next two weeks; never runs in production.
+    using var scope = app.Services.CreateScope();
+    try
+    {
+        await DevelopmentDataSeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<VistaFlixContext>(),
+            scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(),
+            DateTime.UtcNow);
+    }
+    catch (Exception exception)
+    {
+        // Keep the API running (e.g. when migrations haven't been applied yet) but make the problem visible.
+        app.Logger.LogError(exception, "Seeding development data failed.");
+    }
+}
 
 app.Run();
