@@ -31,5 +31,14 @@ namespace backend.Tests.Shared
 
             Assert.False(result);
         }
+
+        [Fact]
+        public void Sort_OrdersByRowThenBySeatNumber()
+        {
+            var result = SeatLayout.Sort(["D10", "B3", "D6", "A12"]);
+
+            List<string> expected = ["A12", "B3", "D6", "D10"];
+            Assert.Equal(expected, result);
+        }
     }
 }

@@ -26,6 +26,7 @@ VistaFlix is a full-stack cinema web application for browsing the film programme
 - 🎥 Film programme with a date picker and screening details
 - 💺 Seat selection on a live seat map, up to 10 seats per order
 - 💳 Online payment with Stripe Checkout; seats are held for 15 minutes while you pay
+- ✉️ A confirmation e-mail with the seats and a link to the tickets after each purchase
 - 🎟️ My tickets, My orders and My account pages
 - 🛠️ Admin panel to add, edit and delete films and screenings
 - 🔐 Registration, login, logout and automatic session refresh
@@ -130,6 +131,10 @@ Database migrations run automatically before the backend starts.
 | `FRONTEND_PORT` | No | Public port, defaults to `8080` |
 | `STRIPE_SECRET_KEY` | No | Stripe secret key; online payment is off without it |
 | `STRIPE_WEBHOOK_SECRET` | No | Signing secret of the Stripe webhook endpoint |
+| `SMTP_HOST` | No | SMTP server for the purchase e-mails; e-mail is off without it |
+| `SMTP_PORT` | No | SMTP port, defaults to `587` |
+| `SMTP_USERNAME` / `SMTP_PASSWORD` | No | SMTP login, if the server needs one |
+| `EMAIL_FROM_ADDRESS` | No | Sender of the purchase e-mails, e.g. `tickets@example.com`; e-mail is off without it |
 
 ### Create an admin account
 
@@ -170,6 +175,11 @@ Stripe__SecretKey=sk_test_...
 Stripe__WebhookSecret=whsec_...
 # Only with an Organization API key (sk_org_...): the account it acts on
 Stripe__AccountId=acct_...
+# Optional: purchase confirmation e-mails (see E-mail below)
+Email__SmtpHost=localhost
+Email__SmtpPort=1025
+Email__Security=None
+Email__FromAddress=tickets@vistaflix.local
 ```
 
 Apply the migrations and start the API (`dotnet tool restore` installs the pinned `dotnet-ef`):
@@ -213,6 +223,18 @@ The success page asks Stripe for the payment status itself, so webhooks are opti
 ```bash
 stripe listen --forward-to localhost:5105/api/v1/orders/stripe-webhook
 ```
+
+### E-mail
+
+Once an order is paid, the customer gets an e-mail with the film, date, hall, seats, total and a link to the tickets. It is sent once per order, whether the webhook or the success page confirms the payment first. A mail server that fails is logged and doesn't affect the payment. Without `Email__SmtpHost` and `Email__FromAddress` nothing is sent.
+
+To read the e-mails locally, run [Mailpit](https://mailpit.axllent.org/), which catches everything and shows it at `http://localhost:8025`, and use the `Email__` settings above:
+
+```bash
+docker run --rm -p 1025:1025 -p 8025:8025 axllent/mailpit
+```
+
+In production, set `Email__Security` to `StartTls` (port 587) or `SslOnConnect` (port 465), so the login never travels unencrypted.
 
 ### Tests
 

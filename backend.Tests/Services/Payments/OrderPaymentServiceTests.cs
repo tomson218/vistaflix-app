@@ -4,6 +4,7 @@ using backend.Domain.MovieScreenings;
 using backend.Domain.Orders;
 using backend.Domain.Tickets;
 using backend.Domain.Users;
+using backend.Services.Email;
 using backend.Services.Payments;
 using backend.Tests.TestSupport;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +25,9 @@ namespace backend.Tests.Services.Payments
 
         public OrderPaymentServiceTests()
         {
-            service = new OrderPaymentService(db, Options.Create(new PaymentSettings()), new UnusedHttpClientFactory(), NullLogger<OrderPaymentService>.Instance);
+            service = new OrderPaymentService(db, Options.Create(new PaymentSettings()), new UnusedHttpClientFactory(),
+                new PurchaseConfirmationSender(db, new RecordingEmailSender(), Options.Create(new PaymentSettings()), NullLogger<PurchaseConfirmationSender>.Instance),
+                NullLogger<OrderPaymentService>.Instance);
 
             var movie = new Movie { Title = "Paper Moon Robots" };
             screening = new MovieScreening { Movie = movie, TicketPrice = 2500 };

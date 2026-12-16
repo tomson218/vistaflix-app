@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using backend.Services;
 
 namespace backend.IntegrationTests.TestSupport
 {
@@ -23,8 +24,13 @@ namespace backend.IntegrationTests.TestSupport
         public const string PaidStatus = "paid";
         public const string UnpaidStatus = "unpaid";
 
+        private static readonly TimeSpan GateTimeout = TimeSpan.FromSeconds(5);
+
         private readonly ConcurrentDictionary<string, FakeSession> sessions = new();
         private int lastSessionNumber;
+        private TaskCompletionSource? readGate;
+        private int readsToHold;
+        private int heldReads;
 
         /// <summary>Stripe answers a new session with an error (e.g. an invalid API key).</summary>
         public bool RefusesNewSessions { get; set; }
@@ -39,6 +45,18 @@ namespace backend.IntegrationTests.TestSupport
             sessions.Clear();
             RefusesNewSessions = false;
             RefusesToExpire = false;
+            readGate = null;
+        }
+
+        /// <summary>
+        /// Answers no session read until <paramref name="count"/> of them are waiting, so that many requests have all
+        /// loaded their order before any of them changes it: a race on demand.
+        /// </summary>
+        public void HoldSessionReadsUntil(int count)
+        {
+            readsToHold = count;
+            heldReads = 0;
+            readGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         }
 
         /// <summary>A session that already exists, for an order seeded straight into the database.</summary>
@@ -74,7 +92,7 @@ namespace backend.IntegrationTests.TestSupport
             return new SignedWebhook(payload, $"t={timestamp},v1={signature}");
         }
 
-        internal HttpResponseMessage Handle(HttpRequestMessage request)
+        internal async Task<HttpResponseMessage> HandleAsync(HttpRequestMessage request)
         {
             var path = request.RequestUri!.AbsolutePath;
             var isPost = request.Method == HttpMethod.Post;
@@ -90,9 +108,25 @@ namespace backend.IntegrationTests.TestSupport
             var read = SessionRoute().Match(path);
 
             if (request.Method == HttpMethod.Get && read.Success)
+            {
+                await WaitAtTheGateAsync();
                 return Ok(sessions[read.Groups["id"].Value]);
+            }
 
             return Error(HttpStatusCode.NotFound, $"The fake Stripe has no route for {request.Method} {path}.");
+        }
+
+        private async Task WaitAtTheGateAsync()
+        {
+            var gate = readGate;
+
+            if (gate.IsMissing())
+                return;
+
+            if (Interlocked.Increment(ref heldReads) >= readsToHold)
+                gate.TrySetResult();
+
+            await gate.Task.WaitAsync(GateTimeout);
         }
 
         private HttpResponseMessage CreateSession()
@@ -160,6 +194,6 @@ namespace backend.IntegrationTests.TestSupport
     public class FakeStripeHandler(FakeStripe stripe) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(stripe.Handle(request));
+            stripe.HandleAsync(request);
     }
 }

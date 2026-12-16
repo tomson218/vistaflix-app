@@ -8,6 +8,7 @@ namespace backend.IntegrationTests.TestSupport
         public Task InitializeAsync()
         {
             Api.Stripe.Reset();
+            Api.Mailbox.Reset();
             return Api.ResetDatabaseAsync();
         }
 

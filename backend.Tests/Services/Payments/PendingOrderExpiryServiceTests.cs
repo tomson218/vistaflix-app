@@ -4,6 +4,7 @@ using backend.Domain.MovieScreenings;
 using backend.Domain.Orders;
 using backend.Domain.Tickets;
 using backend.Domain.Users;
+using backend.Services.Email;
 using backend.Services.Payments;
 using backend.Tests.TestSupport;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,8 @@ namespace backend.Tests.Services.Payments
         private static ServiceProvider CreateServices(string databaseName) => new ServiceCollection()
             .AddDbContext<VistaFlixContext>(options => options.UseInMemoryDatabase(databaseName))
             .AddScoped<OrderPaymentService>()
+            .AddScoped<PurchaseConfirmationSender>()
+            .AddSingleton<IEmailSender, RecordingEmailSender>()
             .AddSingleton<IHttpClientFactory, UnusedHttpClientFactory>()
             .AddLogging()
             .Configure<PaymentSettings>(_ => { })

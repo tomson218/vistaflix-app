@@ -33,6 +33,10 @@ namespace backend.Shared.Seating
             return isKnownRow && isSeatNumberInRow;
         }
 
+        /// <summary>Row by row, then by seat number, so "D6" comes before "D10" (sortSeats in the frontend). Takes valid labels.</summary>
+        public static List<string> Sort(IEnumerable<string> labels) =>
+            labels.OrderBy(label => label[0]).ThenBy(label => int.Parse(label[1..])).ToList();
+
         // A letter followed by a one- or two-digit number, like "D6".
         private static bool IsSeatLabel(Match match) => match.Success;
     }
