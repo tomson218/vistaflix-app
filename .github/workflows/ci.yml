@@ -20,10 +20,6 @@ jobs:
     defaults:
       run:
         working-directory: backend
-    env:
-      TokenSigningKey: ci-placeholder-key-used-only-for-design-time
-      RefreshTokenSigningKey: ci-placeholder-key-used-only-for-design-time
-      CsrfSigningKey: ci-placeholder-key-used-only-for-design-time
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
