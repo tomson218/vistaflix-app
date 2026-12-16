@@ -58,7 +58,7 @@ bld.Services.AddScoped<OrderPaymentService>();
 bld.Services.AddHostedService<PendingOrderExpiryService>();
 
 bld.Services.AddDbContext<VistaFlixContext>(options =>
-    options.UseNpgsql(bld.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(bld.Configuration.GetConnectionString(VistaFlixContextFactory.ConnectionStringName)));
 
 bld.Services.AddCors(options =>
 {
