@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using backend.Features.Auth;
+using backend.Features.Auth.Google;
 using backend.Features.Auth.Login;
 using backend.Features.Auth.Register;
 using backend.IntegrationTests.TestSupport;
@@ -74,6 +75,41 @@ namespace backend.IntegrationTests.Features.Auth
             var result = await client.PostAsJsonAsync(Routes.Login, new LoginRequest(Email, TestData.Password), ApiFactory.Json);
 
             var expected = HttpStatusCode.Forbidden;
+            Assert.Equal(expected, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task Refresh_RenewsTheSession()
+        {
+            var user = TestData.User(Email);
+            await Api.SeedAsync(user);
+            var client = await Api.CreateClientForAsync(user);
+
+            var result = await client.PostAsync(Routes.Refresh, content: null);
+
+            var expected = HttpStatusCode.NoContent;
+            Assert.Equal(expected, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task Refresh_WithoutARefreshToken_IsUnauthorized()
+        {
+            var client = await Api.CreateAnonymousClientAsync();
+
+            var result = await client.PostAsync(Routes.Refresh, content: null);
+
+            var expected = HttpStatusCode.Unauthorized;
+            Assert.Equal(expected, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task GoogleLogin_WithoutAGoogleClientId_IsUnavailable()
+        {
+            var client = await Api.CreateAnonymousClientAsync();
+
+            var result = await client.PostAsJsonAsync(Routes.Google, new GoogleLoginRequest("not-a-google-token"), ApiFactory.Json);
+
+            var expected = HttpStatusCode.ServiceUnavailable;
             Assert.Equal(expected, result.StatusCode);
         }
     }

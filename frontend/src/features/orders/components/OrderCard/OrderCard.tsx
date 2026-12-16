@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card';
 import type { UserOrder } from '@/features/orders/types/Order';
 import { OrderHeading } from '@/features/orders/components/OrderCard/OrderHeading';
 import { OrderTotals } from '@/features/orders/components/OrderCard/OrderTotals';
+import { viewOrderTicketsLabel } from '@/features/orders/constants/orderText';
 import { orderTicketsPath } from '@/shared/constants/routes';
 
 // One past order: when it was placed, how many tickets it has and what it cost,
@@ -24,7 +25,7 @@ export const OrderCard = ({ order }: { order: UserOrder }) => {
 
 			<Link
 				to={orderTicketsUrl}
-				aria-label={`View tickets from order ${order.id}`}
+				aria-label={viewOrderTicketsLabel(order.id)}
 				className={buttonVariants({ variant: 'outline', size: 'sm', className: 'w-full sm:w-auto' })}>
 				View tickets <ChevronRight aria-hidden='true' />
 			</Link>

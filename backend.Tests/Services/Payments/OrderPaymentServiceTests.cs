@@ -24,7 +24,7 @@ namespace backend.Tests.Services.Payments
 
         public OrderPaymentServiceTests()
         {
-            service = new OrderPaymentService(db, Options.Create(new PaymentSettings()), NullLogger<OrderPaymentService>.Instance);
+            service = new OrderPaymentService(db, Options.Create(new PaymentSettings()), new UnusedHttpClientFactory(), NullLogger<OrderPaymentService>.Instance);
 
             var movie = new Movie { Title = "Paper Moon Robots" };
             screening = new MovieScreening { Movie = movie, TicketPrice = 2500 };

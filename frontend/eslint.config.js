@@ -7,7 +7,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
 	// src/components/ui contains generated shadcn components, src/api/generated the OpenAPI output.
-	globalIgnores(['dist', 'src/components/ui', 'src/api/generated']),
+	globalIgnores(['dist', 'coverage', 'src/components/ui', 'src/api/generated']),
 	{
 		files: ['**/*.{ts,tsx}'],
 		extends: [

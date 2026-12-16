@@ -54,7 +54,11 @@ public class OrderTests(ApiFactory api) : IntegrationTest(api)
 - **Every class** has `[Collection(ApiCollection.Name)]` and extends `IntegrationTest`: one shared API, tests run one at a time, and the database is emptied before each test.
 - **Arrange** with `TestData` and save one graph with `Api.SeedAsync(...)`. Check what the API saved with `Api.CreateDbContext()`.
 - **Clients:** `Api.CreateAnonymousClientAsync()` keeps cookies and sends the CSRF token; `Api.CreateClientForAsync(user)` also logs in. Routes live in `Routes`, JSON options in `ApiFactory.Json`.
-- **No Stripe:** online payment is off, and the background expiry job doesn't run.
+- **Stripe:** online payment is off on `Api`, and the background expiry job doesn't run. For payment tests, pass `Api.WithStripe` to `CreateClientForAsync` / `CreateAnonymousClientAsync`: the same API with payment on, whose Stripe calls go to `Api.Stripe` (`FakeStripe`). Arrange a session with `Api.Stripe.AddSession()`, let the customer pay with `Pay(sessionId)`, make Stripe refuse with `RefusesNewSessions` / `RefusesToExpire`, and build signed webhooks with `Webhook(eventType, sessionId)`. It is emptied before each test.
 - **Database:** the connection from `backend/.env.local` with the database swapped for `vistaflix_test`, or `ConnectionStrings__IntegrationTests`. The name must end with `_test`, because every run drops it and rebuilds it from the migrations.
 
 Run `dotnet test backend.IntegrationTests` (`-c Release` while the API runs). CI runs them against a PostgreSQL service container.
+
+## Coverage
+
+`bash scripts/backend-coverage.sh` runs the unit and integration tests with coverage, merges the two reports (EF migrations left out) and fails below 80% of the lines; set `MIN_COVERAGE` to try another bar. CI runs it in the integration test job. The HTML report is in `coverage/backend/report/index.html`.

@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { Mail, Phone, UserRound, type LucideIcon } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { NOT_GIVEN } from '@/features/users/constants/userText';
 import type { User } from '@/features/users/types/User';
 
 type ProfileLabel = 'Name' | 'E-mail' | 'Phone';
@@ -10,8 +11,6 @@ type ProfileField = {
 	value: string;
 	icon: LucideIcon;
 };
-
-const NOT_GIVEN = 'Not given';
 
 const getProfileFields = (user: User): ProfileField[] => [
 	{ label: 'Name', value: `${user.firstName} ${user.lastName}`.trim() || NOT_GIVEN, icon: UserRound },

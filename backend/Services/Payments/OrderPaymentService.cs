@@ -13,8 +13,15 @@ namespace backend.Services.Payments
     /// Keeps orders in step with their Stripe Checkout sessions: starts a payment, marks an order paid,
     /// and releases the seats of orders that weren't paid in time or were cancelled.
     /// </summary>
-    public class OrderPaymentService(VistaFlixContext db, IOptions<PaymentSettings> options, ILogger<OrderPaymentService> logger)
+    public class OrderPaymentService(
+        VistaFlixContext db,
+        IOptions<PaymentSettings> options,
+        IHttpClientFactory httpClientFactory,
+        ILogger<OrderPaymentService> logger)
     {
+        /// <summary>The named HttpClient that carries the Stripe API calls; the integration tests swap its handler for a fake Stripe.</summary>
+        public const string StripeHttpClientName = "Stripe";
+
         // Stripe keeps a Checkout session open for at least 30 minutes; the seat hold is shorter,
         // so the session is closed early (see ReconcileAsync) when the hold runs out.
         private static readonly TimeSpan MinimumCheckoutSessionLifetime = TimeSpan.FromMinutes(31);
@@ -33,6 +40,7 @@ namespace backend.Services.Payments
             ApiKey = settings.SecretKey,
             // Sent as the Stripe-Context header, which Organization API keys require.
             StripeContext = settings.AccountId.IsBlank() ? null : settings.AccountId,
+            HttpClient = new SystemNetHttpClient(httpClientFactory.CreateClient(StripeHttpClientName)),
         }));
 
         /// <summary>Opens a Stripe Checkout session for a pending order and returns the URL of Stripe's payment page.</summary>

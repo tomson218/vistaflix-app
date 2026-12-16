@@ -6,6 +6,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { SEATS_SEARCH_PARAM, toSeatsParam } from '@/features/booking/seatLayout';
 import { useCancelPaymentQuery } from '@/features/orders/api/queries/useCancelPaymentQuery';
 import { PaymentResult } from '@/features/orders/components/PaymentResult/PaymentResult';
+import { PAYMENT_CANCELLED_TITLE, TRY_AGAIN_LABEL } from '@/features/orders/constants/orderText';
 import { usePaymentOrderId } from '@/features/orders/hooks/usePaymentOrderId';
 import { OrderStatus } from '@/features/orders/types/Order';
 import NotFound from '@/routes/NotFound';
@@ -48,7 +49,7 @@ const PaymentCancelled = () => {
 	if (cancelQuery.isError) {
 		return (
 			<PageError
-				title='Payment cancelled'
+				title={PAYMENT_CANCELLED_TITLE}
 				message="You weren't charged. Your seats will be released automatically within 15 minutes."
 			/>
 		);
@@ -68,12 +69,12 @@ const PaymentCancelled = () => {
 	return (
 		<PaymentResult
 			icon={CircleX}
-			title='Payment cancelled'
+			title={PAYMENT_CANCELLED_TITLE}
 			actions={
 				<>
 					{hasSeatsToRetry && (
 						<Link to={orderSummaryUrl(movieScreeningId, seats)} className={buttonVariants()}>
-							Try again
+							{TRY_AGAIN_LABEL}
 						</Link>
 					)}
 					<BackToProgrammeLink variant='outline' />

@@ -4,6 +4,11 @@ import { useMeQuery } from '@/features/auth/api/queries/useMeQuery';
 import { useGetUserTicketsQuery } from '@/features/tickets/api/queries/useGetUserTicketsQuery';
 import { TicketSection } from '@/features/tickets/components/TicketSection/TicketSection';
 import { UserTicketsHeader } from '@/features/tickets/components/UserTicketsHeader/UserTicketsHeader';
+import {
+	NO_ORDER_TICKETS_DESCRIPTION,
+	NO_TICKETS_TITLE,
+	TICKETS_LOAD_ERROR_MESSAGE,
+} from '@/features/tickets/constants/ticketText';
 import { orderIdParamSchema } from '@/features/tickets/schemas/ticketSchema';
 import { TicketPeriod } from '@/features/tickets/types/Ticket';
 import { AccountPageNav } from '@/shared/components/AccountPageNav';
@@ -54,7 +59,7 @@ const UserTickets = () => {
 	}
 
 	if (hasError) {
-		return <PageError message="We couldn't load your tickets. Please try again later." />;
+		return <PageError message={TICKETS_LOAD_ERROR_MESSAGE} />;
 	}
 
 	const hasUpcomingTickets = upcomingQuery.data.pageInfo.totalCount > 0;
@@ -62,7 +67,7 @@ const UserTickets = () => {
 	const hasTickets = hasUpcomingTickets || hasPastTickets;
 	const isFilteredByOrder = orderId !== undefined;
 	const emptyDescription = isFilteredByOrder
-		? 'This order has no tickets.'
+		? NO_ORDER_TICKETS_DESCRIPTION
 		: 'Pick a screening from the programme and book your seats.';
 
 	return (
@@ -89,7 +94,7 @@ const UserTickets = () => {
 			) : (
 				<EmptyState
 					icon={Ticket}
-					title='No tickets yet'
+					title={NO_TICKETS_TITLE}
 					description={emptyDescription}
 					action={<BrowseScreeningsLink />}
 				/>
