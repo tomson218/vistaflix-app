@@ -67,7 +67,7 @@ bld.Services.AddScoped<PurchaseConfirmationSender>();
 bld.Services.AddScoped<TicketDocumentStore>();
 
 bld.Services.AddDbContext<VistaFlixContext>(options =>
-    options.UseNpgsql(bld.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(bld.Configuration.GetConnectionString(VistaFlixContextFactory.ConnectionStringName)));
 
 bld.Services.AddCors(options =>
 {

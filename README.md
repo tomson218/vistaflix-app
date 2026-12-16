@@ -117,7 +117,7 @@ The browser only talks to the `frontend` container. nginx serves the React app a
 
 5. Open [http://localhost:8080](http://localhost:8080).
 
-Database migrations run automatically before the backend starts.
+Database migrations run automatically before the backend starts. If the `migrate` service stops with "…SigningKey is missing or shorter than 32 characters", a signing key in `.env` is still `change-me` or too short: replace it with the output of `openssl rand -hex 48` and run `docker compose up --build` again.
 
 ### Environment variables
 
