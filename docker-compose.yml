@@ -12,8 +12,15 @@ x-backend-environment: &backend-environment
   Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
   # Only with an Organization API key: the account (acct_...) it acts on.
   Stripe__AccountId: ${STRIPE_ACCOUNT_ID:-}
-  # Where Stripe sends the user back after paying.
+  # Where Stripe sends the user back after paying, and where the purchase e-mail links to.
   Stripe__FrontendBaseUrl: http://localhost:${FRONTEND_PORT:-8080}
+  # Optional: leave SMTP_HOST empty to send no purchase confirmation e-mails.
+  Email__SmtpHost: ${SMTP_HOST:-}
+  Email__SmtpPort: ${SMTP_PORT:-587}
+  Email__Security: ${SMTP_SECURITY:-StartTls}
+  Email__Username: ${SMTP_USERNAME:-}
+  Email__Password: ${SMTP_PASSWORD:-}
+  Email__FromAddress: ${EMAIL_FROM_ADDRESS:-}
 
 services:
   db:

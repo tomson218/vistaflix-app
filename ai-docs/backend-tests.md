@@ -55,6 +55,7 @@ public class OrderTests(ApiFactory api) : IntegrationTest(api)
 - **Arrange** with `TestData` and save one graph with `Api.SeedAsync(...)`. Check what the API saved with `Api.CreateDbContext()`.
 - **Clients:** `Api.CreateAnonymousClientAsync()` keeps cookies and sends the CSRF token; `Api.CreateClientForAsync(user)` also logs in. Routes live in `Routes`, JSON options in `ApiFactory.Json`.
 - **Stripe:** online payment is off on `Api`, and the background expiry job doesn't run. For payment tests, pass `Api.WithStripe` to `CreateClientForAsync` / `CreateAnonymousClientAsync`: the same API with payment on, whose Stripe calls go to `Api.Stripe` (`FakeStripe`). Arrange a session with `Api.Stripe.AddSession()`, let the customer pay with `Pay(sessionId)`, make Stripe refuse with `RefusesNewSessions` / `RefusesToExpire`, and build signed webhooks with `Webhook(eventType, sessionId)`. It is emptied before each test.
+- **E-mail:** nothing leaves the API. `Api.Mailbox` keeps every e-mail it sends (`Sent`); `Fails = true` acts like an unreachable mail server. In unit tests, use `RecordingEmailSender`, or `FakeSmtpServer` to check what really goes over SMTP.
 - **Database:** the connection from `backend/.env.local` with the database swapped for `vistaflix_test`, or `ConnectionStrings__IntegrationTests`. The name must end with `_test`, because every run drops it and rebuilds it from the migrations.
 
 Run `dotnet test backend.IntegrationTests` (`-c Release` while the API runs). CI runs them against a PostgreSQL service container.

@@ -25,6 +25,8 @@ namespace backend.IntegrationTests.TestSupport
 
         public static string Order(int id) => $"{Orders}/{id}";
 
+        public static string TicketsPdf(int orderId) => $"{Order(orderId)}/tickets-pdf";
+
         public static string ConfirmPayment(int orderId) => $"{Order(orderId)}/payment/confirm";
 
         public static string CancelPayment(int orderId) => $"{Order(orderId)}/payment/cancel";

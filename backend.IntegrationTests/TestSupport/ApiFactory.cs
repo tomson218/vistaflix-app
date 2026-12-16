@@ -6,6 +6,7 @@ using backend.Domain.Users;
 using backend.Features.Auth.Csrf;
 using backend.Features.Auth.Login;
 using backend.Services;
+using backend.Services.Email;
 using backend.Services.Payments;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -13,6 +14,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace backend.IntegrationTests.TestSupport
 {
@@ -39,6 +41,9 @@ namespace backend.IntegrationTests.TestSupport
 
         private readonly string connectionString = TestDatabaseConnection.Resolve();
         private WebApplicationFactory<Program>? withStripe;
+
+        /// <summary>Every e-mail the API sends; emptied before each test.</summary>
+        public FakeMailbox Mailbox { get; } = new();
 
         /// <summary>The Stripe that <see cref="WithStripe"/> talks to; emptied before each test.</summary>
         public FakeStripe Stripe { get; } = new();
@@ -87,6 +92,10 @@ namespace backend.IntegrationTests.TestSupport
                 // The background job that releases expired seat holds would change orders while a test reads them.
                 var expiryService = services.Single(service => service.ImplementationType == typeof(PendingOrderExpiryService));
                 services.Remove(expiryService);
+
+                // E-mails stay in the test's mailbox instead of going to an SMTP server.
+                services.RemoveAll<IEmailSender>();
+                services.AddSingleton<IEmailSender>(Mailbox);
             });
         }
 

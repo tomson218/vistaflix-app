@@ -5,11 +5,12 @@ import { Card } from '@/components/ui/card';
 import type { UserOrder } from '@/features/orders/types/Order';
 import { OrderHeading } from '@/features/orders/components/OrderCard/OrderHeading';
 import { OrderTotals } from '@/features/orders/components/OrderCard/OrderTotals';
+import { DownloadTicketsPdfButton } from '@/features/orders/components/OrderCard/DownloadTicketsPdfButton';
 import { viewOrderTicketsLabel } from '@/features/orders/constants/orderText';
 import { orderTicketsPath } from '@/shared/constants/routes';
 
 // One past order: when it was placed, how many tickets it has and what it cost,
-// with a link to its tickets.
+// with a link to its tickets and their PDF.
 export const OrderCard = ({ order }: { order: UserOrder }) => {
 	const orderTicketsUrl = orderTicketsPath(order.id);
 
@@ -22,6 +23,8 @@ export const OrderCard = ({ order }: { order: UserOrder }) => {
 
 			<OrderHeading orderId={order.id} createdAt={order.createdAt} />
 			<OrderTotals ticketCount={order.ticketCount} totalAmount={order.totalAmount} />
+
+			<DownloadTicketsPdfButton orderId={order.id} />
 
 			<Link
 				to={orderTicketsUrl}
