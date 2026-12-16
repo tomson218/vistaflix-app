@@ -49,6 +49,14 @@ From signing up to paying for seats and getting the tickets by e-mail, in the or
 | **9. My orders**<br>![My orders](docs/screenshots/09-my-orders.png) | **10. My account**<br>![My account](docs/screenshots/10-my-account.png) |
 | **11. The confirmation e-mail, with the tickets attached**<br>![Confirmation e-mail in Mailpit with the PDF attachment](docs/screenshots/11-confirmation-email.png) | **12. The tickets PDF, one page and QR code per seat**<br>![Tickets PDF with a QR code](docs/screenshots/12-tickets-pdf.png) |
 
+### On a phone
+
+On narrow screens the links to every account page and **Log out** sit behind a hamburger button, on the programme and on the account pages alike. The page you are on is highlighted.
+
+| | |
+|---|---|
+| **My orders on a phone**<br>![My orders on a phone, with the hamburger button](docs/screenshots/mobile-01-my-orders.png) | **The menu, open**<br>![Open menu with My tickets, My orders, My account and Log out](docs/screenshots/mobile-02-menu.png) |
+
 ### Admin panel
 
 Admins see **Admin** in the header and manage the programme there.

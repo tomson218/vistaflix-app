@@ -11,13 +11,6 @@ import { PageLoading } from '@/shared/components/PageLoading';
 import { PageTitle } from '@/shared/components/PageTitle';
 import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination';
 import { usePageParam } from '@/shared/hooks/usePageParam';
-import { ACCOUNT_PATH, TICKETS_PATH } from '@/shared/constants/routes';
-import type { AccountPageLink } from '@/shared/types/AccountLink';
-
-const ACCOUNT_PAGE_LINKS: AccountPageLink[] = [
-	{ to: TICKETS_PATH, label: 'My tickets' },
-	{ to: ACCOUNT_PATH, label: 'My account' },
-];
 
 const UserOrders = () => {
 	const { data: me } = useMeQuery();
@@ -36,7 +29,7 @@ const UserOrders = () => {
 
 	return (
 		<main className='container mx-auto max-w-3xl space-y-8 px-4 py-6'>
-			<AccountPageNav links={ACCOUNT_PAGE_LINKS} />
+			<AccountPageNav />
 			<PageTitle title={MY_ORDERS_TITLE} description='Your orders, newest first.' />
 
 			{hasOrders ? (

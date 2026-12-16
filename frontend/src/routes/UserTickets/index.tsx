@@ -17,14 +17,8 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { PageError } from '@/shared/components/PageError';
 import { PageLoading } from '@/shared/components/PageLoading';
 import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination';
-import { ACCOUNT_PATH, ORDERS_PATH, ORDER_TICKETS_SEARCH_PARAM } from '@/shared/constants/routes';
+import { ORDER_TICKETS_SEARCH_PARAM } from '@/shared/constants/routes';
 import { usePageParam } from '@/shared/hooks/usePageParam';
-import type { AccountPageLink } from '@/shared/types/AccountLink';
-
-const ACCOUNT_PAGE_LINKS: AccountPageLink[] = [
-	{ to: ORDERS_PATH, label: 'My orders' },
-	{ to: ACCOUNT_PATH, label: 'My account' },
-];
 
 const UserTickets = () => {
 	const { data: me } = useMeQuery();
@@ -72,7 +66,7 @@ const UserTickets = () => {
 
 	return (
 		<main className='container mx-auto max-w-3xl space-y-8 px-4 py-6'>
-			<AccountPageNav links={ACCOUNT_PAGE_LINKS} />
+			<AccountPageNav />
 			<UserTicketsHeader orderId={orderId} />
 
 			{hasTickets ? (
