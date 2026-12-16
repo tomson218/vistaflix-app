@@ -30,6 +30,10 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-vistaflix}
       POSTGRES_USER: ${POSTGRES_USER:-vistaflix}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    # Only on this computer (127.0.0.1), for a database client such as pgAdmin or DBeaver. Published on all
+    # interfaces, the database would be open to the whole network, and on Linux Docker bypasses ufw/firewalld.
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -56,6 +60,10 @@ services:
     environment:
       <<: *backend-environment
       ASPNETCORE_ENVIRONMENT: Production
+    # Only on this computer, to call the API directly (curl, Postman). The app itself goes through the
+    # frontend's nginx at /api, so it doesn't need this port.
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8081}:8080"
     depends_on:
       migrate:
         condition: service_completed_successfully

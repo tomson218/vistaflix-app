@@ -117,7 +117,9 @@ The browser only talks to the `frontend` container. nginx serves the React app a
 
 5. Open [http://localhost:8080](http://localhost:8080).
 
-Database migrations run automatically before the backend starts. If the `migrate` service stops with "…SigningKey is missing or shorter than 32 characters", a signing key in `.env` is still `change-me` or too short: replace it with the output of `openssl rand -hex 48` and run `docker compose up --build` again.
+Database migrations run automatically before the backend starts.
+
+The app is served on `FRONTEND_PORT`; its nginx passes `/api` on to the backend inside Docker. The API (`http://localhost:8081`) and PostgreSQL (`localhost:5433`, user and password from `.env`) are also published, but only on `127.0.0.1`, so other computers can't reach them. On a server, keep it that way: published on all interfaces, the database would be open to the network, and on Linux Docker bypasses ufw/firewalld. If the `migrate` service stops with "…SigningKey is missing or shorter than 32 characters", a signing key in `.env` is still `change-me` or too short: replace it with the output of `openssl rand -hex 48` and run `docker compose up --build` again.
 
 ### Environment variables
 
@@ -130,6 +132,8 @@ Database migrations run automatically before the backend starts. If the `migrate
 | `POSTGRES_DB` | No | Database name, defaults to `vistaflix` |
 | `POSTGRES_USER` | No | Database user, defaults to `vistaflix` |
 | `FRONTEND_PORT` | No | Public port, defaults to `8080` |
+| `BACKEND_PORT` | No | The API on this computer only (`127.0.0.1`), defaults to `8081` |
+| `DB_PORT` | No | PostgreSQL on this computer only (`127.0.0.1`), defaults to `5433` |
 | `STRIPE_SECRET_KEY` | No | Stripe secret key; online payment is off without it |
 | `STRIPE_WEBHOOK_SECRET` | No | Signing secret of the Stripe webhook endpoint |
 | `SMTP_HOST` | No | SMTP server for the purchase e-mails; e-mail is off without it |
