@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -31,6 +31,15 @@ import {
 import { customer, movie, screening } from '@/test/fixtures';
 import { apiUrl, loggedInAs, pageOf, server, setupMockApi } from '@/test/mockApi';
 import { renderApp } from '@/test/renderApp';
+import { LOG_OUT_LABEL } from '@/features/auth/constants/authText';
+import {
+	ACCOUNT_NAV_LABEL,
+	MENU_NAV_LABEL,
+	MY_ACCOUNT_LABEL,
+	MY_ORDERS_LABEL,
+	MY_TICKETS_LABEL,
+	OPEN_MENU_LABEL,
+} from '@/shared/constants/navText';
 
 setupMockApi();
 
@@ -257,5 +266,60 @@ describe('My account', () => {
 
 		const result = await screen.findByRole('heading', { name: MY_ORDERS_TITLE });
 		expect(result).toBeInTheDocument();
+	});
+});
+
+describe('the account pages navigation', () => {
+	const ACCOUNT_PAGE_LABELS = [MY_TICKETS_LABEL, MY_ORDERS_LABEL, MY_ACCOUNT_LABEL];
+
+	const renderOrdersPage = () => {
+		server.use(
+			loggedInAs(customer),
+			http.get(apiUrl(`/api/v1/orders/users/${customer.id}`), () => HttpResponse.json(pageOf([]))),
+		);
+		return renderApp(ORDERS_PATH);
+	};
+
+	const linkNames = (navName: string) =>
+		within(screen.getByRole('navigation', { name: navName }))
+			.getAllByRole('link')
+			.map(link => link.textContent);
+
+	it('lists every account page, the current one included', async () => {
+		renderOrdersPage();
+		await screen.findByText(NO_ORDERS_TITLE);
+
+		const result = linkNames(ACCOUNT_NAV_LABEL);
+
+		expect(result).toEqual(ACCOUNT_PAGE_LABELS);
+	});
+
+	it('marks the current page', async () => {
+		renderOrdersPage();
+		await screen.findByText(NO_ORDERS_TITLE);
+
+		const nav = within(screen.getByRole('navigation', { name: ACCOUNT_NAV_LABEL }));
+		const result = nav.getByRole('link', { current: 'page' });
+
+		expect(result).toHaveTextContent(MY_ORDERS_LABEL);
+	});
+
+	it('offers every account page in the hamburger menu', async () => {
+		const app = renderOrdersPage();
+
+		await app.user.click(await screen.findByRole('button', { name: OPEN_MENU_LABEL }));
+
+		const result = linkNames(MENU_NAV_LABEL);
+		expect(result).toEqual(ACCOUNT_PAGE_LABELS);
+	});
+
+	it('offers log out in the hamburger menu', async () => {
+		const app = renderOrdersPage();
+
+		await app.user.click(await screen.findByRole('button', { name: OPEN_MENU_LABEL }));
+
+		const menu = within(screen.getByRole('navigation', { name: MENU_NAV_LABEL }));
+		const result = menu.getByRole('button', { name: LOG_OUT_LABEL });
+		expect(result).toBeVisible();
 	});
 });

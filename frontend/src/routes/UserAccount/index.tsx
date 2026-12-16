@@ -6,13 +6,6 @@ import { AccountPageNav } from '@/shared/components/AccountPageNav';
 import { PageError } from '@/shared/components/PageError';
 import { PageLoading } from '@/shared/components/PageLoading';
 import { PageTitle } from '@/shared/components/PageTitle';
-import { ORDERS_PATH, TICKETS_PATH } from '@/shared/constants/routes';
-import type { AccountPageLink } from '@/shared/types/AccountLink';
-
-const ACCOUNT_PAGE_LINKS: AccountPageLink[] = [
-	{ to: TICKETS_PATH, label: 'My tickets' },
-	{ to: ORDERS_PATH, label: 'My orders' },
-];
 
 const UserAccount = () => {
 	const { data: me } = useMeQuery();
@@ -28,7 +21,7 @@ const UserAccount = () => {
 
 	return (
 		<main className='container mx-auto max-w-3xl space-y-8 px-4 py-6'>
-			<AccountPageNav links={ACCOUNT_PAGE_LINKS} />
+			<AccountPageNav />
 			<PageTitle title={MY_ACCOUNT_TITLE} description='Your contact details.' />
 			<ProfileDetails user={userQuery.data} />
 		</main>
