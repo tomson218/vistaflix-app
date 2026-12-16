@@ -54,6 +54,7 @@ bld.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
 // Online payment with Stripe Checkout; off until Stripe__SecretKey is configured.
 bld.Services.Configure<PaymentSettings>(bld.Configuration.GetSection(PaymentSettings.SectionName));
+bld.Services.AddHttpClient(OrderPaymentService.StripeHttpClientName);
 bld.Services.AddScoped<OrderPaymentService>();
 bld.Services.AddHostedService<PendingOrderExpiryService>();
 
