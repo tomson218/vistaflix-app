@@ -25,6 +25,8 @@ expect(result).toBe(expected);
 
 Run `pnpm test` (unit and integration tests), or `pnpm test:watch` while working. CI runs them too.
 
+`pnpm test:coverage` also measures coverage and fails below 80% of the lines and statements (thresholds in `vite.config.ts`; generated API code and the shadcn primitives in `components/ui` are left out). CI runs this one. The report is in `coverage/index.html`.
+
 ## Integration tests
 
 `*.integration.test.tsx` next to the page a flow starts from (`routes/SeatPicker/SeatPicker.integration.test.tsx`). They render the whole app with `renderApp(url)`: the real routes, route guards, axios interceptors and the same TanStack Query client as `main.tsx`. Only the server is fake: [MSW](https://mswjs.io) answers the requests.

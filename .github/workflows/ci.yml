@@ -39,7 +39,7 @@ jobs:
           dotnet ef migrations has-pending-model-changes --configuration Release --no-build
 
   integration-tests:
-    name: Backend integration tests
+    name: Backend integration tests and coverage
     runs-on: ubuntu-latest
     # A throwaway PostgreSQL for this job only; the tests drop and rebuild their database from the migrations.
     services:
@@ -63,7 +63,16 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet test backend.IntegrationTests --configuration Release
+      # Runs the unit and the integration tests with coverage and fails below 80% of the lines.
+      - name: Run the tests with coverage
+        run: bash scripts/backend-coverage.sh
+      - name: Keep the coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: coverage/backend/report
+          if-no-files-found: ignore
 
   frontend:
     name: Frontend lint, tests and build
@@ -84,7 +93,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint
       - run: pnpm run format:check
-      - run: pnpm run test
+      # Fails below 80% of the lines (thresholds in vite.config.ts).
+      - run: pnpm run test:coverage
+      - name: Keep the coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: frontend/coverage
+          if-no-files-found: ignore
       - run: pnpm run build
 
   e2e-tests:
