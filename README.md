@@ -26,7 +26,7 @@ VistaFlix is a full-stack cinema web application for browsing the film programme
 - 🎥 Film programme with a date picker and screening details
 - 💺 Seat selection on a live seat map, up to 10 seats per order
 - 💳 Online payment with Stripe Checkout; seats are held for 15 minutes while you pay
-- ✉️ A confirmation e-mail with the seats and a link to the tickets after each purchase
+- ✉️ A confirmation e-mail after each purchase, with the tickets attached as a PDF (one page and QR code per seat), which can be downloaded again from My orders
 - 🎟️ My tickets, My orders and My account pages
 - 🛠️ Admin panel to add, edit and delete films and screenings
 - 🔐 Registration, login, logout and automatic session refresh
@@ -226,13 +226,15 @@ stripe listen --forward-to localhost:5105/api/v1/orders/stripe-webhook
 
 ### E-mail
 
-Once an order is paid, the customer gets an e-mail with the film, date, hall, seats, total and a link to the tickets. It is sent once per order, whether the webhook or the success page confirms the payment first. A mail server that fails is logged and doesn't affect the payment. Without `Email__SmtpHost` and `Email__FromAddress` nothing is sent.
+Once an order is paid, the customer gets an e-mail with the film, date, hall, seats, total and a link to the tickets, and the tickets as a PDF attachment: one page per seat, with a QR code that names the ticket, order and seat. It is sent once per order, whether the webhook or the success page confirms the payment first. A mail server that fails is logged and doesn't affect the payment. Without `Email__SmtpHost` and `Email__FromAddress` nothing is sent.
 
 To read the e-mails locally, run [Mailpit](https://mailpit.axllent.org/), which catches everything and shows it at `http://localhost:8025`, and use the `Email__` settings above:
 
 ```bash
 docker run --rm -p 1025:1025 -p 8025:8025 axllent/mailpit
 ```
+
+The PDF is made with [QuestPDF](https://www.questpdf.com/) and stored in PostgreSQL (`TicketDocuments`, a `bytea` blob per order), so the e-mail and every later download from My orders (`GET /orders/{id}/tickets-pdf`) hand out the same file. Orders paid before this get their PDF made and stored on the first download. If the PDF can't be made, the e-mail goes without it. QuestPDF's Community license is free for companies with under $1M yearly revenue; a bigger one needs a paid license.
 
 In production, set `Email__Security` to `StartTls` (port 587) or `SslOnConnect` (port 465), so the login never travels unencrypted.
 
@@ -265,7 +267,7 @@ All routes are prefixed with `/api/v1`.
 | `POST`, `PUT`, `DELETE` | `/movieScreenings`, `/movieScreenings/{id}` | Admin |
 | `GET` | `/users`, `/orders`, `/tickets` | Admin |
 | `GET` | `/users/{id}` | Account owner or admin |
-| `GET` | `/orders/{id}`, `/orders/users/{id}` | Order owner or admin |
+| `GET` | `/orders/{id}`, `/orders/users/{id}`, `/orders/{id}/tickets-pdf` | Order owner or admin |
 | `GET` | `/tickets/{id}` | Ticket owner or admin |
 | `POST` | `/orders/checkout` | Logged in |
 | `POST` | `/orders/{id}/payment/confirm`, `/orders/{id}/payment/cancel` | Order owner or admin |
@@ -356,7 +358,7 @@ vistaflix-app/
 
 1. [ ] No double booking under load: a test that books the same seat from two requests at once, and a k6 load test with the results here
 2. [ ] Monitoring: structured logging (Serilog), `/health` checks, and Prometheus + Grafana in Docker Compose
-3. [ ] E-mail tickets with a QR code (tried locally with Mailpit) and a check-in page that marks a ticket as used
+3. [ ] A check-in page that scans the QR code on the e-mailed tickets and marks a ticket as used
 4. [ ] Decision records in `docs/adr/` and a short demo video at the top of this README
 
 ### Later

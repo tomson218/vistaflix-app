@@ -6,6 +6,7 @@ using backend.Domain.Tickets;
 using backend.Domain.Users;
 using backend.Services.Email;
 using backend.Services.Payments;
+using backend.Services.Tickets;
 using backend.Tests.TestSupport;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +23,7 @@ namespace backend.Tests.Services.Payments
             .AddDbContext<VistaFlixContext>(options => options.UseInMemoryDatabase(databaseName))
             .AddScoped<OrderPaymentService>()
             .AddScoped<PurchaseConfirmationSender>()
+            .AddScoped<TicketDocumentStore>()
             .AddSingleton<IEmailSender, RecordingEmailSender>()
             .AddSingleton<IHttpClientFactory, UnusedHttpClientFactory>()
             .AddLogging()

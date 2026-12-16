@@ -6,6 +6,7 @@ using backend.Domain.Tickets;
 using backend.Domain.Users;
 using backend.Services.Email;
 using backend.Services.Payments;
+using backend.Services.Tickets;
 using backend.Tests.TestSupport;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -20,7 +21,7 @@ namespace backend.Tests.Services.Email
 
         public PurchaseConfirmationSenderTests()
         {
-            sender = new PurchaseConfirmationSender(db, emailSender, Options.Create(new PaymentSettings()),
+            sender = new PurchaseConfirmationSender(db, emailSender, new TicketDocumentStore(db), Options.Create(new PaymentSettings()),
                 NullLogger<PurchaseConfirmationSender>.Instance);
         }
 
@@ -61,6 +62,29 @@ namespace backend.Tests.Services.Email
             await sender.SendAsync(orderId, CancellationToken.None);
 
             Assert.Contains("Seats D6, D10", emailSender.Sent.Single().TextBody);
+        }
+
+        [Fact]
+        public async Task SendAsync_AttachesTheTicketsPdf()
+        {
+            var orderId = AddPaidOrder("D6");
+
+            await sender.SendAsync(orderId, CancellationToken.None);
+
+            var result = emailSender.Sent.Single().Attachments.Single();
+            Assert.Equal((TicketPdf.FileName(orderId), TicketPdf.ContentType), (result.FileName, result.ContentType));
+        }
+
+        [Fact]
+        public async Task SendAsync_StoresTheAttachedPdf()
+        {
+            var orderId = AddPaidOrder("D6");
+
+            await sender.SendAsync(orderId, CancellationToken.None);
+
+            var result = db.TicketDocuments.Single(d => d.OrderId == orderId).Content;
+            var expected = emailSender.Sent.Single().Attachments.Single().Content;
+            Assert.Equal(expected, result);
         }
 
         [Fact]

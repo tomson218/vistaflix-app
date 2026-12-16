@@ -45,6 +45,18 @@ namespace backend.Tests.Services.Email
         }
 
         [Fact]
+        public async Task SendAsync_AttachesTheFiles()
+        {
+            await using var server = new FakeSmtpServer();
+            var message = Message with { Attachments = [new EmailAttachment("tickets.pdf", "application/pdf", [1, 2, 3])] };
+
+            await CreateSender(SettingsFor(server)).SendAsync(message, CancellationToken.None);
+
+            var result = await server.ReceivedMessage;
+            Assert.Contains("Content-Type: application/pdf; name=tickets.pdf", result);
+        }
+
+        [Fact]
         public async Task SendAsync_WithoutAnSmtpServer_SendsNothing()
         {
             var sender = CreateSender(new EmailSettings());

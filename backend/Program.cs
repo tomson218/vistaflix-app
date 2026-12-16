@@ -7,6 +7,7 @@ using backend.Domain;
 using backend.Domain.Users;
 using backend.Services;
 using backend.Services.Email;
+using backend.Services.Tickets;
 using backend.Services.Payments;
 using FastEndpoints.Security;
 using System.Text.Json.Serialization;
@@ -63,6 +64,7 @@ bld.Services.AddHostedService<PendingOrderExpiryService>();
 bld.Services.Configure<EmailSettings>(bld.Configuration.GetSection(EmailSettings.SectionName));
 bld.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 bld.Services.AddScoped<PurchaseConfirmationSender>();
+bld.Services.AddScoped<TicketDocumentStore>();
 
 bld.Services.AddDbContext<VistaFlixContext>(options =>
     options.UseNpgsql(bld.Configuration.GetConnectionString("DefaultConnection")));

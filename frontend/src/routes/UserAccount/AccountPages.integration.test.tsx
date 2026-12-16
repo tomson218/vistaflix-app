@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
 	MY_ORDERS_TITLE,
 	NO_ORDERS_TITLE,
+	TICKETS_PDF_ERROR_MESSAGE,
+	downloadTicketsPdfLabel,
 	orderHeading,
+	ticketsPdfFileName,
 	viewOrderTicketsLabel,
 } from '@/features/orders/constants/orderText';
 import type { UserOrder } from '@/features/orders/types/Order';
@@ -146,6 +149,60 @@ describe('My orders', () => {
 
 		const result = await screen.findByRole('heading', { name: MY_TICKETS_TITLE });
 		expect(result).toBeInTheDocument();
+	});
+
+	describe('tickets PDF', () => {
+		const ordersHandler = http.get(apiUrl(`/api/v1/orders/users/${customer.id}`), () =>
+			HttpResponse.json(pageOf([order])),
+		);
+		const pdfUrl = apiUrl(`/api/v1/orders/${order.id}/tickets-pdf`);
+
+		// jsdom can't download files, so the object URL is stubbed and each saved file name recorded.
+		const recordDownloads = () => {
+			const savedFileNames: string[] = [];
+			vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:tickets');
+			vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+			vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+				savedFileNames.push(this.download);
+			});
+			return savedFileNames;
+		};
+
+		afterEach(() => {
+			vi.restoreAllMocks();
+		});
+
+		it("saves the order's tickets as a PDF", async () => {
+			server.use(
+				loggedInAs(customer),
+				ordersHandler,
+				http.get(
+					pdfUrl,
+					() => new HttpResponse(new Blob(['%PDF']), { headers: { 'Content-Type': 'application/pdf' } }),
+				),
+			);
+			const savedFileNames = recordDownloads();
+			const app = renderApp(ORDERS_PATH);
+
+			await app.user.click(await screen.findByRole('button', { name: downloadTicketsPdfLabel(order.id) }));
+
+			const expected = [ticketsPdfFileName(order.id)];
+			await vi.waitFor(() => expect(savedFileNames).toEqual(expected));
+		});
+
+		it('says so when the download fails', async () => {
+			server.use(
+				loggedInAs(customer),
+				ordersHandler,
+				http.get(pdfUrl, () => new HttpResponse(null, { status: 500 })),
+			);
+			const app = renderApp(ORDERS_PATH);
+
+			await app.user.click(await screen.findByRole('button', { name: downloadTicketsPdfLabel(order.id) }));
+
+			const result = await screen.findByRole('alert');
+			expect(result).toHaveTextContent(TICKETS_PDF_ERROR_MESSAGE);
+		});
 	});
 
 	it('says so when there are no orders yet', async () => {

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using backend.Domain;
 using backend.Services.Payments;
+using backend.Services.Tickets;
 using backend.Shared.Seating;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -15,6 +16,7 @@ namespace backend.Services.Email
     public class PurchaseConfirmationSender(
         VistaFlixContext db,
         IEmailSender emailSender,
+        TicketDocumentStore ticketDocuments,
         IOptions<PaymentSettings> paymentOptions,
         ILogger<PurchaseConfirmationSender> logger)
     {
@@ -38,7 +40,8 @@ namespace backend.Services.Email
 
                 var seats = SeatLayout.Sort(order.Tickets.Select(t => t.Seating));
                 var screening = order.Tickets[0].MovieScreening;
-                var message = PurchaseConfirmationEmail.Compose(order, order.User, screening, seats, paymentOptions.Value.FrontendBaseUrl);
+                var ticketsPdf = await TicketsPdfAttachmentAsync(order, ct);
+                var message = PurchaseConfirmationEmail.Compose(order, order.User, screening, seats, paymentOptions.Value.FrontendBaseUrl, ticketsPdf);
 
                 await emailSender.SendAsync(message, ct);
 
@@ -47,6 +50,22 @@ namespace backend.Services.Email
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 logger.LogError(exception, "Sending the confirmation e-mail for order {OrderId} failed.", orderId);
+            }
+        }
+
+        // Without the PDF the e-mail still says what was bought and links to the tickets, so it goes out anyway.
+        private async Task<EmailAttachment?> TicketsPdfAttachmentAsync(Order order, CancellationToken ct)
+        {
+            try
+            {
+                var document = await ticketDocuments.GetOrCreateAsync(order, ct);
+
+                return new EmailAttachment(document.FileName, document.ContentType, document.Content);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                logger.LogError(exception, "Making the tickets PDF for order {OrderId} failed, so the e-mail goes without it.", order.Id);
+                return null;
             }
         }
 

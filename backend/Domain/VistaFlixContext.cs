@@ -1,5 +1,6 @@
 using backend.Domain.Movies;
 using backend.Domain.MovieScreenings;
+using backend.Domain.TicketDocuments;
 using backend.Domain.Tickets;
 using backend.Domain.Users;
 using backend.Domain.Orders;
@@ -13,6 +14,7 @@ namespace backend.Domain
         public DbSet<MovieScreening> MovieScreenings { get; set; }
         public DbSet<Order> Orders { get; set; }
         public DbSet<Ticket> Tickets { get; set; }
+        public DbSet<TicketDocument> TicketDocuments { get; set; }
         public DbSet<User> Users { get; set; }
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -56,6 +58,13 @@ namespace backend.Domain
             // Finds pending orders whose seat hold has run out.
             modelBuilder.Entity<Order>()
                 .HasIndex(o => new { o.Status, o.ExpiresAt });
+
+            // One tickets PDF per order, deleted with it.
+            modelBuilder.Entity<TicketDocument>()
+                .HasOne(d => d.Order)
+                .WithOne()
+                .HasForeignKey<TicketDocument>(d => d.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Movie>()
                 .ToTable(t =>

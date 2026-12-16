@@ -4,6 +4,8 @@ using backend.Domain.Users;
 using backend.Features.Orders;
 using backend.IntegrationTests.TestSupport;
 using backend.Services.Email;
+using backend.Services.Tickets;
+using Microsoft.EntityFrameworkCore;
 using Stripe;
 using Order = backend.Domain.Orders.Order;
 
@@ -76,6 +78,32 @@ namespace backend.IntegrationTests.Features.Orders
             var result = Api.Mailbox.Sent.Single().Subject;
             var expected = PurchaseConfirmationEmail.Subject(order.Tickets[0].MovieScreening);
             Assert.Equal(expected, result);
+        }
+
+        [Fact]
+        public async Task TheEmail_CarriesTheTicketsPdf()
+        {
+            var (order, client) = await ArrangePendingOrderAsync();
+            Api.Stripe.Pay(order.StripeCheckoutSessionId!);
+
+            await ConfirmAsync(client, order);
+
+            var result = Api.Mailbox.Sent.Single().Attachments.Single();
+            Assert.Equal((TicketPdf.FileName(order.Id), TicketPdf.ContentType), (result.FileName, result.ContentType));
+        }
+
+        [Fact]
+        public async Task PayingAnOrder_StoresTheEmailedPdf()
+        {
+            var (order, client) = await ArrangePendingOrderAsync();
+            Api.Stripe.Pay(order.StripeCheckoutSessionId!);
+
+            await ConfirmAsync(client, order);
+
+            await using var db = Api.CreateDbContext();
+            var result = await db.TicketDocuments.SingleAsync(d => d.OrderId == order.Id);
+            var expected = Api.Mailbox.Sent.Single().Attachments.Single().Content;
+            Assert.Equal(expected, result.Content);
         }
 
         [Fact]

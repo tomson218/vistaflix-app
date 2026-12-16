@@ -9,7 +9,7 @@
 | `Features/<Area>/<Action>/` | One endpoint: `Endpoint`, `Request`, `Response`, `Validator` |
 | `Features/<Area>/<Area>Group.cs` | The `/api/v1/<area>` prefix and OpenAPI tag |
 | `Domain/` | Entities and `VistaFlixContext` |
-| `Services/` | Tokens, cookies, CSRF; `Payments/` for Stripe; `Email/` for the purchase e-mail |
+| `Services/` | Tokens, cookies, CSRF; `Payments/` for Stripe; `Email/` for the purchase e-mail; `Tickets/` for the tickets PDF |
 | `Shared/` | Pagination, seat layout, time |
 | `Migrations/` | EF Core migrations (CI checks they match the model) |
 
@@ -34,6 +34,7 @@ To add a route, use the `add-endpoint` skill.
 - Only `OrderPaymentService.ReconcileAsync` reads Stripe and changes the status. The confirm and cancel endpoints, the webhook, checkout and a background job (every minute) call it.
 - `Expired` deletes the tickets, which frees the seats.
 - Becoming `Paid` sends the customer `PurchaseConfirmationEmail`. `MarkPaidAsync` flips the status with one conditional `UPDATE`, so when the webhook and the success page confirm at once, only one of them sends it. Sending failures are logged, never thrown. Without `Email__SmtpHost` and `Email__FromAddress` nothing is sent; Mailpit works locally (see the README).
+- The e-mail attaches the tickets PDF (`TicketPdf`, QuestPDF + QRCoder). `TicketDocumentStore` makes it once and keeps it as a blob in `TicketDocuments` (unique per order), so the e-mail and `GET /orders/{id}/tickets-pdf` send the same bytes. A PDF that fails is logged and the e-mail goes without it.
 
 ## Films and screenings
 

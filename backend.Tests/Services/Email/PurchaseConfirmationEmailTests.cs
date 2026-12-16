@@ -71,6 +71,35 @@ namespace backend.Tests.Services.Email
         }
 
         [Fact]
+        public void Compose_AttachesTheTicketsPdf()
+        {
+            var ticketsPdf = new EmailAttachment("tickets.pdf", "application/pdf", [1, 2, 3]);
+
+            var result = PurchaseConfirmationEmail.Compose(PaidOrder, Customer, Screening(), Seats, FrontendUrl, ticketsPdf);
+
+            List<EmailAttachment> expected = [ticketsPdf];
+            Assert.Equal(expected, result.Attachments);
+        }
+
+        [Fact]
+        public void Compose_MentionsTheAttachedPdf()
+        {
+            var ticketsPdf = new EmailAttachment("tickets.pdf", "application/pdf", [1, 2, 3]);
+
+            var result = PurchaseConfirmationEmail.Compose(PaidOrder, Customer, Screening(), Seats, FrontendUrl, ticketsPdf).TextBody;
+
+            Assert.Contains(PurchaseConfirmationEmail.TicketsPdfNote, result);
+        }
+
+        [Fact]
+        public void Compose_WithoutAPdf_DoesNotMentionOne()
+        {
+            var result = Compose().HtmlBody;
+
+            Assert.DoesNotContain(PurchaseConfirmationEmail.TicketsPdfNote, result);
+        }
+
+        [Fact]
         public void Compose_EncodesTheFilmTitleInTheHtml()
         {
             var result = Compose(screening: Screening("Love & <Thunder>")).HtmlBody;

@@ -24,14 +24,21 @@ namespace backend.Services.Email
         /// <summary>"58,00 zł" for 5800 grosze.</summary>
         public static string FormatPrice(int amountInGrosze) => (amountInGrosze / 100m).ToString("0.00", PriceCulture) + ZlotySuffix;
 
+        public const string TicketsPdfNote = "Your tickets are attached as a PDF, one page per seat.";
+
         /// <param name="seats">The order's seats, e.g. ["D6", "D7"], in the order to list them.</param>
-        public static EmailMessage Compose(Order order, User user, MovieScreening screening, IReadOnlyList<string> seats, string frontendBaseUrl)
+        /// <param name="ticketsPdf">The tickets to attach; null when the PDF couldn't be made.</param>
+        public static EmailMessage Compose(Order order, User user, MovieScreening screening, IReadOnlyList<string> seats,
+            string frontendBaseUrl, EmailAttachment? ticketsPdf = null)
         {
             var title = CheckoutLineItem.Name(screening);
             var details = CheckoutLineItem.Description(screening, seats);
             var total = FormatPrice(order.TotalAmount);
             var ticketsUrl = TicketsUrl(order, frontendBaseUrl);
             var greeting = Greeting(user);
+            var hasTicketsPdf = ticketsPdf.IsPresent();
+            var pdfNote = hasTicketsPdf ? TicketsPdfNote : string.Empty;
+            var pdfNoteHtml = hasTicketsPdf ? $"<p>{Html(TicketsPdfNote)}</p>" : string.Empty;
 
             var textBody = $"""
                 {greeting}
@@ -42,6 +49,7 @@ namespace backend.Services.Email
                 {details}
                 Total: {total}
 
+                {pdfNote}
                 Your tickets: {ticketsUrl}
 
                 Enjoy the show!
@@ -58,13 +66,17 @@ namespace backend.Services.Email
                   <h2 style="margin-bottom: 4px;">{Html(title)}</h2>
                   <p style="margin-top: 0;">{Html(details)}</p>
                   <p><strong>Total: {Html(total)}</strong></p>
+                  {pdfNoteHtml}
                   <p><a href="{Html(ticketsUrl)}">View your tickets</a></p>
                   <p>Enjoy the show!<br>VistaFlix</p>
                 </body>
                 </html>
                 """;
 
-            return new EmailMessage(user.Email, FullName(user), Subject(screening), htmlBody, textBody);
+            return new EmailMessage(user.Email, FullName(user), Subject(screening), htmlBody, textBody)
+            {
+                Attachments = hasTicketsPdf ? [ticketsPdf!] : [],
+            };
         }
 
         // Google accounts may come without a first name.

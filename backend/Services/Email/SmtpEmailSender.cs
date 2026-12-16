@@ -35,6 +35,10 @@ namespace backend.Services.Email
         private MimeMessage ToMimeMessage(EmailMessage message, string fromAddress)
         {
             var body = new BodyBuilder { HtmlBody = message.HtmlBody, TextBody = message.TextBody };
+
+            foreach (var attachment in message.Attachments)
+                body.Attachments.Add(attachment.FileName, attachment.Content, ContentType.Parse(attachment.ContentType));
+
             var mimeMessage = new MimeMessage
             {
                 Subject = message.Subject,
