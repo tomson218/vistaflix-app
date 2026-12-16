@@ -38,7 +38,7 @@ VistaFlix is a full-stack cinema web application for browsing the film programme
 
 ## Screenshots
 
-From signing up to paying for seats, in the order a user goes through the app.
+From signing up to paying for seats and getting the tickets by e-mail, in the order a user goes through the app.
 
 | | |
 |---|---|
@@ -47,6 +47,7 @@ From signing up to paying for seats, in the order a user goes through the app.
 | **5. Choose your seats**<br>![Seat map with selected and taken seats](docs/screenshots/05-seat-picker.png) | **6. Check the order and pay**<br>![Order summary with the Pay button](docs/screenshots/06-order-summary.png) |
 | **7. Payment received**<br>![Payment confirmation](docs/screenshots/07-payment-success.png) | **8. My tickets**<br>![My tickets](docs/screenshots/08-my-tickets.png) |
 | **9. My orders**<br>![My orders](docs/screenshots/09-my-orders.png) | **10. My account**<br>![My account](docs/screenshots/10-my-account.png) |
+| **11. The confirmation e-mail, with the tickets attached**<br>![Confirmation e-mail in Mailpit with the PDF attachment](docs/screenshots/11-confirmation-email.png) | **12. The tickets PDF, one page and QR code per seat**<br>![Tickets PDF with a QR code](docs/screenshots/12-tickets-pdf.png) |
 
 ### Admin panel
 
@@ -54,8 +55,8 @@ Admins see **Admin** in the header and manage the programme there.
 
 | | |
 |---|---|
-| **11. Films**<br>![Films list in the admin panel](docs/screenshots/11-admin-films.png) | **12. Add or edit a film**<br>![Film form with genres to choose from](docs/screenshots/12-admin-film-form.png) |
-| **13. Screenings**<br>![Upcoming screenings in the admin panel](docs/screenshots/13-admin-screenings.png) | **14. Add or edit a screening**<br>![Screening form with the film, hall, start and price](docs/screenshots/14-admin-screening-form.png) |
+| **13. Films**<br>![Films list in the admin panel](docs/screenshots/13-admin-films.png) | **14. Add or edit a film**<br>![Film form with genres to choose from](docs/screenshots/14-admin-film-form.png) |
+| **15. Screenings**<br>![Upcoming screenings in the admin panel](docs/screenshots/15-admin-screenings.png) | **16. Add or edit a screening**<br>![Screening form with the film, hall, start and price](docs/screenshots/16-admin-screening-form.png) |
 
 ## Tech stack
 
