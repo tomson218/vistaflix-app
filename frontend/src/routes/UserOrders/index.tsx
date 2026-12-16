@@ -2,6 +2,7 @@ import { ShoppingBag } from 'lucide-react';
 import { useMeQuery } from '@/features/auth/api/queries/useMeQuery';
 import { useGetUserOrdersQuery } from '@/features/orders/api/queries/useGetUserOrdersQuery';
 import { OrderList } from '@/features/orders/components/OrderList/OrderList';
+import { MY_ORDERS_TITLE, NO_ORDERS_TITLE, ORDERS_LOAD_ERROR_MESSAGE } from '@/features/orders/constants/orderText';
 import { AccountPageNav } from '@/shared/components/AccountPageNav';
 import { BrowseScreeningsLink } from '@/shared/components/BrowseScreeningsLink';
 import { EmptyState } from '@/shared/components/EmptyState';
@@ -28,7 +29,7 @@ const UserOrders = () => {
 	}
 
 	if (ordersQuery.isError) {
-		return <PageError message="We couldn't load your orders. Please try again later." />;
+		return <PageError message={ORDERS_LOAD_ERROR_MESSAGE} />;
 	}
 
 	const hasOrders = ordersQuery.data.pageInfo.totalCount > 0;
@@ -36,7 +37,7 @@ const UserOrders = () => {
 	return (
 		<main className='container mx-auto max-w-3xl space-y-8 px-4 py-6'>
 			<AccountPageNav links={ACCOUNT_PAGE_LINKS} />
-			<PageTitle title='My orders' description='Your orders, newest first.' />
+			<PageTitle title={MY_ORDERS_TITLE} description='Your orders, newest first.' />
 
 			{hasOrders ? (
 				<OrderList
@@ -47,7 +48,7 @@ const UserOrders = () => {
 			) : (
 				<EmptyState
 					icon={ShoppingBag}
-					title='No orders yet'
+					title={NO_ORDERS_TITLE}
 					description='When you buy tickets, your orders will appear here.'
 					action={<BrowseScreeningsLink />}
 				/>

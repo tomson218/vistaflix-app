@@ -9,6 +9,7 @@ import {
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { DELETE_LABEL } from '@/features/admin/constants/adminText';
 
 // Asks before deleting; stays open on failure to show why (e.g. tickets are already sold).
 export const ConfirmDeleteDialog = ({
@@ -48,7 +49,7 @@ export const ConfirmDeleteDialog = ({
 					<AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
 					<AlertDialogAction variant='destructive' disabled={isPending} onClick={onConfirm}>
 						{isPending && <Spinner />}
-						Delete
+						{DELETE_LABEL}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

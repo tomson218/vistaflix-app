@@ -1,0 +1,204 @@
+// @vitest-environment jsdom
+import { screen } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
+import {
+	MY_ORDERS_TITLE,
+	NO_ORDERS_TITLE,
+	orderHeading,
+	viewOrderTicketsLabel,
+} from '@/features/orders/constants/orderText';
+import type { UserOrder } from '@/features/orders/types/Order';
+import {
+	MY_TICKETS_TITLE,
+	NO_ORDER_TICKETS_DESCRIPTION,
+	NO_TICKETS_TITLE,
+	SHOW_ALL_TICKETS_LABEL,
+	orderTicketsDescription,
+} from '@/features/tickets/constants/ticketText';
+import { TicketPeriod, type UserTicket } from '@/features/tickets/types/Ticket';
+import { MY_ACCOUNT_TITLE, NOT_GIVEN } from '@/features/users/constants/userText';
+import {
+	ACCOUNT_PATH,
+	ORDERS_PATH,
+	TICKETS_PATH,
+	orderTicketsPath,
+	screeningDetailsPath,
+} from '@/shared/constants/routes';
+import { customer, movie, screening } from '@/test/fixtures';
+import { apiUrl, loggedInAs, pageOf, server, setupMockApi } from '@/test/mockApi';
+import { renderApp } from '@/test/renderApp';
+
+setupMockApi();
+
+const order: UserOrder = {
+	id: 12,
+	totalAmount: 2 * screening.ticketPrice,
+	userId: customer.id,
+	createdAt: new Date(2026, 11, 5, 18, 30).toISOString(),
+	ticketCount: 2,
+};
+
+const ticket: UserTicket = {
+	id: 20,
+	orderId: order.id,
+	seating: 'D6',
+	amount: screening.ticketPrice,
+	movieScreeningId: screening.id,
+	screeningName: screening.name,
+	cinemaHall: screening.cinemaHall,
+	screeningDateTime: screening.screeningDateTime,
+	movieId: movie.id,
+	movieTitle: movie.title,
+	posterPath: '',
+};
+
+const pastTicket: UserTicket = { ...ticket, id: 21, seating: 'A1', screeningName: 'Last Week' };
+
+// Answers the ticket lists: upcoming and past tickets separately, as the API filters them.
+const ticketsHandler = (upcoming: UserTicket[], past: UserTicket[], onRequest?: (url: URL) => void) =>
+	http.get(apiUrl(`/api/v1/tickets/users/${customer.id}`), ({ request }) => {
+		const url = new URL(request.url);
+		onRequest?.(url);
+		const isPast = url.searchParams.get('period') === TicketPeriod.PAST;
+
+		return HttpResponse.json(pageOf(isPast ? past : upcoming));
+	});
+
+describe('My tickets', () => {
+	it('shows upcoming and past tickets', async () => {
+		server.use(loggedInAs(customer), ticketsHandler([ticket], [pastTicket]));
+		renderApp(TICKETS_PATH);
+
+		const result = await screen.findByText(pastTicket.screeningName);
+
+		expect(result).toBeInTheDocument();
+	});
+
+	it('links each ticket to its screening', async () => {
+		server.use(loggedInAs(customer), ticketsHandler([ticket], []));
+		renderApp(TICKETS_PATH);
+
+		const result = await screen.findByRole('link', { name: movie.title });
+
+		expect(result).toHaveAttribute('href', screeningDetailsPath(screening.id));
+	});
+
+	it('says so when there are no tickets yet', async () => {
+		server.use(loggedInAs(customer), ticketsHandler([], []));
+		renderApp(TICKETS_PATH);
+
+		const result = await screen.findByText(NO_TICKETS_TITLE);
+
+		expect(result).toBeInTheDocument();
+	});
+
+	it('asks the API only for the tickets of the chosen order', async () => {
+		const requestedOrderIds = new Set<string | null>();
+		server.use(
+			loggedInAs(customer),
+			ticketsHandler([], [], url => requestedOrderIds.add(url.searchParams.get('orderId'))),
+		);
+		renderApp(orderTicketsPath(order.id));
+		await screen.findByText(NO_ORDER_TICKETS_DESCRIPTION);
+
+		const result = [...requestedOrderIds];
+
+		const expected = [String(order.id)];
+		expect(result).toEqual(expected);
+	});
+
+	it('names the order and links back to all tickets when showing one order', async () => {
+		server.use(loggedInAs(customer), ticketsHandler([ticket], []));
+		const app = renderApp(orderTicketsPath(order.id));
+		await screen.findByText(orderTicketsDescription(order.id));
+
+		await app.user.click(screen.getByRole('link', { name: SHOW_ALL_TICKETS_LABEL }));
+
+		const result = app.search();
+		const expected = '';
+		expect(result).toBe(expected);
+	});
+});
+
+describe('My orders', () => {
+	it('lists the orders', async () => {
+		server.use(
+			loggedInAs(customer),
+			http.get(apiUrl(`/api/v1/orders/users/${customer.id}`), () => HttpResponse.json(pageOf([order]))),
+		);
+		renderApp(ORDERS_PATH);
+
+		const result = await screen.findByRole('heading', { name: orderHeading(order.id) });
+
+		expect(result).toBeInTheDocument();
+	});
+
+	it("opens an order's tickets", async () => {
+		server.use(
+			loggedInAs(customer),
+			http.get(apiUrl(`/api/v1/orders/users/${customer.id}`), () => HttpResponse.json(pageOf([order]))),
+			ticketsHandler([ticket], []),
+		);
+		const app = renderApp(ORDERS_PATH);
+
+		await app.user.click(await screen.findByRole('link', { name: viewOrderTicketsLabel(order.id) }));
+
+		const result = await screen.findByRole('heading', { name: MY_TICKETS_TITLE });
+		expect(result).toBeInTheDocument();
+	});
+
+	it('says so when there are no orders yet', async () => {
+		server.use(
+			loggedInAs(customer),
+			http.get(apiUrl(`/api/v1/orders/users/${customer.id}`), () => HttpResponse.json(pageOf([]))),
+		);
+		renderApp(ORDERS_PATH);
+
+		const result = await screen.findByText(NO_ORDERS_TITLE);
+
+		expect(result).toBeInTheDocument();
+	});
+});
+
+describe('My account', () => {
+	it("shows the user's e-mail", async () => {
+		server.use(
+			loggedInAs(customer),
+			http.get(apiUrl(`/api/v1/users/${customer.id}`), () => HttpResponse.json(customer)),
+		);
+		renderApp(ACCOUNT_PATH);
+
+		const result = await screen.findByText(customer.email);
+
+		expect(result).toBeInTheDocument();
+	});
+
+	it('marks a missing phone number as not given', async () => {
+		server.use(
+			loggedInAs(customer),
+			http.get(apiUrl(`/api/v1/users/${customer.id}`), () => HttpResponse.json({ ...customer, phoneNumber: '' })),
+		);
+		renderApp(ACCOUNT_PATH);
+
+		const result = await screen.findByText(NOT_GIVEN);
+
+		expect(result).toBeInTheDocument();
+	});
+
+	it('links to the other account pages', async () => {
+		server.use(
+			loggedInAs(customer),
+			http.get(apiUrl(`/api/v1/users/${customer.id}`), () => HttpResponse.json(customer)),
+			http.get(apiUrl(`/api/v1/orders/users/${customer.id}`), () => HttpResponse.json(pageOf([]))),
+		);
+		const app = renderApp(ACCOUNT_PATH);
+		await screen.findByRole('heading', { name: MY_ACCOUNT_TITLE });
+
+		const pageLinks = screen.getAllByRole('link', { name: MY_ORDERS_TITLE });
+		await app.user.click(pageLinks[pageLinks.length - 1]);
+
+		const result = await screen.findByRole('heading', { name: MY_ORDERS_TITLE });
+		expect(result).toBeInTheDocument();
+	});
+});
