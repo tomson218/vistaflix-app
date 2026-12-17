@@ -5,7 +5,12 @@ namespace backend.IntegrationTests.TestSupport
     {
         protected ApiFactory Api { get; } = api;
 
-        public Task InitializeAsync() => Api.ResetDatabaseAsync();
+        public Task InitializeAsync()
+        {
+            Api.Stripe.Reset();
+            Api.Mailbox.Reset();
+            return Api.ResetDatabaseAsync();
+        }
 
         public Task DisposeAsync() => Task.CompletedTask;
     }

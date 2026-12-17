@@ -3,6 +3,12 @@ import { buttonVariants } from '@/components/ui/button';
 import { PageTitle } from '@/shared/components/PageTitle';
 import { TICKETS_PATH } from '@/shared/constants/routes';
 import type { Order } from '@/features/orders/types/Order';
+import {
+	ALL_TICKETS_DESCRIPTION,
+	MY_TICKETS_TITLE,
+	SHOW_ALL_TICKETS_LABEL,
+	orderTicketsDescription,
+} from '@/features/tickets/constants/ticketText';
 
 // The page title; when filtered to one order, also a link back to all tickets.
 export const UserTicketsHeader = ({
@@ -12,14 +18,14 @@ export const UserTicketsHeader = ({
 	orderId?: Order['id'];
 }) => {
 	const isFilteredByOrder = orderId !== undefined;
-	const description = isFilteredByOrder ? `Tickets from order #${orderId}` : 'All the tickets you have bought.';
+	const description = isFilteredByOrder ? orderTicketsDescription(orderId) : ALL_TICKETS_DESCRIPTION;
 
 	return (
 		<header className='flex flex-wrap items-end justify-between gap-2'>
-			<PageTitle title='My tickets' description={description} />
+			<PageTitle title={MY_TICKETS_TITLE} description={description} />
 			{isFilteredByOrder && (
 				<Link to={TICKETS_PATH} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-					Show all tickets
+					{SHOW_ALL_TICKETS_LABEL}
 				</Link>
 			)}
 		</header>

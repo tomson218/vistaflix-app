@@ -4,6 +4,11 @@ import { useMeQuery } from '@/features/auth/api/queries/useMeQuery';
 import { useGetUserTicketsQuery } from '@/features/tickets/api/queries/useGetUserTicketsQuery';
 import { TicketSection } from '@/features/tickets/components/TicketSection/TicketSection';
 import { UserTicketsHeader } from '@/features/tickets/components/UserTicketsHeader/UserTicketsHeader';
+import {
+	NO_ORDER_TICKETS_DESCRIPTION,
+	NO_TICKETS_TITLE,
+	TICKETS_LOAD_ERROR_MESSAGE,
+} from '@/features/tickets/constants/ticketText';
 import { orderIdParamSchema } from '@/features/tickets/schemas/ticketSchema';
 import { TicketPeriod } from '@/features/tickets/types/Ticket';
 import { AccountPageNav } from '@/shared/components/AccountPageNav';
@@ -12,14 +17,8 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { PageError } from '@/shared/components/PageError';
 import { PageLoading } from '@/shared/components/PageLoading';
 import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination';
-import { ACCOUNT_PATH, ORDERS_PATH, ORDER_TICKETS_SEARCH_PARAM } from '@/shared/constants/routes';
+import { ORDER_TICKETS_SEARCH_PARAM } from '@/shared/constants/routes';
 import { usePageParam } from '@/shared/hooks/usePageParam';
-import type { AccountPageLink } from '@/shared/types/AccountLink';
-
-const ACCOUNT_PAGE_LINKS: AccountPageLink[] = [
-	{ to: ORDERS_PATH, label: 'My orders' },
-	{ to: ACCOUNT_PATH, label: 'My account' },
-];
 
 const UserTickets = () => {
 	const { data: me } = useMeQuery();
@@ -54,7 +53,7 @@ const UserTickets = () => {
 	}
 
 	if (hasError) {
-		return <PageError message="We couldn't load your tickets. Please try again later." />;
+		return <PageError message={TICKETS_LOAD_ERROR_MESSAGE} />;
 	}
 
 	const hasUpcomingTickets = upcomingQuery.data.pageInfo.totalCount > 0;
@@ -62,12 +61,12 @@ const UserTickets = () => {
 	const hasTickets = hasUpcomingTickets || hasPastTickets;
 	const isFilteredByOrder = orderId !== undefined;
 	const emptyDescription = isFilteredByOrder
-		? 'This order has no tickets.'
+		? NO_ORDER_TICKETS_DESCRIPTION
 		: 'Pick a screening from the programme and book your seats.';
 
 	return (
 		<main className='container mx-auto max-w-3xl space-y-8 px-4 py-6'>
-			<AccountPageNav links={ACCOUNT_PAGE_LINKS} />
+			<AccountPageNav />
 			<UserTicketsHeader orderId={orderId} />
 
 			{hasTickets ? (
@@ -89,7 +88,7 @@ const UserTickets = () => {
 			) : (
 				<EmptyState
 					icon={Ticket}
-					title='No tickets yet'
+					title={NO_TICKETS_TITLE}
 					description={emptyDescription}
 					action={<BrowseScreeningsLink />}
 				/>

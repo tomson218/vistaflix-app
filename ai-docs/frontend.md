@@ -26,6 +26,7 @@ To add a page, use the `add-page` skill.
 - Paths come from `shared/constants/routes.ts`.
 - Use shadcn components (`Button`, `Card`, `Pagination`…). Wrap one in `shared/components/` when it needs app logic.
 - All UI text is in English.
+- The programme's header (`AppHeader`) and the account pages (`AccountPageNav`) show the account links and Log out in a row from the `md` breakpoint up, and behind a hamburger button (`MobileMenu`) below it. All take the links from `useAccountLinks()`, so a new account page goes there once. Menus list every page, the current one included: `NavButtonLink` highlights it and sets `aria-current="page"`.
 
 ## Admin panel
 

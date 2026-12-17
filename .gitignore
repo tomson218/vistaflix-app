@@ -8,3 +8,6 @@ TestResults/
 # Per-user IDE files
 *.user
 *.Backup.tmp
+
+# Coverage reports (scripts/backend-coverage.sh, pnpm test:coverage)
+coverage/

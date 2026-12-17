@@ -5,6 +5,13 @@ import { CircleCheck, Clock, TimerOff } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { useConfirmPaymentQuery } from '@/features/orders/api/queries/useConfirmPaymentQuery';
 import { PaymentResult } from '@/features/orders/components/PaymentResult/PaymentResult';
+import {
+	CONFIRMING_PAYMENT_TITLE,
+	HOLD_RAN_OUT_TITLE,
+	PAYMENT_CHECK_FAILED_TITLE,
+	PAYMENT_RECEIVED_TITLE,
+	VIEW_YOUR_TICKETS_LABEL,
+} from '@/features/orders/constants/orderText';
 import { usePaymentOrderId } from '@/features/orders/hooks/usePaymentOrderId';
 import { OrderStatus } from '@/features/orders/types/Order';
 import NotFound from '@/routes/NotFound';
@@ -45,7 +52,7 @@ const PaymentSuccess = () => {
 	if (paymentQuery.isError) {
 		return (
 			<PageError
-				title="We couldn't check your payment"
+				title={PAYMENT_CHECK_FAILED_TITLE}
 				message='If you paid, your tickets will appear in My tickets shortly.'
 			/>
 		);
@@ -58,11 +65,11 @@ const PaymentSuccess = () => {
 			<PaymentResult
 				icon={CircleCheck}
 				tone='success'
-				title='Payment received'
+				title={PAYMENT_RECEIVED_TITLE}
 				actions={
 					<>
 						<Link to={orderTicketsPath(orderId)} className={buttonVariants()}>
-							View your tickets
+							{VIEW_YOUR_TICKETS_LABEL}
 						</Link>
 						<BackToProgrammeLink variant='outline' />
 					</>
@@ -80,7 +87,7 @@ const PaymentSuccess = () => {
 			<PaymentResult
 				icon={TimerOff}
 				tone='destructive'
-				title='Your seat hold ran out'
+				title={HOLD_RAN_OUT_TITLE}
 				actions={<BackToProgrammeLink />}>
 				<p>The payment didn&apos;t finish within 15 minutes, so the seats were released.</p>
 				<p>You weren&apos;t charged.</p>
@@ -92,7 +99,7 @@ const PaymentSuccess = () => {
 	return (
 		<PaymentResult
 			icon={Clock}
-			title='Confirming your payment'
+			title={CONFIRMING_PAYMENT_TITLE}
 			actions={
 				<Link to={TICKETS_PATH} className={buttonVariants({ variant: 'outline' })}>
 					Go to My tickets

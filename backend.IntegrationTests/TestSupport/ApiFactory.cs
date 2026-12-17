@@ -6,12 +6,15 @@ using backend.Domain.Users;
 using backend.Features.Auth.Csrf;
 using backend.Features.Auth.Login;
 using backend.Services;
+using backend.Services.Email;
 using backend.Services.Payments;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace backend.IntegrationTests.TestSupport
 {
@@ -37,6 +40,30 @@ namespace backend.IntegrationTests.TestSupport
         };
 
         private readonly string connectionString = TestDatabaseConnection.Resolve();
+        private WebApplicationFactory<Program>? withStripe;
+
+        /// <summary>Every e-mail the API sends; emptied before each test.</summary>
+        public FakeMailbox Mailbox { get; } = new();
+
+        /// <summary>The Stripe that <see cref="WithStripe"/> talks to; emptied before each test.</summary>
+        public FakeStripe Stripe { get; } = new();
+
+        /// <summary>
+        /// The same API and database with online payment on, talking to <see cref="Stripe"/> instead of the real Stripe.
+        /// </summary>
+        public WebApplicationFactory<Program> WithStripe => withStripe ??= WithWebHostBuilder(builder =>
+        {
+            builder.ConfigureAppConfiguration((context, configuration) => configuration.AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["Stripe:SecretKey"] = FakeStripe.SecretKey,
+                    ["Stripe:WebhookSecret"] = FakeStripe.WebhookSecret,
+                }));
+
+            builder.ConfigureTestServices(services => services
+                .AddHttpClient(OrderPaymentService.StripeHttpClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => new FakeStripeHandler(Stripe)));
+        });
 
         public ApiFactory()
         {
@@ -65,6 +92,10 @@ namespace backend.IntegrationTests.TestSupport
                 // The background job that releases expired seat holds would change orders while a test reads them.
                 var expiryService = services.Single(service => service.ImplementationType == typeof(PendingOrderExpiryService));
                 services.Remove(expiryService);
+
+                // E-mails stay in the test's mailbox instead of going to an SMTP server.
+                services.RemoveAll<IEmailSender>();
+                services.AddSingleton<IEmailSender>(Mailbox);
             });
         }
 
@@ -77,7 +108,13 @@ namespace backend.IntegrationTests.TestSupport
             await db.Database.MigrateAsync();
         }
 
-        Task IAsyncLifetime.DisposeAsync() => base.DisposeAsync().AsTask();
+        async Task IAsyncLifetime.DisposeAsync()
+        {
+            if (withStripe.IsPresent())
+                await withStripe.DisposeAsync();
+
+            await base.DisposeAsync();
+        }
 
         /// <summary>A context on the test database, for arranging data and checking what the API saved.</summary>
         public VistaFlixContext CreateDbContext()
@@ -111,10 +148,13 @@ namespace backend.IntegrationTests.TestSupport
             await db.SaveChangesAsync();
         }
 
-        /// <summary>A browser-like client: it keeps cookies and sends the CSRF token with every request.</summary>
-        public async Task<HttpClient> CreateAnonymousClientAsync()
+        /// <summary>
+        /// A browser-like client: it keeps cookies and sends the CSRF token with every request.
+        /// Pass <see cref="WithStripe"/> as <paramref name="host"/> to pay through the fake Stripe.
+        /// </summary>
+        public async Task<HttpClient> CreateAnonymousClientAsync(WebApplicationFactory<Program>? host = null)
         {
-            var client = CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = BaseAddress });
+            var client = (host ?? this).CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = BaseAddress });
 
             var csrf = await client.GetFromJsonAsync<CsrfTokenResponse>("/api/v1/auth/csrf", Json);
             client.DefaultRequestHeaders.Add(CsrfMiddleware.HeaderName, csrf!.Token);
@@ -123,9 +163,9 @@ namespace backend.IntegrationTests.TestSupport
         }
 
         /// <summary>A client logged in as the given user, who must already be saved with <see cref="TestData.Password"/>.</summary>
-        public async Task<HttpClient> CreateClientForAsync(User user)
+        public async Task<HttpClient> CreateClientForAsync(User user, WebApplicationFactory<Program>? host = null)
         {
-            var client = await CreateAnonymousClientAsync();
+            var client = await CreateAnonymousClientAsync(host);
 
             var response = await client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest(user.Email, TestData.Password), Json);
             response.EnsureSuccessStatusCode();

@@ -2,6 +2,7 @@ using backend.Domain;
 using backend.Domain.MovieScreenings;
 using backend.Domain.Orders;
 using backend.Domain.Users;
+using backend.Services.Email;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Stripe;
@@ -13,8 +14,16 @@ namespace backend.Services.Payments
     /// Keeps orders in step with their Stripe Checkout sessions: starts a payment, marks an order paid,
     /// and releases the seats of orders that weren't paid in time or were cancelled.
     /// </summary>
-    public class OrderPaymentService(VistaFlixContext db, IOptions<PaymentSettings> options, ILogger<OrderPaymentService> logger)
+    public class OrderPaymentService(
+        VistaFlixContext db,
+        IOptions<PaymentSettings> options,
+        IHttpClientFactory httpClientFactory,
+        PurchaseConfirmationSender purchaseConfirmation,
+        ILogger<OrderPaymentService> logger)
     {
+        /// <summary>The named HttpClient that carries the Stripe API calls; the integration tests swap its handler for a fake Stripe.</summary>
+        public const string StripeHttpClientName = "Stripe";
+
         // Stripe keeps a Checkout session open for at least 30 minutes; the seat hold is shorter,
         // so the session is closed early (see ReconcileAsync) when the hold runs out.
         private static readonly TimeSpan MinimumCheckoutSessionLifetime = TimeSpan.FromMinutes(31);
@@ -33,6 +42,7 @@ namespace backend.Services.Payments
             ApiKey = settings.SecretKey,
             // Sent as the Stripe-Context header, which Organization API keys require.
             StripeContext = settings.AccountId.IsBlank() ? null : settings.AccountId,
+            HttpClient = new SystemNetHttpClient(httpClientFactory.CreateClient(StripeHttpClientName)),
         }));
 
         /// <summary>Opens a Stripe Checkout session for a pending order and returns the URL of Stripe's payment page.</summary>
@@ -144,11 +154,29 @@ namespace backend.Services.Payments
 
         private async Task MarkPaidAsync(Order order, CancellationToken ct)
         {
-            order.Status = OrderStatus.Paid;
-            await db.SaveChangesAsync(ct);
+            // One conditional UPDATE rather than SaveChanges: the webhook and the customer coming back from Stripe
+            // often confirm the same payment at once, and only the request that really flips the order sends the e-mail.
+            var flippedOrders = await db.Orders
+                .Where(o => o.Id == order.Id)
+                .Where(o => o.Status == OrderStatus.Pending)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(o => o.Status, OrderStatus.Paid), ct);
+
+            // Keep the tracked order in step, without a second UPDATE on the next SaveChanges.
+            var status = db.Entry(order).Property(o => o.Status);
+            status.CurrentValue = OrderStatus.Paid;
+            status.OriginalValue = OrderStatus.Paid;
+
+            if (!HasMarkedPaid(flippedOrders))
+                return;
 
             logger.LogInformation("Order {OrderId} was paid.", order.Id);
+
+            // Not cancelled with the request: the order is paid now, so the customer should get the e-mail
+            // even if they close the tab while it is being sent.
+            await purchaseConfirmation.SendAsync(order.Id, CancellationToken.None);
         }
+
+        private static bool HasMarkedPaid(int flippedOrders) => flippedOrders == 1;
 
         // Closes an open session so it can't be paid any more. If the user paid at the last moment,
         // Stripe refuses; the session is then re-read so the payment still counts.

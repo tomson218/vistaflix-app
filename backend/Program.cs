@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using backend.Domain;
 using backend.Domain.Users;
 using backend.Services;
+using backend.Services.Email;
+using backend.Services.Tickets;
 using backend.Services.Payments;
 using FastEndpoints.Security;
 using System.Text.Json.Serialization;
@@ -54,11 +56,18 @@ bld.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
 // Online payment with Stripe Checkout; off until Stripe__SecretKey is configured.
 bld.Services.Configure<PaymentSettings>(bld.Configuration.GetSection(PaymentSettings.SectionName));
+bld.Services.AddHttpClient(OrderPaymentService.StripeHttpClientName);
 bld.Services.AddScoped<OrderPaymentService>();
 bld.Services.AddHostedService<PendingOrderExpiryService>();
 
+// The e-mail with the tickets after a purchase; off until Email__SmtpHost and Email__FromAddress are configured.
+bld.Services.Configure<EmailSettings>(bld.Configuration.GetSection(EmailSettings.SectionName));
+bld.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+bld.Services.AddScoped<PurchaseConfirmationSender>();
+bld.Services.AddScoped<TicketDocumentStore>();
+
 bld.Services.AddDbContext<VistaFlixContext>(options =>
-    options.UseNpgsql(bld.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(bld.Configuration.GetConnectionString(VistaFlixContextFactory.ConnectionStringName)));
 
 bld.Services.AddCors(options =>
 {

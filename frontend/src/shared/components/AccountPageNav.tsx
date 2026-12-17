@@ -1,18 +1,18 @@
 import { ArrowLeft } from 'lucide-react';
+import { AccountNav } from '@/shared/components/AccountNav';
+import { MobileMenu } from '@/shared/components/MobileMenu/MobileMenu';
 import { NavButtonLink } from '@/shared/components/NavButtonLink';
 import { HOME_PATH } from '@/shared/constants/routes';
-import type { AccountPageLink } from '@/shared/types/AccountLink';
 
-// Top of the account pages: back to the programme, then links to the sibling pages.
-export const AccountPageNav = ({ links }: { links: AccountPageLink[] }) => (
-	<nav className='flex flex-wrap gap-2'>
+// Top of the account pages: back to the programme on the left; on the right every account page, the current one
+// highlighted, and log out. The same bar and hamburger menu as the programme's header, so nothing changes from page
+// to page: a row on wider screens, behind the hamburger button on phones.
+export const AccountPageNav = () => (
+	<header className='flex items-center justify-between gap-2'>
 		<NavButtonLink to={HOME_PATH} icon={ArrowLeft}>
 			Programme
 		</NavButtonLink>
-		{links.map(({ to, label }) => (
-			<NavButtonLink key={to} to={to}>
-				{label}
-			</NavButtonLink>
-		))}
-	</nav>
+		<AccountNav className='hidden md:flex' />
+		<MobileMenu className='md:hidden' />
+	</header>
 );
