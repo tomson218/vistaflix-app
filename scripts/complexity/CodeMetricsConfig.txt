@@ -1,0 +1,3 @@
+# Report mode: CA1502 lists every method with a complexity above 1, so the report sees all branching code.
+# The limit that fails the build is in backend/CodeMetricsConfig.txt.
+CA1502: 1

@@ -1,4 +1,4 @@
-import { useMeQuery } from '@/features/auth/api/queries/useMeQuery';
+import { useCurrentUserId } from '@/features/auth/hooks/useCurrentUserId';
 import { useGetUserByIdQuery } from '@/features/users/api/queries/useGetUserByIdQuery';
 import { ProfileDetails } from '@/features/users/components/ProfileDetails/ProfileDetails';
 import { ACCOUNT_LOAD_ERROR_MESSAGE, MY_ACCOUNT_TITLE } from '@/features/users/constants/userText';
@@ -8,8 +8,7 @@ import { PageLoading } from '@/shared/components/PageLoading';
 import { PageTitle } from '@/shared/components/PageTitle';
 
 const UserAccount = () => {
-	const { data: me } = useMeQuery();
-	const userQuery = useGetUserByIdQuery(me?.id ?? 0);
+	const userQuery = useGetUserByIdQuery(useCurrentUserId());
 
 	if (userQuery.isPending) {
 		return <PageLoading />;

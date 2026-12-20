@@ -1,5 +1,5 @@
 import { ShoppingBag } from 'lucide-react';
-import { useMeQuery } from '@/features/auth/api/queries/useMeQuery';
+import { useCurrentUserId } from '@/features/auth/hooks/useCurrentUserId';
 import { useGetUserOrdersQuery } from '@/features/orders/api/queries/useGetUserOrdersQuery';
 import { OrderList } from '@/features/orders/components/OrderList/OrderList';
 import { MY_ORDERS_TITLE, NO_ORDERS_TITLE, ORDERS_LOAD_ERROR_MESSAGE } from '@/features/orders/constants/orderText';
@@ -13,9 +13,8 @@ import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination';
 import { usePageParam } from '@/shared/hooks/usePageParam';
 
 const UserOrders = () => {
-	const { data: me } = useMeQuery();
 	const [page, setPage] = usePageParam();
-	const ordersQuery = useGetUserOrdersQuery(me?.id ?? 0, { page, pageSize: DEFAULT_PAGE_SIZE });
+	const ordersQuery = useGetUserOrdersQuery(useCurrentUserId(), { page, pageSize: DEFAULT_PAGE_SIZE });
 
 	if (ordersQuery.isPending) {
 		return <PageLoading />;

@@ -7,7 +7,7 @@ import { ADD_SCREENING_LABEL } from '@/features/admin/constants/adminText';
 import { ConfirmDeleteDialog } from '@/features/admin/components/ConfirmDeleteDialog/ConfirmDeleteDialog';
 import { ScreeningFormDialog } from '@/features/admin/components/ScreeningFormDialog/ScreeningFormDialog';
 import { ScreeningTable } from '@/features/admin/components/ScreeningTable/ScreeningTable';
-import type { ScreeningListItem } from '@/features/admin/types/Admin';
+import type { MovieListItem, ScreeningListItem } from '@/features/admin/types/Admin';
 import { useGetAllMovieScreeningsQuery } from '@/features/movieScreenings/api/queries/useGetAllMovieScreeningsQuery';
 import { useGetAllMoviesQuery } from '@/features/movies/api/queries/useGetAllMoviesQuery';
 import { EmptyState } from '@/shared/components/EmptyState';
@@ -17,7 +17,8 @@ import { PageTitle } from '@/shared/components/PageTitle';
 import { DEFAULT_PAGE_SIZE, FIRST_PAGE, MAX_PAGE_SIZE } from '@/shared/constants/pagination';
 import { useMountTime } from '@/shared/hooks/useMountTime';
 import { usePageParam } from '@/shared/hooks/usePageParam';
-import { getServerErrorMessage } from '@/shared/utils/getServerErrorMessage';
+import type { MovieScreeningsResponse } from '@/features/movieScreenings/types/MovieScreening';
+import { getMutationErrorMessage } from '@/shared/utils/getServerErrorMessage';
 
 // Today's screenings onwards: past ones can't be booked any more, so there is nothing to manage.
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -32,12 +33,6 @@ const AdminScreenings = () => {
 		pageSize: DEFAULT_PAGE_SIZE,
 		from: startOfDay(mountTime).toISOString(),
 	});
-	const deleteScreening = useDeleteScreeningMutation();
-	const [isScreeningFormOpen, setIsScreeningFormOpen] = useState(false);
-	// The screening being edited; undefined while adding a new one.
-	const [screeningToEdit, setScreeningToEdit] = useState<ScreeningListItem>();
-	const [screeningToDelete, setScreeningToDelete] = useState<ScreeningListItem | null>(null);
-
 	const isLoading = moviesQuery.isPending || screeningsQuery.isPending;
 
 	if (isLoading) {
@@ -50,12 +45,39 @@ const AdminScreenings = () => {
 		return <PageError message="We couldn't load the screenings. Please try again later." />;
 	}
 
-	const movies = moviesQuery.data.items;
+	return (
+		<AdminScreeningsContent
+			movies={moviesQuery.data.items}
+			screenings={screeningsQuery.data}
+			isUpdating={screeningsQuery.isPlaceholderData}
+			onPageChange={setPage}
+		/>
+	);
+};
+
+// The screenings table with its add, edit and delete dialogs, once the films and screenings have loaded.
+const AdminScreeningsContent = ({
+	movies,
+	screenings,
+	isUpdating,
+	onPageChange,
+}: {
+	movies: MovieListItem[];
+	screenings: MovieScreeningsResponse;
+	isUpdating: boolean;
+	onPageChange: (nextPage: number) => void;
+}) => {
+	const deleteScreening = useDeleteScreeningMutation();
+	const [isScreeningFormOpen, setIsScreeningFormOpen] = useState(false);
+	// The screening being edited; undefined while adding a new one.
+	const [screeningToEdit, setScreeningToEdit] = useState<ScreeningListItem>();
+	const [screeningToDelete, setScreeningToDelete] = useState<ScreeningListItem | null>(null);
+
 	const movieTitles = new Map(movies.map(movie => [movie.id, movie.title]));
 	const hasMovies = movies.length > 0;
-	const hasScreenings = screeningsQuery.data.pageInfo.totalCount > 0;
+	const hasScreenings = screenings.pageInfo.totalCount > 0;
 	// Why the last delete was refused, shown in the confirmation dialog.
-	const deleteErrorMessage = deleteScreening.isError ? getServerErrorMessage(deleteScreening.error) : undefined;
+	const deleteErrorMessage = getMutationErrorMessage(deleteScreening);
 
 	const handleOpenAddScreeningFormClick = () => {
 		setScreeningToEdit(undefined);
@@ -91,10 +113,10 @@ const AdminScreenings = () => {
 
 			{hasScreenings ? (
 				<ScreeningTable
-					screenings={screeningsQuery.data}
+					screenings={screenings}
 					movieTitles={movieTitles}
-					isUpdating={screeningsQuery.isPlaceholderData}
-					onPageChange={setPage}
+					isUpdating={isUpdating}
+					onPageChange={onPageChange}
 					onEditClick={handleOpenEditScreeningFormClick}
 					onDeleteClick={handleAskToDeleteScreeningClick}
 				/>

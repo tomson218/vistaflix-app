@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { FormField } from '@/shared/components/FormField';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { FormServerError } from '@/shared/components/FormServerError';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { useLoginUserMutation } from '@/features/auth/api/mutations/useLoginUserMutation';
 import { loginSchema } from '@/features/auth/schemas/authSchema';
 import { applyServerErrors } from '@/shared/utils/applyServerErrors';
@@ -51,16 +51,11 @@ export const LoginForm = () => {
 				<FormField key={name} {...field} error={errors[name]?.message} {...register(name)} />
 			))}
 
-			{errors.root?.server && (
-				<p role='alert' className='text-sm text-destructive'>
-					{errors.root.server.message}
-				</p>
-			)}
+			<FormServerError errors={errors} />
 
-			<Button type='submit' disabled={isPending} className='w-full'>
-				{isPending && <Spinner />}
+			<SubmitButton isPending={isPending} className='w-full'>
 				{LOG_IN_LABEL}
-			</Button>
+			</SubmitButton>
 		</form>
 	);
 };

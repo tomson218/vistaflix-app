@@ -11,3 +11,4 @@ TestResults/
 
 # Coverage reports (scripts/backend-coverage.sh, pnpm test:coverage)
 coverage/
+/complexity/
