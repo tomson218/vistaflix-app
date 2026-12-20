@@ -21,7 +21,7 @@ export default defineConfig([
 		},
 		rules: {
 			eqeqeq: 'error',
-			// Cyclomatic complexity limit, the same as the backend's (backend/CodeMetricsConfig.txt).
+			// Cyclomatic complexity limit; the backend's is stricter (6, backend/CodeMetricsConfig.txt).
 			// scripts/complexity-report.sh reports the actual values.
 			complexity: ['error', 15],
 			'prefer-const': 'error',

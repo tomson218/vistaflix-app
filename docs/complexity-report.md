@@ -4,8 +4,8 @@ How complex VistaFlix's code is, function by function, how it is measured and ke
 
 ## In short
 
-- **No function is over the limit.** The build fails above 15. The highest score is 13 in the frontend and 9 in the backend.
-- **The backend is simple.** All 66 methods that branch at all score 9 or less, and 60 of them score 2–4.
+- **No function is over its limit.** The build fails above **6 in the backend** and **15 in the frontend**. The highest scores are 6 and 13.
+- **The backend is simple.** All 70 methods that branch at all score 6 or less, and 65 of them score 2–4. The two that were above 6 were split into named steps: `ReconcileAsync` went from 9 to 4, the create-checkout `HandleAsync` from 7 to 5.
 - **Seven frontend functions score above 10**, all page components or the axios error handler. Only the axios handler and `ScreeningFormDialog` are worth refactoring now. The others score high mostly because of `?.` and `??`, which ESLint counts as branches.
 
 ## How it is measured
@@ -18,18 +18,20 @@ Cyclomatic complexity is the number of independent paths through a function: 1, 
 | Frontend | ESLint's built-in [`complexity`](https://eslint.org/docs/latest/rules/complexity) rule | `frontend/eslint.config.js` |
 | Report | `scripts/complexity-report.sh` collects both and `scripts/complexity-report.mjs` writes `complexity/report.md` | Also built by the **Cyclomatic complexity report** job in CI, as the `complexity-report` artifact |
 
-Two thresholds:
+| | Fails the build above | Flagged as close to the limit |
+| --- | ---: | ---: |
+| Backend | 6 (`dotnet build`) | 5–6 |
+| Frontend | 15 (`pnpm lint`) | 11–15 |
 
-- **Above 10: high.** McCabe's recommended limit. The report flags these functions.
-- **Above 15: fails the build.** A method over 15 stops `dotnet build`, and a function over 15 stops `pnpm lint`, locally and in CI.
+Both fail locally and in CI. The backend limit is strict on purpose: an endpoint or service method with more than six paths is a sign it does more than one thing, and C# methods are easy to split into named private steps. React components carry their loading, error and empty states in one function, so the frontend keeps the looser 15 (with McCabe's usual 10 as the point to start splitting).
 
 Why no extra library: Microsoft's dedicated metrics package (`Microsoft.CodeAnalysis.Metrics`) was tried first. Its `Metrics.exe` is a .NET Framework program that can't load .NET 10 projects (it exits with code 7), and it runs only on Windows, so CI couldn't use it. CA1502 uses the same metric engine, runs inside the normal build on any OS, and needs nothing installed.
 
 ## Results
 
-| | Functions | Average | Highest | High (>10) | Over the limit (>15) |
+| | Functions | Average | Highest | Close to the limit | Over the limit |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Backend (C#) | 66 | 2.91 | 9 | 0 | 0 |
+| Backend (C#) | 70 | 2.80 | 6 | 5 | 0 |
 | Frontend (TypeScript) | 369 | 1.82 | 13 | 7 | 0 |
 
 The backend counts only methods that branch (complexity 2 or more), because CA1502 doesn't report straight-line methods; that is why its average looks higher. The frontend counts every function in `frontend/src`, tests excluded.
@@ -37,9 +39,9 @@ The backend counts only methods that branch (complexity 2 or more), because CA15
 | Complexity | Backend | Frontend |
 | --- | ---: | ---: |
 | 1 | not reported | 248 |
-| 2–4 | 60 | 100 |
-| 5–7 | 5 | 10 |
-| 8–10 | 1 | 4 |
+| 2–4 | 65 | 100 |
+| 5–6 | 5 | 8 |
+| 7–10 | 0 | 6 |
 | 11–15 | 0 | 7 |
 | over 15 | 0 | 0 |
 
@@ -47,14 +49,20 @@ The backend counts only methods that branch (complexity 2 or more), because CA15
 
 | Complexity | Method | Where |
 | ---: | --- | --- |
-| 9 | `ReconcileAsync` | `backend/Services/Payments/OrderPaymentService.cs:96` |
-| 7 | `HandleAsync` (create checkout) | `backend/Features/Orders/CreateCheckout/CreateCheckoutEndpoint.cs:35` |
 | 6 | `<Main>$` (startup) | `backend/Program.cs:1` |
 | 5 | `SeedScreeningsAsync` | `backend/Domain/DevelopmentDataSeeder.cs:217` |
 | 5 | `PasswordIsValid` | `backend/Features/Auth/Login/LoginEndpoint.cs:41` |
+| 5 | `HandleAsync` (create checkout) | `backend/Features/Orders/CreateCheckout/CreateCheckoutEndpoint.cs:35` |
 | 5 | `RefreshAsync` | `backend/Services/TokenService.cs:36` |
 
-`ReconcileAsync` is the one place that turns a Stripe session into an order status, so its branches are the payment states themselves. It is well covered by integration tests through the fake Stripe. Leave it unless a new state is added; then split the decision per status into named helpers.
+Split to meet the limit of 6, with the same behaviour (all 132 unit and 94 integration tests pass, including the payment ones through the fake Stripe):
+
+| Method | Before | After | Now split into |
+| --- | ---: | ---: | --- |
+| `OrderPaymentService.ReconcileAsync` | 9 | 4 | `CanAskStripeAbout` (2), `ReadSessionAsync` (3), `ApplySessionAsync` (3) |
+| `CreateCheckoutEndpoint.HandleAsync` | 7 | 5 | `HoldSeatsAndOpenSessionAsync` (3) |
+
+`Program.cs` sits exactly at the limit: its six paths are the startup checks of the signing keys and the Development-only setup. A new `if` there will fail the build, so move such setup into an extension method.
 
 ### Highest in the frontend
 
@@ -75,7 +83,7 @@ The backend counts only methods that branch (complexity 2 or more), because CA15
 2. **Slim down `ScreeningFormDialog`** (13). Move the new-vs-edit defaults and the field error lookups into small helpers, or split the form body into its own component.
 3. **Leave `MovieHeader` as it is, or pass it a loaded movie.** Its 12 comes from `movie?.…` on every line while the movie loads; the real decisions are about four. Rendering a separate placeholder until the movie arrives would remove the optional chaining, but the gain is cosmetic.
 4. **Accept the page components at 10–11 for now.** Their branches are mostly the usual loading, error and empty states of one or two queries. If one grows, pull those states into a shared wrapper rather than adding more branches.
-5. **Keep the limits.** 15 fails the build, 10 is the point to start splitting. Lower the build limit to 12 once the axios handler and `ScreeningFormDialog` are refactored, so new code can't creep back up.
+5. **Keep the limits.** 6 in the backend; 15 in the frontend, with 10 as the point to start splitting. Lower the frontend limit to 12 once the axios handler and `ScreeningFormDialog` are refactored, so new code can't creep back up.
 
 ## Run it yourself
 

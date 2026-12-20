@@ -9,18 +9,18 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 // The frontend's own TypeScript, to find which function each ESLint warning is about.
 const ts = createRequire(join(ROOT, 'frontend', 'package.json'))('typescript');
 const OUTPUT_DIR = join(ROOT, 'complexity');
-// Above this a function is worth a look (McCabe's recommended limit).
-const HIGH_COMPLEXITY = Number(process.env.HIGH_COMPLEXITY ?? 10);
-// Above this the build fails: backend/CodeMetricsConfig.txt and frontend/eslint.config.js use the same number.
-const MAX_COMPLEXITY = Number(process.env.MAX_COMPLEXITY ?? 15);
+// Each side's limit, above which the build fails, and the point from which a function is flagged as close to it.
+// Keep in step with backend/CodeMetricsConfig.txt and frontend/eslint.config.js.
+const BACKEND_LIMITS = { high: 5, max: 6 };
+const FRONTEND_LIMITS = { high: 11, max: 15 };
 const TOP_COUNT = 15;
 const BUCKETS = [
 	{ label: '1', min: 1, max: 1 },
 	{ label: '2–4', min: 2, max: 4 },
-	{ label: '5–7', min: 5, max: 7 },
-	{ label: `8–${HIGH_COMPLEXITY}`, min: 8, max: HIGH_COMPLEXITY },
-	{ label: `${HIGH_COMPLEXITY + 1}–${MAX_COMPLEXITY}`, min: HIGH_COMPLEXITY + 1, max: MAX_COMPLEXITY },
-	{ label: `over ${MAX_COMPLEXITY}`, min: MAX_COMPLEXITY + 1, max: Infinity },
+	{ label: '5–6', min: 5, max: 6 },
+	{ label: '7–10', min: 7, max: 10 },
+	{ label: '11–15', min: 11, max: 15 },
+	{ label: 'over 15', min: 16, max: Infinity },
 ];
 
 const toRepoPath = absolutePath => relative(ROOT, absolutePath).split(sep).join('/');
@@ -107,15 +107,15 @@ const readFrontend = () => {
 
 const average = values => values.reduce((sum, value) => sum + value, 0) / values.length;
 
-const summarize = functions => {
+const summarize = (functions, limits) => {
 	const complexities = functions.map(fn => fn.complexity);
 
 	return {
 		count: functions.length,
 		average: average(complexities).toFixed(2),
 		max: Math.max(...complexities),
-		high: functions.filter(fn => fn.complexity > HIGH_COMPLEXITY).length,
-		overLimit: functions.filter(fn => fn.complexity > MAX_COMPLEXITY).length,
+		high: functions.filter(fn => fn.complexity >= limits.high && fn.complexity <= limits.max).length,
+		overLimit: functions.filter(fn => fn.complexity > limits.max).length,
 	};
 };
 
@@ -125,39 +125,43 @@ const distribution = functions =>
 // Links are relative to complexity/report.md.
 const link = fn => `[${fn.file}:${fn.line}](../${fn.file}#L${fn.line})`;
 
-const rating = complexity => {
-	if (complexity > MAX_COMPLEXITY) return 'over the limit';
-	if (complexity > HIGH_COMPLEXITY) return 'high';
+const rating = (complexity, limits) => {
+	if (complexity > limits.max) return 'over the limit';
+	if (complexity >= limits.high) return 'close to the limit';
 	return 'ok';
 };
 
-const topTable = functions =>
+const topTable = (functions, limits) =>
 	[
 		'| Complexity | Function | Where | Rating |',
 		'| ---: | --- | --- | --- |',
 		...[...functions]
 			.sort((a, b) => b.complexity - a.complexity || a.file.localeCompare(b.file))
 			.slice(0, TOP_COUNT)
-			.map(fn => `| ${fn.complexity} | \`${fn.name}\` | ${link(fn)} | ${rating(fn.complexity)} |`),
+			.map(fn => `| ${fn.complexity} | \`${fn.name}\` | ${link(fn)} | ${rating(fn.complexity, limits)} |`),
 	].join('\n');
 
 const backend = readBackend();
 const frontend = readFrontend();
 const sides = [
-	{ title: 'Backend (C#)', functions: backend, note: 'Methods with complexity 1 (no branches) are not reported by CA1502, so they are not counted.' },
-	{ title: 'Frontend (TypeScript)', functions: frontend, note: 'Every function in frontend/src, tests excluded.' },
+	{ title: 'Backend (C#)', functions: backend, limits: BACKEND_LIMITS, note: 'Methods with complexity 1 (no branches) are not reported by CA1502, so they are not counted.' },
+	{ title: 'Frontend (TypeScript)', functions: frontend, limits: FRONTEND_LIMITS, note: 'Every function in frontend/src, tests excluded.' },
 ];
-const summaries = sides.map(side => summarize(side.functions));
+const summaries = sides.map(side => summarize(side.functions, side.limits));
 
 const report = `# Cyclomatic complexity report
 
 Generated ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC by \`scripts/complexity-report.sh\`.
 
-Cyclomatic complexity counts the independent paths through a function: 1, plus 1 for each \`if\`, loop, \`case\`, \`catch\`, \`&&\`, \`||\`, \`??\`, \`?.\` and \`? :\`. Above ${HIGH_COMPLEXITY} a function is rated **high**; above ${MAX_COMPLEXITY} the build fails (CA1502 in the backend, ESLint \`complexity\` in the frontend).
+Cyclomatic complexity counts the independent paths through a function: 1, plus 1 for each \`if\`, loop, \`case\`, \`catch\`, \`&&\`, \`||\`, \`??\`, \`?.\` and \`? :\`. The build fails above each side's limit (CA1502 in the backend, ESLint \`complexity\` in the frontend):
+
+| | Limit | Close to the limit |
+| --- | ---: | ---: |
+${sides.map(side => `| ${side.title} | ${side.limits.max} | ${side.limits.high}–${side.limits.max} |`).join('\n')}
 
 ## Summary
 
-| | Functions | Average | Highest | High (>${HIGH_COMPLEXITY}) | Over the limit (>${MAX_COMPLEXITY}) |
+| | Functions | Average | Highest | Close to the limit | Over the limit |
 | --- | ---: | ---: | ---: | ---: | ---: |
 ${sides.map((side, index) => `| ${side.title} | ${summaries[index].count} | ${summaries[index].average} | ${summaries[index].max} | ${summaries[index].high} | ${summaries[index].overLimit} |`).join('\n')}
 
@@ -171,13 +175,13 @@ ${sides.map(side => `## ${side.title}: the ${TOP_COUNT} most complex
 
 ${side.note}
 
-${topTable(side.functions)}`).join('\n\n')}
+${topTable(side.functions, side.limits)}`).join('\n\n')}
 `;
 
 writeFileSync(join(OUTPUT_DIR, 'report.md'), report);
 
 for (const [index, side] of sides.entries()) {
 	const { count, average: mean, max, high, overLimit } = summaries[index];
-	console.log(`${side.title}: ${count} functions, average ${mean}, highest ${max}, high ${high}, over the limit ${overLimit}`);
+	console.log(`${side.title}: ${count} functions, average ${mean}, highest ${max}, close to the limit ${high}, over the limit ${overLimit}`);
 }
 console.log(`Report: ${toRepoPath(join(OUTPUT_DIR, 'report.md'))}`);
