@@ -69,3 +69,4 @@ A function passed to an event is named `handle` + what it does + the event: `han
 
 - Name repeated strings as constants (`SERVER_ERROR_FIELD`, `pageLabel(n)`).
 - Icon-only buttons need an accessible name. Comments are in English and explain why.
+- A function's cyclomatic complexity stays at 15 or below: ESLint's `complexity` rule fails the lint above it. Above 10, move branches into named helpers or smaller components. `bash scripts/complexity-report.sh` lists every function.

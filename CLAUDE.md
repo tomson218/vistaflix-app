@@ -31,6 +31,7 @@ ai-docs/          guides, code style and tests for each side
 | Frontend (port 5173) | `cd frontend && pnpm dev` |
 | Frontend checks | `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build` |
 | Coverage (CI needs 80% of lines) | `bash scripts/backend-coverage.sh`, `cd frontend && pnpm test:coverage` |
+| Cyclomatic complexity report (limit 15 fails the build/lint) | `bash scripts/complexity-report.sh` → `complexity/report.md` |
 | E2E tests (Cypress) | `cd frontend && pnpm e2e`, with the API and `pnpm dev` running |
 | Full stack (port 8080) | `docker compose up --build` |
 

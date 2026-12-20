@@ -1,0 +1,5 @@
+root = false
+
+# Cyclomatic complexity: the limit is in CodeMetricsConfig.txt, and backend.csproj makes a breach a build error.
+[*.cs]
+dotnet_diagnostic.CA1502.severity = warning

@@ -1,0 +1,3 @@
+# Cyclomatic complexity limit for every method (rule CA1502, switched on in .editorconfig): the build fails above it.
+# The same limit as the frontend (eslint.config.js); scripts/complexity-report.sh reports the actual values.
+CA1502: 15

@@ -4,7 +4,16 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- A method above the complexity limit fails the build. An error, not a warning, so CI stops on it;
+         scripts/complexity-report.sh clears this to collect every method as a warning. -->
+    <WarningsAsErrors>$(WarningsAsErrors);CA1502</WarningsAsErrors>
+    <!-- The limit (CodeMetricsConfig.txt); the report passes its own file to list every method. -->
+    <CodeMetricsConfigFile Condition="'$(CodeMetricsConfigFile)' == ''">CodeMetricsConfig.txt</CodeMetricsConfigFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="$(CodeMetricsConfigFile)" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="DotNetEnv" Version="3.2.0" />
