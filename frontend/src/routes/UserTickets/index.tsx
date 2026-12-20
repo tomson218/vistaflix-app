@@ -1,6 +1,6 @@
 import { Ticket } from 'lucide-react';
 import { useSearchParams } from 'react-router';
-import { useMeQuery } from '@/features/auth/api/queries/useMeQuery';
+import { useCurrentUserId } from '@/features/auth/hooks/useCurrentUserId';
 import { useGetUserTicketsQuery } from '@/features/tickets/api/queries/useGetUserTicketsQuery';
 import { TicketSection } from '@/features/tickets/components/TicketSection/TicketSection';
 import { UserTicketsHeader } from '@/features/tickets/components/UserTicketsHeader/UserTicketsHeader';
@@ -10,7 +10,7 @@ import {
 	TICKETS_LOAD_ERROR_MESSAGE,
 } from '@/features/tickets/constants/ticketText';
 import { orderIdParamSchema } from '@/features/tickets/schemas/ticketSchema';
-import { TicketPeriod } from '@/features/tickets/types/Ticket';
+import { TicketPeriod, type UserTicketsResponse } from '@/features/tickets/types/Ticket';
 import { AccountPageNav } from '@/shared/components/AccountPageNav';
 import { BrowseScreeningsLink } from '@/shared/components/BrowseScreeningsLink';
 import { EmptyState } from '@/shared/components/EmptyState';
@@ -20,13 +20,35 @@ import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination';
 import { ORDER_TICKETS_SEARCH_PARAM } from '@/shared/constants/routes';
 import { usePageParam } from '@/shared/hooks/usePageParam';
 
-const UserTickets = () => {
-	const { data: me } = useMeQuery();
-	const userId = me?.id ?? 0;
-
+// "?order=12" shows only that order's tickets; undefined (all tickets) when it's missing or invalid.
+const useOrderIdFilter = () => {
 	const [searchParams] = useSearchParams();
 	const parsedOrderId = orderIdParamSchema.safeParse(searchParams.get(ORDER_TICKETS_SEARCH_PARAM));
-	const orderId = parsedOrderId.success ? parsedOrderId.data : undefined;
+
+	return parsedOrderId.success ? parsedOrderId.data : undefined;
+};
+
+// True when any of the sections has at least one ticket, on any page.
+const hasAnyTickets = (...ticketPages: UserTicketsResponse[]) =>
+	ticketPages.some(ticketPage => ticketPage.pageInfo.totalCount > 0);
+
+// Shown when there are no tickets at all, or none for the chosen order.
+const NoTickets = ({ isFilteredByOrder }: { isFilteredByOrder: boolean }) => (
+	<EmptyState
+		icon={Ticket}
+		title={NO_TICKETS_TITLE}
+		description={
+			isFilteredByOrder
+				? NO_ORDER_TICKETS_DESCRIPTION
+				: 'Pick a screening from the programme and book your seats.'
+		}
+		action={<BrowseScreeningsLink />}
+	/>
+);
+
+const UserTickets = () => {
+	const userId = useCurrentUserId();
+	const orderId = useOrderIdFilter();
 
 	// Each section pages on its own, so each keeps its own page in the URL.
 	const [upcomingPage, setUpcomingPage] = usePageParam('upcomingPage');
@@ -56,13 +78,8 @@ const UserTickets = () => {
 		return <PageError message={TICKETS_LOAD_ERROR_MESSAGE} />;
 	}
 
-	const hasUpcomingTickets = upcomingQuery.data.pageInfo.totalCount > 0;
-	const hasPastTickets = pastQuery.data.pageInfo.totalCount > 0;
-	const hasTickets = hasUpcomingTickets || hasPastTickets;
+	const hasTickets = hasAnyTickets(upcomingQuery.data, pastQuery.data);
 	const isFilteredByOrder = orderId !== undefined;
-	const emptyDescription = isFilteredByOrder
-		? NO_ORDER_TICKETS_DESCRIPTION
-		: 'Pick a screening from the programme and book your seats.';
 
 	return (
 		<main className='container mx-auto max-w-3xl space-y-8 px-4 py-6'>
@@ -86,12 +103,7 @@ const UserTickets = () => {
 					/>
 				</>
 			) : (
-				<EmptyState
-					icon={Ticket}
-					title={NO_TICKETS_TITLE}
-					description={emptyDescription}
-					action={<BrowseScreeningsLink />}
-				/>
+				<NoTickets isFilteredByOrder={isFilteredByOrder} />
 			)}
 		</main>
 	);

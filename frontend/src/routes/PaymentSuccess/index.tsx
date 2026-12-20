@@ -1,9 +1,6 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router';
-import { useQueryClient } from '@tanstack/react-query';
 import { CircleCheck, Clock, TimerOff } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
-import { useConfirmPaymentQuery } from '@/features/orders/api/queries/useConfirmPaymentQuery';
 import { PaymentResult } from '@/features/orders/components/PaymentResult/PaymentResult';
 import {
 	CONFIRMING_PAYMENT_TITLE,
@@ -12,8 +9,8 @@ import {
 	PAYMENT_RECEIVED_TITLE,
 	VIEW_YOUR_TICKETS_LABEL,
 } from '@/features/orders/constants/orderText';
+import { useConfirmPayment } from '@/features/orders/hooks/useConfirmPayment';
 import { usePaymentOrderId } from '@/features/orders/hooks/usePaymentOrderId';
-import { OrderStatus } from '@/features/orders/types/Order';
 import NotFound from '@/routes/NotFound';
 import { BackToProgrammeLink } from '@/shared/components/BackToProgrammeLink';
 import { PageError } from '@/shared/components/PageError';
@@ -23,21 +20,7 @@ import { TICKETS_PATH, orderTicketsPath } from '@/shared/constants/routes';
 // Where Stripe sends the user after paying: confirms the payment and links to the new tickets.
 const PaymentSuccess = () => {
 	const orderId = usePaymentOrderId();
-	const paymentQuery = useConfirmPaymentQuery(orderId ?? 0);
-	const queryClient = useQueryClient();
-
-	const status = paymentQuery.data?.status;
-	const isPaid = status === OrderStatus.PAID;
-	const isExpired = status === OrderStatus.EXPIRED;
-
-	// The new tickets and order, and the now-sold seats, aren't in the cached lists yet.
-	useEffect(() => {
-		if (!isPaid) return;
-
-		void queryClient.invalidateQueries({ queryKey: ['userTickets'] });
-		void queryClient.invalidateQueries({ queryKey: ['userOrders'] });
-		void queryClient.invalidateQueries({ queryKey: ['movieScreeningSeats'] });
-	}, [isPaid, queryClient]);
+	const { paymentQuery, isPaid, isExpired } = useConfirmPayment(orderId);
 
 	const hasOrderId = orderId !== null;
 

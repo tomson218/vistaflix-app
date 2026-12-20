@@ -1,40 +1,30 @@
-import { Navigate, useParams, useSearchParams } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 import { BackLink } from '@/shared/components/BackLink';
 import { PageError } from '@/shared/components/PageError';
 import { PageLoading } from '@/shared/components/PageLoading';
 import { OrderSummaryHeader } from '@/features/booking/components/OrderSummaryHeader/OrderSummaryHeader';
 import { OrderTicketsCard } from '@/features/booking/components/OrderTicketsCard/OrderTicketsCard';
 import { UnavailableSeatsAlert } from '@/features/booking/components/UnavailableSeatsAlert/UnavailableSeatsAlert';
+import { useScreeningIdParam } from '@/features/booking/hooks/useScreeningIdParam';
 import { SEATS_SEARCH_PARAM, parseSeatsParam, toSeatsParam } from '@/features/booking/seatLayout';
-import { screeningIdParamSchema } from '@/features/booking/schemas/bookingSchema';
 import { MovieCard } from '@/features/movies/components/MovieCard/MovieCard';
-import { useGetMovieByIdQuery } from '@/features/movies/api/queries/useGetMovieByIdQuery';
 import { useGetMovieScreeningByIdQuery } from '@/features/movieScreenings/api/queries/useGetMovieScreeningByIdQuery';
 import { useGetMovieScreeningSeatsQuery } from '@/features/movieScreenings/api/queries/useGetMovieScreeningSeatsQuery';
+import { useScreeningMovieQuery } from '@/features/movieScreenings/hooks/useScreeningMovieQuery';
+import type { MovieScreening } from '@/features/movieScreenings/types/MovieScreening';
 import NotFound from '@/routes/NotFound';
 import { seatPickerPath } from '@/shared/constants/routes';
 
 // The last step before buying tickets: review the screening, seats and total price.
 const OrderSummary = () => {
-	const { id } = useParams();
-	const parsedId = screeningIdParamSchema.safeParse(id);
-	const screeningId = parsedId.success ? parsedId.data : 0;
+	const { isValidScreeningId, screeningId } = useScreeningIdParam();
 
 	const [searchParams] = useSearchParams();
 	const seats = parseSeatsParam(searchParams.get(SEATS_SEARCH_PARAM));
 
-	const screeningQuery = useGetMovieScreeningByIdQuery(screeningId);
-	const seatsQuery = useGetMovieScreeningSeatsQuery(screeningId);
-	const movieQuery = useGetMovieByIdQuery(screeningQuery.data?.movieId ?? 0);
-
-	if (!parsedId.success) {
+	if (!isValidScreeningId) {
 		return <NotFound />;
 	}
-
-	const seatPickerUrl = (selection: string[]) => {
-		const params = new URLSearchParams({ [SEATS_SEARCH_PARAM]: toSeatsParam(selection) });
-		return `${seatPickerPath(screeningId)}?${params.toString()}`;
-	};
 
 	// Nothing to summarise without seats: go back to choosing them.
 	const hasSeats = seats.length > 0;
@@ -42,6 +32,20 @@ const OrderSummary = () => {
 	if (!hasSeats) {
 		return <Navigate to={seatPickerPath(screeningId)} replace />;
 	}
+
+	return <OrderSummaryContent screeningId={screeningId} seats={seats} />;
+};
+
+// The screening, the movie and the chosen seats, once the screening and its taken seats have loaded.
+const OrderSummaryContent = ({ screeningId, seats }: { screeningId: MovieScreening['id']; seats: string[] }) => {
+	const screeningQuery = useGetMovieScreeningByIdQuery(screeningId);
+	const seatsQuery = useGetMovieScreeningSeatsQuery(screeningId);
+	const movieQuery = useScreeningMovieQuery(screeningQuery.data);
+
+	const seatPickerUrl = (selection: string[]) => {
+		const params = new URLSearchParams({ [SEATS_SEARCH_PARAM]: toSeatsParam(selection) });
+		return `${seatPickerPath(screeningId)}?${params.toString()}`;
+	};
 
 	const isLoading = screeningQuery.isPending || seatsQuery.isPending;
 	const hasFailed = screeningQuery.isError || seatsQuery.isError;

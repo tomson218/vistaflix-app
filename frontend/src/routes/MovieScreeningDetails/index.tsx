@@ -1,23 +1,19 @@
-import { useParams } from 'react-router';
 import { Clapperboard, ShieldAlert } from 'lucide-react';
-import { screeningIdParamSchema } from '@/features/booking/schemas/bookingSchema';
-import { useGetMovieByIdQuery } from '@/features/movies/api/queries/useGetMovieByIdQuery';
+import { useScreeningIdParam } from '@/features/booking/hooks/useScreeningIdParam';
 import { useGetMovieScreeningByIdQuery } from '@/features/movieScreenings/api/queries/useGetMovieScreeningByIdQuery';
+import { useScreeningMovieQuery } from '@/features/movieScreenings/hooks/useScreeningMovieQuery';
 import { ScreeningDetailsPanel } from '@/features/movieScreenings/components/ScreeningDetails/ScreeningDetailsPanel';
 import { ScreeningDetailsSkeleton } from '@/features/movieScreenings/components/ScreeningDetails/ScreeningDetailsSkeleton';
 import { BackButton } from '@/shared/components/BackButton';
 import { PageError } from '@/shared/components/PageError';
 
 const MovieScreeningDetails = () => {
-	const { id } = useParams();
-	const parsedId = screeningIdParamSchema.safeParse(id);
-	const screeningId = parsedId.success ? parsedId.data : 0;
+	const { isValidScreeningId, screeningId } = useScreeningIdParam();
 
 	const screeningQuery = useGetMovieScreeningByIdQuery(screeningId);
-	// Waits for the screening, which says which movie it shows.
-	const movieQuery = useGetMovieByIdQuery(screeningQuery.data?.movieId ?? 0);
+	const movieQuery = useScreeningMovieQuery(screeningQuery.data);
 
-	if (!parsedId.success) {
+	if (!isValidScreeningId) {
 		return (
 			<PageError
 				icon={ShieldAlert}

@@ -12,15 +12,14 @@ const OUTPUT_DIR = join(ROOT, 'complexity');
 // Each side's limit, above which the build fails, and the point from which a function is flagged as close to it.
 // Keep in step with backend/CodeMetricsConfig.txt and frontend/eslint.config.js.
 const BACKEND_LIMITS = { high: 5, max: 6 };
-const FRONTEND_LIMITS = { high: 11, max: 15 };
+const FRONTEND_LIMITS = { high: 5, max: 6 };
 const TOP_COUNT = 15;
 const BUCKETS = [
 	{ label: '1', min: 1, max: 1 },
 	{ label: '2–4', min: 2, max: 4 },
 	{ label: '5–6', min: 5, max: 6 },
 	{ label: '7–10', min: 7, max: 10 },
-	{ label: '11–15', min: 11, max: 15 },
-	{ label: 'over 15', min: 16, max: Infinity },
+	{ label: 'over 10', min: 11, max: Infinity },
 ];
 
 const toRepoPath = absolutePath => relative(ROOT, absolutePath).split(sep).join('/');

@@ -50,33 +50,52 @@ axiosInstance.interceptors.request.use(async (config: InternalAxiosRequestConfig
 	return config;
 });
 
+type ApiError = AxiosError<{ code?: string }>;
+
+// The API refused a stale CSRF token (403 "invalid_csrf_token"), and this request hasn't been retried with a new one yet.
+const isRetriableCsrfRejection = (error: ApiError, request: RetriableRequestConfig) => {
+	const isForbidden = error.response?.status === 403;
+	const isCsrfRejection = error.response?.data?.code === 'invalid_csrf_token';
+
+	return isForbidden && isCsrfRejection && !request._csrfRetried;
+};
+
+// The access token expired (401) on a request that a refreshed session can repeat, and it hasn't been repeated yet.
+// Logging in, registering, logging out and the refresh itself are not repeated: a 401 there is the real answer.
+const isRetriableExpiredSession = (error: ApiError, request: RetriableRequestConfig) => {
+	const isUnauthorized = error.response?.status === 401;
+	const canRetryUrl = !URLS_WITHOUT_SESSION_RETRY.includes(request.url ?? '');
+
+	return isUnauthorized && canRetryUrl && !request._sessionRetried;
+};
+
+const retryWithNewCsrfToken = (request: RetriableRequestConfig) => {
+	request._csrfRetried = true;
+	csrfTokenRequest = null;
+	return axiosInstance(request);
+};
+
+const retryAfterSessionRefresh = async (request: RetriableRequestConfig) => {
+	request._sessionRetried = true;
+	await refreshSession();
+	return axiosInstance(request);
+};
+
 axiosInstance.interceptors.response.use(
 	response => response,
-	async (error: AxiosError<{ code?: string }>) => {
+	async (error: ApiError) => {
 		const request = error.config as RetriableRequestConfig | undefined;
 
 		if (!request) {
 			throw error;
 		}
 
-		if (
-			error.response?.status === 403 &&
-			error.response.data?.code === 'invalid_csrf_token' &&
-			!request._csrfRetried
-		) {
-			request._csrfRetried = true;
-			csrfTokenRequest = null;
-			return axiosInstance(request);
+		if (isRetriableCsrfRejection(error, request)) {
+			return retryWithNewCsrfToken(request);
 		}
 
-		if (
-			error.response?.status === 401 &&
-			!request._sessionRetried &&
-			!URLS_WITHOUT_SESSION_RETRY.includes(request.url ?? '')
-		) {
-			request._sessionRetried = true;
-			await refreshSession();
-			return axiosInstance(request);
+		if (isRetriableExpiredSession(error, request)) {
+			return retryAfterSessionRefresh(request);
 		}
 
 		throw error;

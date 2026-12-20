@@ -103,7 +103,7 @@ jobs:
   complexity:
     name: Cyclomatic complexity report
     runs-on: ubuntu-latest
-    # The limits themselves (6 backend, 15 frontend) are enforced by the backend build (CA1502) and the frontend lint; this job keeps the
+    # The limits themselves (6 in both) are enforced by the backend build (CA1502) and the frontend lint; this job keeps the
     # full report of every function as an artifact.
     steps:
       - uses: actions/checkout@v4

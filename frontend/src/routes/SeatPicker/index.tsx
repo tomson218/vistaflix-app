@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { orderSummaryPath } from '@/shared/constants/routes';
 import { PageError } from '@/shared/components/PageError';
 import { PageLoading } from '@/shared/components/PageLoading';
@@ -12,15 +12,13 @@ import {
 	sortSeats,
 	toSeatsParam,
 } from '@/features/booking/seatLayout';
-import { screeningIdParamSchema } from '@/features/booking/schemas/bookingSchema';
+import { useScreeningIdParam } from '@/features/booking/hooks/useScreeningIdParam';
 import { useGetMovieScreeningByIdQuery } from '@/features/movieScreenings/api/queries/useGetMovieScreeningByIdQuery';
 import { useGetMovieScreeningSeatsQuery } from '@/features/movieScreenings/api/queries/useGetMovieScreeningSeatsQuery';
 import NotFound from '@/routes/NotFound';
 
 const SeatPicker = () => {
-	const { id } = useParams();
-	const parsedId = screeningIdParamSchema.safeParse(id);
-	const screeningId = parsedId.success ? parsedId.data : 0;
+	const { isValidScreeningId, screeningId } = useScreeningIdParam();
 
 	const navigate = useNavigate();
 	// The selection lives in the URL (?seats=D6,D7), so refresh, shared links and the
@@ -40,7 +38,7 @@ const SeatPicker = () => {
 	);
 	const selectedSet = useMemo(() => new Set(availableSelection), [availableSelection]);
 
-	if (!parsedId.success) {
+	if (!isValidScreeningId) {
 		return <NotFound />;
 	}
 
