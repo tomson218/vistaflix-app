@@ -19,10 +19,10 @@ export const SeatMap = ({
 				Seat map
 			</h2>
 
-			{/* The screen: a lit, glowing curve above the first row. */}
+			{/* The screen: a curved line above the first row. */}
 			<p
 				aria-hidden='true'
-				className='relative mx-auto w-3/4 rounded-[50%] border-t-4 border-primary pt-3 text-center font-mono text-xs tracking-[0.4em] text-muted-foreground uppercase shadow-[0_-8px_30px_-6px] shadow-primary/50'>
+				className='relative mx-auto w-3/4 rounded-[50%] border-t-4 border-foreground/70 pt-3 text-center text-sm text-muted-foreground'>
 				Screen
 			</p>
 

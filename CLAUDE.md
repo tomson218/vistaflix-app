@@ -37,7 +37,7 @@ ai-docs/          guides, code style and tests for each side
 
 ## Skills
 
-`run-app`, `add-endpoint`, `add-page`, `sync-api-types`, `write-tests`, `check-style`.
+`run-app`, `add-endpoint`, `add-page`, `sync-api-types`, `write-tests`, `check-style`, `impeccable` (UI design: `/impeccable critique`, `audit`, `polish`, ...).
 
 ## Rules everywhere
 

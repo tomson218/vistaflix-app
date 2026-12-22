@@ -15,10 +15,10 @@ export const OrderCard = ({ order }: { order: UserOrder }) => {
 	const orderTicketsUrl = orderTicketsPath(order.id);
 
 	return (
-		<Card className='flex-row flex-wrap items-center gap-4 p-4'>
+		<Card className='flex-row flex-wrap items-center gap-x-3 gap-y-4 p-4 sm:gap-x-4'>
 			<ReceiptText
 				aria-hidden='true'
-				className='size-10 shrink-0 rounded-full bg-primary/10 p-2.5 text-primary'
+				className='hidden size-10 shrink-0 rounded-full bg-primary/10 p-2.5 text-primary sm:block'
 			/>
 
 			<OrderHeading orderId={order.id} createdAt={order.createdAt} />
@@ -29,7 +29,7 @@ export const OrderCard = ({ order }: { order: UserOrder }) => {
 			<Link
 				to={orderTicketsUrl}
 				aria-label={viewOrderTicketsLabel(order.id)}
-				className={buttonVariants({ variant: 'outline', size: 'sm', className: 'w-full sm:w-auto' })}>
+				className={buttonVariants({ variant: 'outline', size: 'sm', className: 'flex-1 sm:flex-none' })}>
 				View tickets <ChevronRight aria-hidden='true' />
 			</Link>
 		</Card>

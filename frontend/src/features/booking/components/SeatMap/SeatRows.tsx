@@ -1,15 +1,6 @@
+import { RowLabel } from '@/features/booking/components/SeatMap/RowLabel';
 import { SeatRow } from '@/features/booking/components/SeatMap/SeatRow';
 import { SEAT_ROWS } from '@/features/booking/seatLayout';
-import { cn } from '@/lib/utils';
-
-// The row letter, drawn on both sides of a row (the right one only from sm up).
-const RowLabel = ({ row, className }: { row: string; className?: string }) => (
-	<span
-		aria-hidden='true'
-		className={cn('w-4 text-center font-mono text-xs font-semibold text-muted-foreground md:text-sm', className)}>
-		{row}
-	</span>
-);
 
 // Every row of the hall, front to back.
 export const SeatRows = ({
@@ -24,10 +15,12 @@ export const SeatRows = ({
 	isSelectionFull: boolean;
 	onToggleSeat: (seat: string) => void;
 }) => (
-	<ol aria-label='Rows' className='grid justify-items-center gap-2 overflow-x-auto pb-2 md:gap-2.5 lg:gap-3'>
+	<ol
+		aria-label='Rows'
+		className='-mx-2 grid gap-1 pb-2 sm:mx-0 sm:justify-items-center sm:gap-2 md:gap-2.5 lg:gap-3'>
 		{SEAT_ROWS.map(row => (
 			<li key={row} className='flex items-center gap-2 sm:gap-3 lg:gap-4'>
-				<RowLabel row={row} />
+				<RowLabel row={row} className='hidden sm:inline' />
 				<SeatRow
 					row={row}
 					takenSeats={takenSeats}

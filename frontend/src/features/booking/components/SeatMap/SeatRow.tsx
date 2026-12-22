@@ -1,6 +1,8 @@
+import { RowLabel } from '@/features/booking/components/SeatMap/RowLabel';
 import { SeatCard } from '@/features/booking/components/SeatMap/SeatCard';
 import type { SeatStatus } from '@/features/booking/types/Seat';
 import { AISLE_AFTER_SEAT, SEATS_PER_ROW, seatLabel } from '@/features/booking/seatLayout';
+import { cn } from '@/lib/utils';
 import { range } from '@/shared/utils/range';
 
 // Seats are numbered from 1.
@@ -19,7 +21,8 @@ const getSeatStatus = (
 	return isSelected ? 'selected' : 'available';
 };
 
-// The seats of one row, with a walkway after AISLE_AFTER_SEAT.
+// The seats of one row, with a walkway after AISLE_AFTER_SEAT. On phones the row letter stands in the walkway,
+// which leaves the whole width to the seats.
 export const SeatRow = ({
 	row,
 	takenSeats,
@@ -34,7 +37,7 @@ export const SeatRow = ({
 	isSelectionFull: boolean;
 	onToggleSeat: (seat: string) => void;
 }) => (
-	<ul aria-label={`Row ${row}`} className='flex gap-1 sm:gap-1.5 md:gap-2'>
+	<ul aria-label={`Row ${row}`} className='flex flex-1 gap-0.5 sm:flex-none sm:gap-1.5 md:gap-2'>
 		{SEAT_NUMBERS.map(seatNumber => {
 			const seat = seatLabel(row, seatNumber);
 			const status = getSeatStatus(seat, takenSeats, selectedSeats);
@@ -43,7 +46,12 @@ export const SeatRow = ({
 			const isOutOfReach = isAvailable && isSelectionFull;
 
 			return (
-				<li key={seat} className={isFirstSeatAfterAisle ? 'ml-3 sm:ml-5 lg:ml-8' : undefined}>
+				<li
+					key={seat}
+					className={cn('relative flex-1 sm:flex-none', isFirstSeatAfterAisle && 'ml-3.5 sm:ml-5 lg:ml-8')}>
+					{isFirstSeatAfterAisle && (
+						<RowLabel row={row} className='absolute top-1/2 right-full -translate-y-1/2 sm:hidden' />
+					)}
 					<SeatCard
 						row={row}
 						seatNumber={seatNumber}

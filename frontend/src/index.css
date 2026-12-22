@@ -43,42 +43,42 @@
 }
 
 /*
- * "Night screening" palette: the whole app sits in a dark auditorium, lit by a projector beam.
- * - background (ink blue):  the dark room every page sits in.
- * - primary   (projector lime): main actions only - buttons, the picked day, selected seats, focus rings.
- * - secondary (raised ink):  supporting surfaces - chips, badges, image overlays.
- * - tertiary  (amber):       rare highlights only - e.g. ratings. Keep it to one or two spots per screen.
+ * "Foyer" palette: warm near-black walls, cream lettering and the amber of marquee bulbs.
+ * - background (warm black): the page itself, flat, with no glow or gradient.
+ * - primary   (marquee amber): main actions only - buttons, the picked day, selected seats, focus rings.
+ * - secondary (raised brown): supporting surfaces - chips, badges, image overlays.
+ * - tertiary  (cream):       rare highlights only - e.g. ratings. Keep it to one or two spots per screen.
  * - seat-taken (deep red):   seats that are already sold.
- * Times, dates and seat numbers use font-mono, headings use font-heading.
+ * Only times and seat numbers use font-mono, so their digits line up; headings use font-heading.
  * Use these tokens (bg-primary, text-tertiary, ...) instead of raw Tailwind colors such as lime-400 or zinc-900.
  * Both :root and .dark hold the same palette: the app has a single dark theme.
  */
 :root,
 .dark {
 	color-scheme: dark;
-	--background: oklch(0.16 0.025 265);
-	--foreground: oklch(0.96 0.01 250);
-	--card: oklch(0.2 0.03 265);
-	--card-foreground: oklch(0.96 0.01 250);
-	--popover: oklch(0.22 0.03 265);
-	--popover-foreground: oklch(0.96 0.01 250);
-	--primary: oklch(0.9 0.19 125);
-	--primary-foreground: oklch(0.2 0.04 265);
-	--secondary: oklch(0.27 0.035 265);
-	--secondary-foreground: oklch(0.97 0.01 250);
-	--tertiary: oklch(0.82 0.15 75);
-	--tertiary-foreground: oklch(0.22 0.04 60);
-	--muted: oklch(0.24 0.03 265);
-	--muted-foreground: oklch(0.82 0.025 260);
-	--accent: oklch(0.27 0.035 265);
-	--accent-foreground: oklch(0.96 0.01 250);
+	--background: oklch(0.165 0.008 60);
+	--foreground: oklch(0.95 0.018 85);
+	--card: oklch(0.205 0.01 60);
+	--card-foreground: oklch(0.95 0.018 85);
+	--popover: oklch(0.225 0.011 60);
+	--popover-foreground: oklch(0.95 0.018 85);
+	--primary: oklch(0.8 0.145 72);
+	--primary-foreground: oklch(0.2 0.03 60);
+	--secondary: oklch(0.275 0.014 60);
+	--secondary-foreground: oklch(0.95 0.018 85);
+	--tertiary: oklch(0.91 0.035 85);
+	--tertiary-foreground: oklch(0.22 0.02 60);
+	--muted: oklch(0.245 0.012 60);
+	--muted-foreground: oklch(0.77 0.022 75);
+	--accent: oklch(0.275 0.014 60);
+	--accent-foreground: oklch(0.95 0.018 85);
 	--destructive: oklch(0.72 0.18 25);
 	/* Taken seats: a deep red, dark enough for near-white seat numbers on top of it. */
 	--seat-taken: oklch(0.48 0.17 25);
 	--seat-taken-foreground: oklch(0.97 0.01 25);
 	--border: oklch(1 0 0 / 9%);
 	--input: oklch(1 0 0 / 14%);
-	--ring: oklch(0.9 0.19 125);
+	--ring: oklch(0.8 0.145 72);
 	--radius: 0.375rem;
 }
 
@@ -88,13 +88,6 @@
 	}
 	body {
 		@apply min-h-screen bg-background text-foreground antialiased;
-		/* A faint projector beam from the top of the page. */
-		background-image: radial-gradient(
-			ellipse 80% 45% at 50% -10%,
-			color-mix(in oklch, var(--primary) 9%, transparent),
-			transparent 70%
-		);
-		background-attachment: fixed;
 	}
 	h1,
 	h2,

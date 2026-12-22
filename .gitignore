@@ -12,3 +12,6 @@ TestResults/
 # Coverage reports (scripts/backend-coverage.sh, pnpm test:coverage)
 coverage/
 /complexity/
+
+# Personal Claude Code settings (Impeccable writes its hook here)
+.claude/settings.local.json

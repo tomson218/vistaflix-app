@@ -18,7 +18,7 @@ export const AuthFormCard = ({
 }) => (
 	<section className='flex flex-col items-center justify-center gap-8 px-4 py-10'>
 		<BrandMark className='lg:hidden' />
-		<Card className='w-full max-w-md border border-border bg-card/80 shadow-2xl backdrop-blur'>
+		<Card className='w-full max-w-md border border-border'>
 			<CardHeader>
 				<CardTitle>
 					<h1 className='text-2xl font-bold tracking-tight'>{title}</h1>

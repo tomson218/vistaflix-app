@@ -30,7 +30,9 @@ export const MovieHeader = ({
 		<header className='space-y-3'>
 			<MovieTags genres={movie?.genres} originalLanguage={movie?.originalLanguage} />
 
-			<h1 className='text-4xl font-extrabold tracking-tight text-foreground md:text-6xl'>{title}</h1>
+			<h1 className='text-2xl font-extrabold tracking-tight wrap-break-word text-foreground sm:text-4xl md:text-6xl'>
+				{title}
+			</h1>
 
 			{originalTitle && <p className='text-sm text-muted-foreground italic'>Original title: {originalTitle}</p>}
 
