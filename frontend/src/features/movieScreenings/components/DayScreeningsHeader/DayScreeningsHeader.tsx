@@ -19,7 +19,7 @@ export const DayScreeningsHeader = ({
 				<time dateTime={formatIsoDate(day)}>{formatFullDate(day)}</time>
 			</h2>
 			{hasScreenings && (
-				<span className='rounded-full border border-border px-3 py-1 font-mono text-xs text-muted-foreground'>
+				<span className='rounded-full border border-border px-3 py-1 text-xs text-muted-foreground'>
 					Screenings: {screeningCount}
 				</span>
 			)}

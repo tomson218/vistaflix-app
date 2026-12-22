@@ -12,7 +12,7 @@ const statusStyles: Record<SeatStatus, { variant: ButtonVariant; className?: str
 		variant: 'outline',
 		className: 'bg-secondary text-foreground hover:border-primary hover:bg-secondary',
 	},
-	selected: { variant: 'default', className: 'shadow-[0_0_14px] shadow-primary/50 hover:bg-primary/90' },
+	selected: { variant: 'default', className: 'hover:bg-primary/90' },
 	// A taken seat is a disabled button, so its colours go on the disabled: state.
 	taken: {
 		variant: 'secondary',
@@ -55,7 +55,8 @@ export const SeatCard = ({
 				// Pointer on seats you can click; taken seats (and free ones once the order is full) show "not allowed".
 				// The Button turns off pointer events when disabled, so they are switched back on for the cursor.
 				'cursor-pointer disabled:pointer-events-auto disabled:cursor-not-allowed',
-				'size-5.5 rounded-t-md rounded-b-sm font-mono text-[10px] font-semibold sm:size-8 sm:rounded-t-lg sm:text-xs md:size-10 md:text-sm lg:size-12 lg:rounded-t-xl',
+				// On phones a seat fills its share of the row's width and is taller than wide, so it's easier to tap.
+				'h-10 w-full rounded-t-md rounded-b-sm px-0 font-mono text-xs font-semibold sm:size-8 sm:rounded-t-lg md:size-10 md:text-sm lg:size-12 lg:rounded-t-xl',
 				className,
 			)}>
 			{seatNumber}

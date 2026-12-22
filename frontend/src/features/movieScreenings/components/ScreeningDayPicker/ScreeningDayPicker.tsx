@@ -10,7 +10,8 @@ import {
 import { DayButton } from '@/features/movieScreenings/components/ScreeningDayPicker/DayButton';
 import { formatIsoDate } from '@/shared/utils/formatDate';
 
-// A carousel of days: swipe or drag it on touch screens, or page through it with the arrows.
+// A carousel of days: swipe it on phones, where the arrows would cover the days, or page through it with the arrows
+// from md up.
 export const ScreeningDayPicker = ({
 	days,
 	selectedDayIndex,
@@ -40,7 +41,7 @@ export const ScreeningDayPicker = ({
 				// inViewThreshold 1: only fully visible days count as "in view".
 				opts={{ align: 'start', dragFree: true, containScroll: 'trimSnaps', inViewThreshold: 1 }}
 				aria-label='Days'
-				className='px-10'>
+				className='md:px-10'>
 				<CarouselContent className='-ml-1'>
 					{days.map((day, dayIndex) => (
 						<CarouselItem key={formatIsoDate(day)} className='basis-auto pl-1'>
@@ -53,8 +54,8 @@ export const ScreeningDayPicker = ({
 						</CarouselItem>
 					))}
 				</CarouselContent>
-				<CarouselPrevious aria-label='Earlier days' className='left-0' />
-				<CarouselNext aria-label='Later days' className='right-0' />
+				<CarouselPrevious aria-label='Earlier days' className='left-0 max-md:hidden' />
+				<CarouselNext aria-label='Later days' className='right-0 max-md:hidden' />
 			</Carousel>
 		</nav>
 	);

@@ -4,7 +4,7 @@ import { TicketHeading } from '@/features/tickets/components/TicketCard/TicketHe
 
 // The main part of a ticket: what is showing, then when and where.
 export const TicketBody = ({ ticket, isPast }: { ticket: UserTicket; isPast: boolean }) => (
-	<section className='min-w-0 flex-1 space-y-3 p-4'>
+	<section className='relative min-w-0 flex-1 space-y-3 p-4'>
 		<TicketHeading
 			screeningName={ticket.screeningName}
 			movieTitle={ticket.movieTitle}
