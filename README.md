@@ -11,6 +11,7 @@ VistaFlix is a full-stack cinema web application for browsing the film programme
 
 - [Features](#features)
 - [Screenshots](#screenshots)
+- [Design](#design)
 - [Tech stack](#tech-stack)
 - [Architecture](#architecture)
 - [Getting started](#getting-started)
@@ -29,6 +30,7 @@ VistaFlix is a full-stack cinema web application for browsing the film programme
 - ✉️ A confirmation e-mail after each purchase, with the tickets attached as a PDF (one page and QR code per seat), which can be downloaded again from My orders
 - 🎟️ My tickets, My orders and My account pages
 - 🛠️ Admin panel to add, edit and delete films and screenings
+- 📱 Booking designed for phones first, with large tap targets and a seat map that fits the screen
 - 🔐 Registration, login, logout and automatic session refresh
 - 🍪 Access and refresh tokens stored in `HttpOnly` cookies
 - 🛡️ CSRF protection on every state-changing request
@@ -38,7 +40,7 @@ VistaFlix is a full-stack cinema web application for browsing the film programme
 
 ## Screenshots
 
-From signing up to paying for seats and getting the tickets by e-mail, in the order a user goes through the app.
+From signing up to paying for seats and getting the tickets by e-mail, in the order a user goes through the app. The films and accounts shown are demo data.
 
 | | |
 |---|---|
@@ -65,6 +67,17 @@ Admins see **Admin** in the header and manage the programme there.
 |---|---|
 | **13. Films**<br>![Films list in the admin panel](docs/screenshots/13-admin-films.png) | **14. Add or edit a film**<br>![Film form with genres to choose from](docs/screenshots/14-admin-film-form.png) |
 | **15. Screenings**<br>![Upcoming screenings in the admin panel](docs/screenshots/15-admin-screenings.png) | **16. Add or edit a screening**<br>![Screening form with the film, hall, start and price](docs/screenshots/16-admin-screening-form.png) |
+
+## Design
+
+The look comes from a cinema foyer: warm near-black walls, cream lettering and the amber of marquee bulbs.
+
+- **Colours:** amber marks only the main action, the picked day and selected seats; taken seats are deep red. The app has one dark theme, and its colours are tokens in [`frontend/src/index.css`](frontend/src/index.css).
+- **Tickets as the motif:** screenings, bought tickets and the login page are all drawn as tickets with a tear-off stub.
+- **Type:** Bricolage Grotesque for headings, Geist for text, and JetBrains Mono for showtimes and seat numbers.
+- **PDF tickets:** the same amber, darkened so it stays readable on white paper.
+
+Who the app is for and the principles behind it are in [PRODUCT.md](PRODUCT.md).
 
 ## Tech stack
 
@@ -351,6 +364,7 @@ vistaflix-app/
 │   └── Dockerfile
 ├── scripts/              # Smoke test
 ├── docker-compose.yml
+├── PRODUCT.md            # Users, purpose and product principles
 ├── CLAUDE.md             # Guide for AI coding agents
 └── .env.example
 ```
