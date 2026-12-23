@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { FormField } from '@/shared/components/FormField';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { FormServerError } from '@/shared/components/FormServerError';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { CREATE_ACCOUNT_LABEL } from '@/features/auth/constants/authText';
 import { useRegisterUserMutation } from '@/features/auth/api/mutations/useRegisterUserMutation';
 import { registerFormSchema } from '@/features/auth/schemas/authSchema';
@@ -54,16 +54,11 @@ export const RegisterForm = () => {
 				<FormField key={name} {...field} error={errors[name]?.message} {...register(name)} />
 			))}
 
-			{errors.root?.server && (
-				<p role='alert' className='text-sm text-destructive'>
-					{errors.root.server.message}
-				</p>
-			)}
+			<FormServerError errors={errors} />
 
-			<Button type='submit' disabled={isPending} className='w-full'>
-				{isPending && <Spinner />}
+			<SubmitButton isPending={isPending} className='w-full'>
 				{CREATE_ACCOUNT_LABEL}
-			</Button>
+			</SubmitButton>
 		</form>
 	);
 };

@@ -9,3 +9,7 @@ export const getServerErrorMessage = (error: unknown) => {
 
 	return messages[0] ?? GENERIC_SERVER_ERROR_MESSAGE;
 };
+
+// Why the mutation's last call was refused, or undefined while it hasn't failed.
+export const getMutationErrorMessage = (mutation: { isError: boolean; error: unknown }) =>
+	mutation.isError ? getServerErrorMessage(mutation.error) : undefined;

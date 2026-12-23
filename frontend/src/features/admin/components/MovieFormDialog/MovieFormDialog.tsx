@@ -12,15 +12,16 @@ import {
 	DialogTitle,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { ADD_FILM_LABEL, SAVE_CHANGES_LABEL } from '@/features/admin/constants/adminText';
 import { useSaveMovieMutation } from '@/features/admin/api/mutations/useSaveMovieMutation';
 import { GenreSelect } from '@/features/admin/components/MovieFormDialog/GenreSelect';
 import { MOVIE_OVERVIEW_ID, MOVIE_TEXT_FIELDS } from '@/features/admin/constants/adminFields';
 import { movieFormSchema } from '@/features/admin/schemas/movieFormSchema';
 import type { MovieFormValues, MovieListItem } from '@/features/admin/types/Admin';
-import { EMPTY_MOVIE_FORM, toMovieFormValues, toMovieInput } from '@/features/admin/utils/movieForm';
+import { movieFormDefaults, toMovieInput } from '@/features/admin/utils/movieForm';
 import { FormField } from '@/shared/components/FormField';
+import { FormServerError } from '@/shared/components/FormServerError';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { TextareaField } from '@/shared/components/TextareaField';
 import { applyServerErrors } from '@/shared/utils/applyServerErrors';
 
@@ -36,9 +37,18 @@ const MOVIE_FIELD_NAMES: (keyof MovieFormValues)[] = [
 	'backdropPath',
 ];
 
+// The dialog's title and button for a new film or for editing one.
+const dialogText = (movie?: MovieListItem) => {
+	const isNewMovie = movie === undefined;
+
+	return isNewMovie
+		? { title: 'Add a film', submitLabel: ADD_FILM_LABEL }
+		: { title: `Edit ${movie.title}`, submitLabel: SAVE_CHANGES_LABEL };
+};
+
 // Adds a film, or edits the given one. Mounted only while open, so each opening starts from fresh values.
 export const MovieFormDialog = ({ movie, onClose }: { movie?: MovieListItem; onClose: () => void }) => {
-	const isNewMovie = movie === undefined;
+	const { title, submitLabel } = dialogText(movie);
 	const { mutate: saveMovie, isPending } = useSaveMovieMutation(movie?.id);
 
 	const {
@@ -49,7 +59,7 @@ export const MovieFormDialog = ({ movie, onClose }: { movie?: MovieListItem; onC
 		formState: { errors },
 	} = useForm({
 		resolver: zodResolver(movieFormSchema),
-		defaultValues: isNewMovie ? EMPTY_MOVIE_FORM : toMovieFormValues(movie),
+		defaultValues: movieFormDefaults(movie),
 		mode: 'onTouched',
 	});
 
@@ -66,13 +76,11 @@ export const MovieFormDialog = ({ movie, onClose }: { movie?: MovieListItem; onC
 		}
 	};
 
-	const submitLabel = isNewMovie ? ADD_FILM_LABEL : SAVE_CHANGES_LABEL;
-
 	return (
 		<Dialog open onOpenChange={handleCloseDialogOpenChange}>
 			<DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-2xl'>
 				<DialogHeader>
-					<DialogTitle>{isNewMovie ? 'Add a film' : `Edit ${movie.title}`}</DialogTitle>
+					<DialogTitle>{title}</DialogTitle>
 					<DialogDescription>Ratings and popularity come from the film data import.</DialogDescription>
 				</DialogHeader>
 
@@ -111,19 +119,14 @@ export const MovieFormDialog = ({ movie, onClose }: { movie?: MovieListItem; onC
 							</Label>
 						)}
 					/>
-					{errors.root?.server && (
-						<p role='alert' className='text-sm text-destructive'>
-							{errors.root.server.message}
-						</p>
-					)}
+					<FormServerError errors={errors} />
 				</form>
 
 				<DialogFooter>
 					<DialogClose render={<Button variant='outline' />}>Cancel</DialogClose>
-					<Button type='submit' form='movie-form' disabled={isPending}>
-						{isPending && <Spinner />}
+					<SubmitButton form='movie-form' isPending={isPending}>
 						{submitLabel}
-					</Button>
+					</SubmitButton>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

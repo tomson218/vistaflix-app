@@ -69,6 +69,14 @@ namespace backend.Features.Orders.CreateCheckout
                 return;
             }
 
+            await HoldSeatsAndOpenSessionAsync(req, screening, user, now, ct);
+        }
+
+        // Puts the seats in a pending order and sends the user to Stripe; 409 if someone else just took a seat,
+        // 502 (with the seats released again) if Stripe can't open the payment page.
+        private async Task HoldSeatsAndOpenSessionAsync(
+            CreateCheckoutRequest req, MovieScreening screening, User user, DateTime now, CancellationToken ct)
+        {
             // Seats held by orders whose hold ran out are free again.
             foreach (var staleOrder in await payments.FindStalePendingOrdersAsync(screening.Id, ct))
                 await payments.ReconcileAsync(staleOrder, releaseIfUnpaid: true, ct);

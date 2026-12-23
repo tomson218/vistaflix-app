@@ -11,7 +11,7 @@ export const ScreeningCardBody = ({
 }: Pick<MovieScreening, 'name' | 'description' | 'cinemaHall' | 'ticketPrice'>) => (
 	<article className='flex min-w-0 flex-1 flex-col gap-2 p-4'>
 		<header className='flex items-start justify-between gap-2'>
-			<h3 className='line-clamp-1 text-lg font-bold tracking-tight'>{name}</h3>
+			<h3 className='line-clamp-2 text-lg leading-snug font-bold tracking-tight'>{name}</h3>
 			{/* Nudges up-right when the card is hovered. */}
 			<ArrowUpRight
 				aria-hidden='true'
@@ -21,7 +21,7 @@ export const ScreeningCardBody = ({
 
 		<p className='line-clamp-2 text-sm text-secondary-foreground/90'>{description}</p>
 
-		<footer className='mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 font-mono text-xs text-secondary-foreground'>
+		<footer className='mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-sm text-secondary-foreground'>
 			<span className='flex items-center gap-1'>
 				<MapPin aria-hidden='true' className='size-3.5' />
 				<span className='sr-only'>Hall:</span>

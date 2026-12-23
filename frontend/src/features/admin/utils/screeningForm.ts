@@ -20,6 +20,13 @@ export const toDateTimeLocal = (date: Date) => {
 	return `${formatIsoDate(date)}T${hours}:${minutes}`;
 };
 
+// The form's starting values: empty for a new screening, the screening's own when editing.
+export const screeningFormDefaults = (screening?: ScreeningListItem): ScreeningFormValues => {
+	const isNewScreening = screening === undefined;
+
+	return isNewScreening ? EMPTY_SCREENING_FORM : toScreeningFormValues(screening);
+};
+
 export const toScreeningFormValues = (screening: ScreeningListItem): ScreeningFormValues => ({
 	movieId: screening.movieId,
 	name: screening.name,

@@ -12,8 +12,8 @@ export const MovieRating = ({
 	const hasVotes = voteCount > 0;
 
 	return (
-		<p className='flex items-center gap-3 pt-1'>
-			<span className='flex items-center gap-1.5 rounded-full bg-tertiary px-3 py-1 text-sm font-bold text-tertiary-foreground'>
+		<p className='flex flex-wrap items-center gap-x-3 gap-y-1 pt-1'>
+			<span className='flex shrink-0 items-center gap-1.5 rounded-full bg-tertiary px-3 py-1 text-sm font-bold text-tertiary-foreground'>
 				<Star aria-hidden='true' className='size-4 fill-current' />
 				<span>{voteAverage.toFixed(1)}</span>
 				<span className='text-xs font-normal text-tertiary-foreground/70'>/ 10</span>

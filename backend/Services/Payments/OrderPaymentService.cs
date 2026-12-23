@@ -100,9 +100,7 @@ namespace backend.Services.Payments
             if (!isPending)
                 return;
 
-            var hasSession = !order.StripeCheckoutSessionId.IsBlank();
-
-            if (!hasSession || !IsConfigured)
+            if (!CanAskStripeAbout(order))
             {
                 if (releaseIfUnpaid)
                     await ReleaseAsync(order, ct);
@@ -110,12 +108,24 @@ namespace backend.Services.Payments
                 return;
             }
 
+            var session = await ReadSessionAsync(order, releaseIfUnpaid, ct);
+            await ApplySessionAsync(order, session, ct);
+        }
+
+        // Orders placed before online payment have no session, and without a secret key Stripe can't be asked.
+        private bool CanAskStripeAbout(Order order) => !order.StripeCheckoutSessionId.IsBlank() && IsConfigured;
+
+        // The order's session as it stands now; with closeIfOpen, an open one is closed first so it can't be paid any more.
+        private async Task<Session> ReadSessionAsync(Order order, bool closeIfOpen, CancellationToken ct)
+        {
             var session = await Sessions.GetAsync(order.StripeCheckoutSessionId, cancellationToken: ct);
             var isOpen = session.Status == OpenSessionStatus;
 
-            if (isOpen && releaseIfUnpaid)
-                session = await CloseSessionAsync(session, ct);
+            return isOpen && closeIfOpen ? await CloseSessionAsync(session, ct) : session;
+        }
 
+        private async Task ApplySessionAsync(Order order, Session session, CancellationToken ct)
+        {
             var isPaid = session.PaymentStatus is PaidStatus or NoPaymentRequiredStatus;
             var isExpired = session.Status == ExpiredSessionStatus;
 

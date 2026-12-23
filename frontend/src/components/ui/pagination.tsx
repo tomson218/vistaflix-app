@@ -34,7 +34,11 @@ function PaginationLink({ className, isActive, size = 'icon', ...props }: Pagina
 		<Button
 			variant={isActive ? 'outline' : 'ghost'}
 			size={size}
-			className={cn(className)}
+			// Without the grey fill of disabled buttons, which made "Previous" stand out more than the current page.
+			className={cn(
+				'max-md:min-w-11 disabled:border-transparent disabled:bg-transparent disabled:opacity-60',
+				className,
+			)}
 			aria-current={isActive ? 'page' : undefined}
 			data-slot='pagination-link'
 			data-active={isActive}

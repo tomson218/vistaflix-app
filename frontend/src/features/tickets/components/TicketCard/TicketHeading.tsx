@@ -4,8 +4,7 @@ import { screeningDetailsPath } from '@/shared/constants/routes';
 import type { MovieScreening } from '@/features/movieScreenings/types/MovieScreening';
 import type { UserTicket } from '@/features/tickets/types/Ticket';
 
-// The screening name (with a "Past" badge once it has ended) above the movie title,
-// which links to the screening page.
+// The movie title, which links to the screening page, above the screening name (with a "Past" badge once it has ended).
 export const TicketHeading = ({
 	screeningName,
 	movieTitle,
@@ -21,15 +20,16 @@ export const TicketHeading = ({
 
 	return (
 		<hgroup>
-			<p className='flex items-center gap-2 font-mono text-xs tracking-widest text-primary uppercase'>
-				{screeningName}
-				{isPast && <Badge variant='outline'>Past</Badge>}
-			</p>
 			<h3 className='truncate text-lg font-semibold'>
-				<Link to={screeningDetailsUrl} className='hover:underline'>
+				{/* The ::after covers the whole ticket body, so it's easy to tap. */}
+				<Link to={screeningDetailsUrl} className='after:absolute after:inset-0 hover:underline'>
 					{movieTitle}
 				</Link>
 			</h3>
+			<p className='flex items-center gap-2 text-sm text-muted-foreground'>
+				{screeningName}
+				{isPast && <Badge variant='outline'>Past</Badge>}
+			</p>
 		</hgroup>
 	);
 };

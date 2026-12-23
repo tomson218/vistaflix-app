@@ -15,7 +15,7 @@ import { PageLoading } from '@/shared/components/PageLoading';
 import { PageTitle } from '@/shared/components/PageTitle';
 import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination';
 import { usePageParam } from '@/shared/hooks/usePageParam';
-import { getServerErrorMessage } from '@/shared/utils/getServerErrorMessage';
+import { getMutationErrorMessage } from '@/shared/utils/getServerErrorMessage';
 
 const AdminMovies = () => {
 	const [page, setPage] = usePageParam();
@@ -36,7 +36,7 @@ const AdminMovies = () => {
 
 	const hasMovies = moviesQuery.data.pageInfo.totalCount > 0;
 	// Why the last delete was refused, shown in the confirmation dialog.
-	const deleteErrorMessage = deleteMovie.isError ? getServerErrorMessage(deleteMovie.error) : undefined;
+	const deleteErrorMessage = getMutationErrorMessage(deleteMovie);
 
 	const handleOpenAddMovieFormClick = () => {
 		setMovieToEdit(undefined);

@@ -31,3 +31,4 @@ private static bool OrderExists([NotNullWhen(true)] Order? order) => order.IsPre
 - A query result that a helper takes as a parameter is a small private record, not an anonymous type.
 - Add `using Order = backend.Domain.Orders.Order;` in files that import FastEndpoints, which has its own `Order` type.
 - No unused `using`s. Comments are in English and explain why.
+- A method's cyclomatic complexity stays at 6 or below: CA1502 fails the build above it (`CodeMetricsConfig.txt`). Split a longer method into named steps, as `OrderPaymentService.ReconcileAsync` does. `bash scripts/complexity-report.sh` lists every method.

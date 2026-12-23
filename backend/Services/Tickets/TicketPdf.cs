@@ -16,7 +16,8 @@ namespace backend.Services.Tickets
     {
         public const string ContentType = "application/pdf";
 
-        private const string BrandColor = "#4F46E5";
+        // The app's marquee amber, darkened so it stays readable on white paper.
+        private const string BrandColor = "#9A5B00";
         private const int QrPixelsPerModule = 10;
 
         static TicketPdf()

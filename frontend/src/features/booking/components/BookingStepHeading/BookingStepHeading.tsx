@@ -1,4 +1,4 @@
-// The step label above the page title on the booking pages.
+// The page title on the booking pages, with the step it belongs to under it.
 export const BookingStepHeading = ({
 	step,
 	title,
@@ -7,8 +7,8 @@ export const BookingStepHeading = ({
 	step: string;
 	title: string;
 }) => (
-	<hgroup>
-		<p className='font-mono text-xs tracking-[0.2em] text-primary uppercase'>{step}</p>
-		<h1 className='text-3xl font-bold tracking-tight'>{title}</h1>
+	<hgroup className='space-y-1'>
+		<h1 className='text-2xl font-bold tracking-tight text-balance sm:text-3xl'>{title}</h1>
+		<p className='text-sm font-medium text-primary'>{step}</p>
 	</hgroup>
 );

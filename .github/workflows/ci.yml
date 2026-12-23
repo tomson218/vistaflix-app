@@ -100,6 +100,33 @@ jobs:
           if-no-files-found: ignore
       - run: pnpm run build
 
+  complexity:
+    name: Cyclomatic complexity report
+    runs-on: ubuntu-latest
+    # The limits themselves (6 in both) are enforced by the backend build (CA1502) and the frontend lint; this job keeps the
+    # full report of every function as an artifact.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: frontend
+      - run: bash scripts/complexity-report.sh
+      - name: Keep the complexity report
+        uses: actions/upload-artifact@v4
+        with:
+          name: complexity-report
+          path: complexity/report.md
+
   e2e-tests:
     name: End-to-end tests (Cypress)
     runs-on: ubuntu-latest

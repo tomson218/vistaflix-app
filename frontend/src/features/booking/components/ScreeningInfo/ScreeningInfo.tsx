@@ -12,7 +12,7 @@ type ScreeningDetail = {
 	content: ReactNode;
 };
 
-// Date, time, hall and ticket price of a screening, shown at the top of the booking pages.
+// Date, time, hall and ticket price of a screening, shown on the screening page and at the top of the booking pages.
 export const ScreeningInfo = ({ screening }: { screening: MovieScreening }) => {
 	const screeningDate = new Date(screening.screeningDateTime);
 	const isoDateTime = screeningDate.toISOString();

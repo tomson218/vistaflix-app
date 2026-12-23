@@ -17,7 +17,7 @@ export const DownloadTicketsPdfButton = ({ orderId }: { orderId: Order['id'] }) 
 			<Button
 				variant='outline'
 				size='sm'
-				className='w-full sm:w-auto'
+				className='flex-1 sm:flex-none'
 				aria-label={downloadTicketsPdfLabel(orderId)}
 				disabled={isPending}
 				onClick={() => downloadTicketsPdf(orderId)}>

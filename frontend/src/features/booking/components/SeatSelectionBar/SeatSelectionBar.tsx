@@ -17,10 +17,10 @@ export const SeatSelectionBar = ({
 	const isSingleSeat = seats.length === 1;
 
 	return (
-		<footer className='sticky bottom-0 border-t border-border bg-background/95 backdrop-blur'>
+		<footer className='sticky bottom-0 border-t border-border bg-background'>
 			<section
 				aria-label='Your selection'
-				className='container mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4'>
+				className='container mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3 sm:py-4'>
 				<p aria-live='polite' className='text-sm'>
 					{hasSeats ? (
 						<>
@@ -35,7 +35,8 @@ export const SeatSelectionBar = ({
 						<span className='text-muted-foreground'>Select at least one seat.</span>
 					)}
 				</p>
-				<Button size='lg' disabled={!hasSeats} onClick={onContinue}>
+				{/* Fills the row on phones, also when a long seat list pushes it to a second line. */}
+				<Button size='lg' disabled={!hasSeats} onClick={onContinue} className='grow sm:grow-0'>
 					{CONTINUE_TO_SUMMARY_LABEL}
 				</Button>
 			</section>

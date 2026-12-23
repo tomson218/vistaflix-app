@@ -8,11 +8,11 @@ export const ShowtimeStub = ({ screeningDateTime }: { screeningDateTime: MovieSc
 	return (
 		<time
 			dateTime={screeningDate.toISOString()}
-			className='flex w-32 shrink-0 flex-col items-center justify-center gap-1 border-r border-dashed border-border bg-secondary/60 px-3 py-5 text-center transition-colors group-hover:bg-primary group-hover:text-primary-foreground'>
-			<span className='font-mono text-xl font-bold tracking-tight whitespace-nowrap'>
+			className='flex w-24 shrink-0 flex-col items-center justify-center gap-1 border-r border-dashed border-border bg-secondary/60 px-2 py-5 text-center sm:w-32 sm:px-3 transition-colors group-hover:bg-primary group-hover:text-primary-foreground'>
+			<span className='font-mono text-base font-bold sm:text-xl tracking-tight whitespace-nowrap'>
 				{formatTime(screeningDate)}
 			</span>
-			<span className='font-mono text-xs tracking-widest uppercase'>
+			<span className='text-xs sm:text-sm'>
 				{formatShortWeekday(screeningDate)} {formatShortDayMonth(screeningDate)}
 			</span>
 		</time>
